@@ -12,8 +12,8 @@ is the only continuity. If it is stale or contradicts the LOG, trust the LOG
 and fix this block.
 
 ```
-LAST_RUN_UTC:     2026-11-30 18:00
-SPOT_AT_LAST_RUN: 3636
+LAST_RUN_UTC:     2026-11-30 20:09
+SPOT_AT_LAST_RUN: 3626
 MARKET:           open
 OPEN_POSITION:    none
 RESTING_ORDERS:   CALL-A, CALL-B, CALL-C, CALL-D  (all unfilled)
@@ -265,3 +265,10 @@ which is the only thing separating a sizing decision from tilt.
   rejected **3656–3666** shelf as the primary short (20 pts away, not 52),
   and marked **3609** as defended rather than untested. Honesty rules above
   are binding. **Flat, 4 orders resting, nothing triggered. Spot 3636.**
+- **30 Nov 20:09** — NY-close handover. Spot **3626.45**. NY session
+  (14:00–20:00) ran 3608.63–3661.11: swept Mon low by wick, spiked into the
+  3656–3666 shelf and failed, then drifted. Since the 18:00 posting the closed
+  15m bars held **3627.56–3644.66** — dead centre of the 3620–3680 box, no
+  level in play. **STAND ASIDE.** A not tagged (needs 3656+), C not fired (no
+  close <3609), B/D far. All four calls still resting, unchanged. Next risk:
+  ISM Mfg + JOLTS Tue 15:00 — no entries 14:30–15:30.
