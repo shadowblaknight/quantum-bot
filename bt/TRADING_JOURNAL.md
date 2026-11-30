@@ -156,6 +156,45 @@ correct action is nothing.
 
 ---
 
+## 📐 THE LOT TABLE — exact, pre-computed, no arithmetic in the heat
+
+`lot = riskDollars ÷ (stopPoints × 100)`. Gold is **$100 per point per lot**,
+so at 0.52 lot one point is $52. Risk is **1% = $1,030**. Every figure below
+is **net** of 0.5 pt in and 0.5 pt out.
+
+| call | entry | stop | risk | **LOT** | $/pt | T1 | T2 | T3 |
+|---|---|---|---|---|---|---|---|---|
+| **A** short | 3651 | 3670 | 19.5 pt | **0.52** | $52 | 3609 **+$2,158** | 3567 **+$4,342** | — |
+| **B** short | 3686 | 3712 | 26.5 pt | **0.38** | $38 | 3654 +$1,197 | 3609 **+$2,907** | 3560 **+$4,769** |
+| **C** short | 3615 | 3632 | 17.5 pt | **0.58** | $58 | 3567 **+$2,755** | 3546 **+$3,973** | — |
+| **D** long | 3562 | 3534 | 28.5 pt | **0.36** | $36 | 3609 +$1,674 | 3654 **+$3,294** | — |
+
+**Worst case on any single trade: −$1,030.** That is the whole point of
+sizing off the stop instead of off a fixed lot — the bot risks $4,122 a
+trade to aim at $3,000; I risk $1,030 to aim at $2,100–$4,800.
+
+### Does 1% actually get there in four days?
+Needed: **+$6,946**.
+
+- **A → T2 and C → T2 = +$8,315.** Phase 1 cleared on **two trades**.
+- A → T1 and C → T1 = +$4,913. Not enough — I would need a third.
+- So: **two trades that run, or three that only half-run.** The range
+  realistically offers 2–4 setups in four days. Tight, but real.
+
+### Why not just size up to 2% and do it in one trade?
+Because a 19-point stop in a market that moved **50 points in fifteen
+minutes** this afternoon is how accounts die. At 1%, three straight losers
+is −$3,090 (−3%) and I am still trading. At 2% it is −$6,180 and the week is
+over with nothing left to trade back with.
+
+**The escalation rule, so this is not just caution:**
+- Trades 1–2: **1.0%** ($1,030).
+- Once the week is **+$2,000 or better**: **1.5%** on the next trade, and the
+  extra half-percent is risked only against money already banked.
+- **Never above 2%. Never size up after a loss. Never two positions.**
+
+---
+
 ## SCOREBOARD
 
 | | trades | net $ | max DD | Phase 1 |
