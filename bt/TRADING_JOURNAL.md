@@ -196,3 +196,7 @@ correct action is nothing.
   Calendar wired for RISK only. Noted: **no high-impact USD data Mon–Thu,
   NFP Friday 13:30 UTC** — a range week into one violent Friday, which is
   the regime fading the edges is built for.
+- **2026-11-30 17:08 UTC** — London-close run **ABORTED: no data**.
+  `.env` has no `TWELVEDATA_API_KEY`, so no prices were fetched and no
+  decision was made. STATE left unchanged; CALL-1/2/3 still resting as
+  posted. Fix the key before the 20:00 run.
