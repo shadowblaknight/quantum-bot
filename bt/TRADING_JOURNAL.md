@@ -206,3 +206,11 @@ correct action is nothing.
   prices, no calendar, no decision. STATE unchanged; CALL-1/2/3 still resting
   as posted. Fix: add both hosts to the cloud environment's Allowed domains
   before the 20:00 run.
+- **2026-11-30 diag** — TradingView MCP probe (read-only). Gold alert
+  "QB GOLD . XAUUSD" (id 5343008269, OANDA:XAUUSD 15m, Pine alert) is
+  **ACTIVE, no expiry**; last fired 27 Nov 08:15 UTC (BUY, webhook 202) — it
+  has simply not triggered since. Existing alerts run the script version they
+  were created with, so the pasted fix is NOT live until the alert is
+  recreated on the new version. `mcp-tv-get-ohlcv` serves XAUUSD bars (replaces
+  Twelve Data); `mcp-tv-get-economic-calendar` confirms NFP Fri 4 Dec 13:30 UTC.
+  Alert payloads carry the webhook apiKey in clear text: rotate it.
