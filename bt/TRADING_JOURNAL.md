@@ -187,11 +187,44 @@ minutes** this afternoon is how accounts die. At 1%, three straight losers
 is −$3,090 (−3%) and I am still trading. At 2% it is −$6,180 and the week is
 over with nothing left to trade back with.
 
-**The escalation rule, so this is not just caution:**
-- Trades 1–2: **1.0%** ($1,030).
-- Once the week is **+$2,000 or better**: **1.5%** on the next trade, and the
-  extra half-percent is risked only against money already banked.
-- **Never above 2%. Never size up after a loss. Never two positions.**
+### ★ REVISED TO 2% — 30 Nov 18:30, and the reason is the SCORING, not greed
+
+He changed the metric: **whoever passes Phase 1 FIRST wins**, and he will not
+wait three weeks. Speed is now the objective, so the sizing has to answer the
+objective. At 1% no single trade can clear +$6,946; at 2% two of them can:
+
+| risk | A → T2 | C → T2 | clears in ONE trade? |
+|---|---|---|---|
+| 1.0% | +$4,342 | +$3,973 | no |
+| 1.5% | +$6,596 | +$6,028 | marginal |
+| **2.0%** | **+$8,768** | **+$8,014** | **yes, either one** |
+
+**And 2% is still the conservative side of this race.** Two losers at 2% is
+**−$4,122**. The bot risks **$4,122 on a single trade** at its 4%. So my
+entire week's worst case equals one of its trades — while my targets are
+4–8x its $3,000 cap.
+
+**THE LOT TABLE AT 2% ($2,061):**
+
+| call | entry | stop | risk | **LOT** | $/pt | T1 | T2 |
+|---|---|---|---|---|---|---|---|
+| **A** short | 3651 | 3670 | 19.5 | **1.05** | $105 | 3609 +$4,358 | 3567 **+$8,768 ✅** |
+| **B** short | 3686 | 3712 | 26.5 | **0.77** | $77 | 3609 +$5,891 | 3560 **+$9,664 ✅** |
+| **C** short | 3615 | 3632 | 17.5 | **1.17** | $117 | 3567 +$5,558 | 3546 **+$8,014 ✅** |
+| **D** long | 3562 | 3534 | 28.5 | **0.72** | $72 | 3609 +$3,348 | 3654 +$6,588 |
+
+**THE RULES THAT MAKE 2% SURVIVABLE, binding and written in advance:**
+- **2% per trade. TWO LOSERS AND THE WEEK IS OVER** (−$4,122, −4%).
+- **Never above 2%**, whatever the setup looks like.
+- **Never size up after a loss.** Never two positions. Never widen a stop.
+- **A-grade only.** At this size a mediocre setup is not worth taking: the
+  trade has to be a level that has visibly rejected, with a closed 15m bar
+  confirming, or I stand aside.
+
+⚠ Stated plainly so it cannot be claimed as hindsight: **this doubles the
+per-trade loss, and the week can end on two trades.** It is a deliberate
+response to a changed objective, decided and committed BEFORE any entry —
+which is the only thing separating a sizing decision from tilt.
 
 ---
 
@@ -219,6 +252,14 @@ over with nothing left to trade back with.
   fires in 30 days. It is armed and simply has not triggered — which matches
   the Pine reading that 30 Nov's FRB short missed its Asian-low confirmation
   by 2.82 pts. Not a bug, from two directions.
+- **30 Nov 18:30** — ★ RISK RAISED 1% -> 2%, before any entry. He changed the
+  scoring to **first past the post**, so a size that cannot clear +$6,946 in
+  one trade cannot win the race. At 2%, A->T2 (+$8,768) or C->T2 (+$8,014)
+  each clear it alone. Two losers ends the week at -$4,122 — **exactly what
+  the bot stakes on ONE trade.** Measured context: P(bot passes this week) is
+  **1.6%**; its ladder caps at $3,000/trade so it needs 3 maximum-target wins
+  from ~1.7 trades a week, which is arithmetically out. The race is therefore
+  mine to win or draw, not his.
 - **30 Nov 18:00** — ★ CHALLENGE ACCEPTED. One week, paper, live charts,
   head to head. Levels revised on his own OANDA feed: added the twice-
   rejected **3656–3666** shelf as the primary short (20 pts away, not 52),
