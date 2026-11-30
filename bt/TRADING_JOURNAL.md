@@ -11,8 +11,8 @@ is the only continuity. If it is stale or contradicts the log, trust the log
 and fix this block.
 
 ```
-LAST_RUN_UTC:     2026-11-30 17:12 (aborted, no data)
-SPOT_AT_LAST_RUN: 3628
+LAST_RUN_UTC:     2026-11-30 17:32 (London close, stand aside)
+SPOT_AT_LAST_RUN: 3633
 MARKET:           open
 OPEN_POSITION:    none
 RESTING_ORDERS:   CALL-1, CALL-2, CALL-3  (all unfilled, see OPEN CALLS)
@@ -20,6 +20,7 @@ TRADES_TODAY:     0
 LOSERS_TODAY:     0
 WEEK_PNL:         $0
 DESK_HALTED:      no
+NEXT_RISK_EVENT:  Tue 1 Dec 15:00 UTC ISM Mfg + JOLTS (high) - no opens 14:30-15:30
 ```
 
 **Hard gates, checked against the block above before anything else:**
@@ -78,7 +79,9 @@ be traded as one. Its only jobs:
 3. **Know when the quiet is** — a week with no releases is a range week, and
    a range week is when fading the edges works.
 
-**This week:** Mon–Thu carry **no** high-impact USD events. **NFP lands
+**This week:** ~~Mon–Thu carry no high-impact USD events~~ — WRONG, the
+TradingView calendar shows **ISM Manufacturing + JOLTS, Tue 1 Dec 15:00 UTC,
+high importance**. Check the calendar each run; do not trust this line. **NFP lands
 Friday 4 Dec 13:30 UTC**, on the last of the four trading days. So the plan
 is a range week into one violent Friday.
 
@@ -214,3 +217,13 @@ correct action is nothing.
   recreated on the new version. `mcp-tv-get-ohlcv` serves XAUUSD bars (replaces
   Twelve Data); `mcp-tv-get-economic-calendar` confirms NFP Fri 4 Dec 13:30 UTC.
   Alert payloads carry the webhook apiKey in clear text: rotate it.
+- **2026-11-30 17:32 UTC** — London close. Spot **3633** (OANDA:XAUUSD via
+  TradingView MCP, data restored). Handover: London ranged **3608.63–3665.85**;
+  at 14:30 it swept Monday's low 3609.20 by 0.6 pts on a wick (15m close
+  3615.81), ripped 50 pts to 3661 by 15:15, failed there and has sat
+  mid-range 3625–3646 since — closed in the middle, no conviction. Decision:
+  **STAND ASIDE.** No closed 15m bar below 3609 (lowest close 3614.78), so
+  CALL-3 never armed; nothing since posting came near 3688 (CALL-1) or 3567
+  (CALL-2). Price is in the 3620–3680 no-trade box. Levels unchanged — the
+  0.6-pt undercut does not move an edge. Calendar correction: ISM + JOLTS Tue
+  15:00 UTC are high-importance.
