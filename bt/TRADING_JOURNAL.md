@@ -11,7 +11,7 @@ is the only continuity. If it is stale or contradicts the log, trust the log
 and fix this block.
 
 ```
-LAST_RUN_UTC:     2026-11-30 17:05
+LAST_RUN_UTC:     2026-11-30 17:12 (aborted, no data)
 SPOT_AT_LAST_RUN: 3628
 MARKET:           open
 OPEN_POSITION:    none
@@ -200,3 +200,9 @@ correct action is nothing.
   `.env` has no `TWELVEDATA_API_KEY`, so no prices were fetched and no
   decision was made. STATE left unchanged; CALL-1/2/3 still resting as
   posted. Fix the key before the 20:00 run.
+- **2026-11-30 17:12 UTC** — London-close run **ABORTED: no data**. Key now
+  found in `.env.fresh`, but the environment's network policy **refuses
+  `api.twelvedata.com`** (proxy 403), and `nfs.faireconomy.media` too. No
+  prices, no calendar, no decision. STATE unchanged; CALL-1/2/3 still resting
+  as posted. Fix: add both hosts to the cloud environment's Allowed domains
+  before the 20:00 run.
