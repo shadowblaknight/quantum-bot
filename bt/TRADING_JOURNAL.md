@@ -227,3 +227,11 @@ correct action is nothing.
   (CALL-2). Price is in the 3620–3680 no-trade box. Levels unchanged — the
   0.6-pt undercut does not move an edge. Calendar correction: ISM + JOLTS Tue
   15:00 UTC are high-importance.
+- **2026-11-30 18:00 UTC** — TradingView MCP probe (read-only). Gold alert
+  "QB GOLD . XAUUSD" (id 5343008269, 15m, OANDA:XAUUSD) is **ACTIVE, no
+  expiry**; last fired 27 Nov 08:15 UTC (LONG, webhook 202) — matches the
+  backend. Not paused/expired/deleted: the alert simply hasn't triggered.
+  Likely cause of "no label": a TV alert stays bound to the script version it
+  was created on, so a pasted fix needs the alert re-created. MCP get_ohlcv
+  serves XAUUSD candles (replaces twelvedata); economic calendar confirms NFP
+  Fri 4 Dec 13:30 UTC, plus ISM/JOLTS Tue 15:00, ISM Svcs Thu 15:00.
