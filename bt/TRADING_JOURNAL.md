@@ -12,9 +12,9 @@ is the only continuity. If it is stale or contradicts the LOG, trust the LOG
 and fix this block.
 
 ```
-LAST_RUN_UTC:     2026-11-30 20:09
+LAST_RUN_UTC:     2026-11-30 22:15
 SPOT_AT_LAST_RUN: 3626
-MARKET:           open
+MARKET:           daily halt 22:00-23:00 at last run (reopens 23:00)
 OPEN_POSITION:    none
 RESTING_ORDERS:   CALL-A, CALL-B, CALL-C, CALL-D  (all unfilled)
 TRADES_TODAY:     0
@@ -272,3 +272,4 @@ which is the only thing separating a sizing decision from tilt.
   level in play. **STAND ASIDE.** A not tagged (needs 3656+), C not fired (no
   close <3609), B/D far. All four calls still resting, unchanged. Next risk:
   ISM Mfg + JOLTS Tue 15:00 — no entries 14:30–15:30.
+- **30 Nov 22:15** — Sydney run landed inside the 22:00–23:00 daily halt. Gate: logged and exited, no data pulled, no decision. Flat, A–D still resting unchanged.
