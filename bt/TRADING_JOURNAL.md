@@ -38,6 +38,52 @@ DESK_HALTED:      no
 
 ---
 
+## ⏰ THE SESSION CLOCK — why this is not an hourly job
+
+The desk runs **when new information arrives**, not on a clock. An hourly
+cron is an arbitrary rhythm that matches nothing the market does, and since
+every call rests as a limit order, **checking more often buys nothing on
+execution and costs discipline** — 24 looks a day is 24 chances to invent a
+trade that is not there.
+
+| UTC | what changed since the last look |
+|---|---|
+| **22:00** | week open / Sydney / the COMEX halt boundary |
+| **00:00** | Tokyo proper — Asia's range starts to form |
+| **07:00** | Frankfurt — Europe's first print, Asia's range is now history |
+| **08:00** | London — the deepest liquidity of the day arrives |
+| **12:00** | London afternoon, pre-US positioning |
+| **13:25** | **before** the US data window, not after |
+| **14:00** | New York — equities open, COMEX at full tilt |
+| **17:00** | London close — the day's real range is set |
+| **20:00** | NY close, position squaring |
+
+Each run arrives knowing what the previous session did. That context is what
+produces a trade; a look at 03:00 with nothing changed produces noise.
+
+## 📰 NEWS — for RISK, never for DIRECTION
+
+Source (keyless, already used by this repo's `news-filter.js`):
+`https://nfs.faireconomy.media/ff_calendar_thisweek.json`
+
+**This project has already measured the honest use.** News predicts
+**magnitude, not direction**, and the live ±1h directional block cost
+**−20.77 R over 13 months**. So the calendar is not an edge and must never
+be traded as one. Its only jobs:
+
+1. **Do not open** inside 30 minutes of a High-impact USD release. A 20-pt
+   stop is noise against an NFP print.
+2. **If a position is open** into one, say so explicitly and size the warning
+   to the stop distance. The decision to hold is the owner's, not the desk's.
+3. **Know when the quiet is** — a week with no releases is a range week, and
+   a range week is when fading the edges works.
+
+**This week:** Mon–Thu carry **no** high-impact USD events. **NFP lands
+Friday 4 Dec 13:30 UTC**, on the last of the four trading days. So the plan
+is a range week into one violent Friday.
+
+---
+
 ## THE RULES OF THIS TEST
 
 1. **Forward only.** Every call is written here, timestamped, **before** the
@@ -142,4 +188,11 @@ correct action is nothing.
   11:00 window shut — it missed a −95pt day by 2.82 points.
 - **2026-11-30 17:05 UTC** — spot 3628, drifting down from 3640. Nothing
   triggered: CALL 3 needs a 15m close below 3609 and we are 19 points above
-  it. Desk moved to **hourly, 24h** coverage. Stand aside.
+  it. Stand aside.
+- **2026-11-30 17:15 UTC** — desk re-cut from hourly to **session-based**,
+  his call and it is the right one: with the calls resting as limit orders,
+  latency is irrelevant and extra looks only invite overtrading. Nine runs a
+  day at the moments information actually changes, plus the Sunday open.
+  Calendar wired for RISK only. Noted: **no high-impact USD data Mon–Thu,
+  NFP Friday 13:30 UTC** — a range week into one violent Friday, which is
+  the regime fading the edges is built for.
