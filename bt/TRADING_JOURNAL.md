@@ -16,7 +16,8 @@ LAST_RUN_UTC:     2026-12-01 00:15
 SPOT_AT_LAST_RUN: 3612
 MARKET:           open (Tokyo). Tue 1 Dec: no entries 14:30-15:30 (ISM Mfg + JOLTS 15:00)
 OPEN_POSITION:    none
-RESTING_ORDERS:   CALL-A, CALL-B, CALL-C, CALL-D  (all unfilled)
+RESTING_ORDERS:   CALL-A, CALL-B, CALL-C, CALL-D, CALL-E  (all unfilled)
+                  CALL-E arms only at/after 07:00 UTC; C and E are MUTUALLY EXCLUSIVE
 TRADES_TODAY:     0
 LOSERS_TODAY:     0
 WEEK_PNL:         $0
@@ -155,6 +156,43 @@ $3,000, so it needs **three** maximum-target wins at ~1.68 trades a week.
 - **Stop 3534** · T1 **3609** · T2 **3654**
 - Risk ~26 pts → T2 3.6R. **LOT 0.72** (2% table). T1 **+$3,348**, T2 **+$6,588**
 
+### CALL E — LONG the twice-swept 3609 *(NEW, 1 Dec 00:55 — the mirror of C)*
+
+**Thesis.** 3609 is now the most-tested level on this chart. It has been
+**swept by wick twice and held on close both times**: 3608.63 on 30 Nov NY,
+and 3606.58 on the 1 Dec 00:00 bar which closed back at 3612.67. Two sweeps
+that fail to produce a close below are **absorption, not distribution** —
+someone is filling longs under the level and the sellers cannot hold it.
+C trades the break of 3609; E trades the hold. I had no long on it, which
+meant a 47-point move from 3609 to 3656 would have happened with nothing on.
+
+⚠ **LIQUIDITY GATE: no trigger before 07:00 UTC.** A 14-point stop is too
+tight for Tokyo's thin book, and a reclaim that only holds in thin liquidity
+is not a reclaim. The sweep must happen **at or after 07:00**; the 00:00
+sweep does NOT arm this call. I am deliberately giving up tonight's version
+of the setup rather than take a tight stop into a thin spread.
+
+- Trigger: at/after 07:00 UTC, a wick to **3609 or below**, then within the
+  next **8 15m bars** a **15m close above 3615**.
+- Entry **3616** · Stop **3602** (4.6 pt below the deepest sweep)
+- T1 **3636** · T2 **3656** · T3 **3666**
+- Risk 14 pt + 1 pt costs → **LOT 1.37**, $137/pt
+- T1 **+$2,603** (1.26R) · T2 **+$5,343** (2.59R) · T3 **+$6,713** (3.26R)
+
+⚠ **Stated honestly: E's T3 is +$6,713, which is $233 SHORT of Phase 1.**
+A stop at 3604 instead of 3602 would size 1.59 lot and make T3 read
+**+$7,791** — a clean pass. **I am not doing that.** Moving a stop to make a
+target number look better is how accounts die, and 3604 sits only 2.6 pt
+under a wick that has already gone 2–3 pt deep twice. E is a strong trade
+that needs a partner, not a one-shot.
+
+### ⚡ C AND E ARE MUTUALLY EXCLUSIVE — binding
+C shorts a 15m **close below 3609**; E longs a 15m **close above 3615** after
+a sweep. They cannot fire on the same bar, and **whichever triggers first
+CANCELS the other for the rest of that session**, until the next handover.
+A break then a reclaim — or a reclaim then a break — is whipsaw, and at 2%
+**two losses end the week**. One opinion per level per session.
+
 ### STAND ASIDE
 **3620–3680 with no level in play.** Most of this week will be here and the
 correct action is nothing.
@@ -175,6 +213,8 @@ fire later into a market that has changed its mind.
 | **B** short | two consecutive 15m closes above **3712** | the 3684–3704 ceiling is gone |
 | **C** short | price establishes above **3666** (two 15m closes) *before* 3609 is closed through | the breakdown thesis is dead while the range shifts up. **Re-arms** if price closes back below 3636 |
 | **D** long | two consecutive 15m closes below **3534** | the 3546–3567 shelf has failed |
+| **E** long | a **15m close below 3602**, or price establishing above 3666 without ever sweeping 3609 | a close under the level is C's trade, not E's; above 3666 CALL A takes over |
+| **C / E** | the other one triggering | mutually exclusive — see the binding rule in OPEN CALLS |
 | **ALL** | **Fri 4 Dec 19:00 UTC** | nothing new is carried into the weekend gap |
 
 **A cancelled call is logged with its reason and pushed, never silently
@@ -250,6 +290,7 @@ entire week's worst case equals one of its trades — while my targets are
 | **B** short | 3686 | 3712 | 26.5 | **0.77** | $77 | 3609 +$5,891 | 3560 **+$9,664 ✅** |
 | **C** short | 3615 | 3632 | 17.5 | **1.17** | $117 | 3567 +$5,558 | 3546 **+$8,014 ✅** |
 | **D** long | 3562 | 3534 | 28.5 | **0.72** | $72 | 3609 +$3,348 | 3654 +$6,588 |
+| **E** long | 3616 | 3602 | 14.0 | **1.37** | $137 | 3636 +$2,603 | 3656 +$5,343 · T3 3666 +$6,713 |
 
 **THE RULES THAT MAKE 2% SURVIVABLE, binding and written in advance:**
 - **2% per trade. TWO LOSERS AND THE WEEK IS OVER** (−$4,122, −4%).
@@ -335,4 +376,20 @@ which is the only thing separating a sizing decision from tilt.
   written condition that KILLS it, plus a Fri 19:00 UTC expiry, so a stale
   order cannot fire into a market that changed its mind. No entry, no exit,
   no position. Still flat, A–D resting.
+- **1 Dec 00:55** — ★ **POSTED CALL E: LONG the twice-swept 3609.** The Tokyo
+  bar swept 3609 to **3606.58** and closed back at **3612.67** — the second
+  wick-sweep of that level to hold on close (30 Nov NY made the first at
+  3608.63). Two sweeps with no close below is absorption, and I had **no long
+  on the most-defended level on the chart**, so a 3609→3656 move would have
+  run with nothing on. E is the mirror of C: C takes the break, E takes the
+  hold, and they are now **bindingly mutually exclusive** — whichever fires
+  cancels the other for the session, because at 2% two losses end the week.
+  Entry 3616, stop 3602, **1.37 lot**, T1 3636 / T2 3656 / T3 3666.
+  **Gated: no trigger before 07:00 UTC** — a 14-pt stop is too tight for
+  Tokyo's book, so I am giving up tonight's version of the setup on purpose.
+  **And stated before the outcome: T3 pays +$6,713, which is $233 short of
+  Phase 1.** A stop at 3604 would size 1.59 and read +$7,791; I am not moving
+  a stop to make a number look better. Posted and pushed with price at 3612,
+  **three points from the reclaim trigger and before any fill** — the commit
+  timestamp is the proof. No position. Flat, A–E resting.
 
