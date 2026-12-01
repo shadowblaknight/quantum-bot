@@ -12,15 +12,15 @@ is the only continuity. If it is stale or contradicts the LOG, trust the LOG
 and fix this block.
 
 ```
-LAST_RUN_UTC:     2026-12-01 21:12
-SPOT_AT_LAST_RUN: 3609.0
+LAST_RUN_UTC:     2026-12-01 23:09
+SPOT_AT_LAST_RUN: 3604.8
 MARKET:           open. DESK IS LIVE.
 OPEN_POSITION:    none
 RESTING_ORDERS:   NONE. B and D cancelled 1 Dec 12:15 and NOT reinstated - the
                   A-E alphabet is retired, see the 14:40 LOG entry.
                   CALL-A TRADED + STOPPED (-$2,100). CALL-C TRADED + STOPPED (-$2,106).
                   CALL-E CANCELLED (01:00 close 3592.87 < 3602, and C fired)
-FTMO_DAY:         2026-12-01   <-- the day the two counters below belong to.
+FTMO_DAY:         2026-12-02   <-- the day the two counters below belong to.
                   THE FTMO DAY ROLLS AT 23:00 UTC (midnight CET). Compute the
                   CURRENT ftmo day as: UTC date, plus one day if the UTC hour
                   is >= 23. If that does NOT equal FTMO_DAY above, then
@@ -28,8 +28,8 @@ FTMO_DAY:         2026-12-01   <-- the day the two counters below belong to.
                   set FTMO_DAY to today, and trade normally. Do not stand
                   aside on yesterday's counters - that mistake would cost a
                   whole session.
-TRADES_TODAY:     2
-LOSERS_TODAY:     2   <-- belongs to FTMO_DAY above, NOT to a later day.
+TRADES_TODAY:     0
+LOSERS_TODAY:     0   <-- belongs to FTMO_DAY above, NOT to a later day.
 WEEK_PNL:         -$4,206  (-4.08%)   equity $98,848
 MAXLOSS_BUDGET:   $6,099 LEFT of the $10,305 (10%) hard floor = 1.54 losses at 4%
                   >>> TWO LOSSES AND THE CHALLENGE IS OVER. <<<
@@ -658,3 +658,4 @@ banked anything.
   (d) Volume thinning into the close; quiet, orderly drift up. (e) No high-impact USD events to 23:59 UTC.
 
 - **1 Dec 21:12 · DESK (gate)** - spot **3609.0** (OANDA 15m, 21:00 bar). FTMO day still 2026-12-01 (rolls 23:00), LOSERS_TODAY=2 -> **no new trade today, stood aside without reading for an entry.** Flat, nothing to manage. Tape: 20:45 bar rejected 3620.0 and dropped to 3608.9; 21:00 bar low 3607.7, back under prior-day low 3608.6. Halt 22:00-23:00; counters reset at 23:00.
+- **1 Dec 23:09 · DESK (FTMO day 2026-12-02, counters reset to 0/0)** - spot **3604.8** (OANDA 1m 23:08). Flat, nothing to manage. Gates open: equity $98,848, budget $6,099 > one 4% loss. **STOOD ASIDE - no sweep, no reclaim.** Tape: Asia is 9 minutes old, 23:00-23:08 range 3604.12-3606.76 (thin, ~1k vol/5m). Pre-halt low 3604.095 (1m 21:41) not taken; nearest real pools untouched - 3595.96 (1 Dec 18:00h low) and 3587.39 (1 Dec Asia/day low) below, 3620.18 (20:45) and 3626-3636 above. Frame: daily lower high 3677.6 vs 3704.5, 1 Dec closed 3606.1 mid-low of a 90-pt range; 4h bear since 3810. Calendar: ISM Services Thu 3 Dec 15:00 only high-impact USD in the next 24h. All six intervals pulled OK.
