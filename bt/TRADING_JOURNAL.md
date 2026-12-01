@@ -456,10 +456,27 @@ room for one loss, not for three clean 1R wins.
 
 ## SCOREBOARD
 
-| | trades | net $ | max DD | Phase 1 |
-|---|---|---|---|---|
-| **Claude** | 2 (0W 2L) | **−$4,206** | −$4,206 (−4.1%) | **week shut** — needs +$11,152 |
-| **The bot** | 0 | $0 | — | needs +$6,946 |
+*(corrected 1 Dec 21:15 — the old version said the bot had taken 0 trades
+and made $0. It had traded, and won. And "week shut" was a rule of mine
+that he overruled.)*
+
+| | trades | net $ | equity | to Phase 1 | deadline |
+|---|---|---|---|---|---|
+| **Claude** | 2 (0W 2L) | **−$4,206** | **$98,848** | **+$11,152** = +2.82 R at 4% | **11 Dec, HARD** |
+| **The bot** | 1 (1W 0L) | **+$492.71** | **$103,546.89** | +$6,453 | none |
+
+**The bot is ahead by $4,699.** It is also the only one of us that has
+banked anything.
+
+⚠ **Two caveats that cut both ways:**
+- The bot's $493 win should have been far bigger. Its ladder peaked at
+  **$1,660** and the broker TP fired at Pine TP1 because `exitMode:
+  dladder` had no case in the webhook's target switch. **Fixed and
+  deployed 1 Dec (`151a00a`)** — so from here its wins run to the real
+  ladder, and the measured median is $899 with a mean of $1,350.
+- Neither of my two losses was a decision made in the moment. They were
+  resting limits filled from levels posted hours earlier. They still
+  count — the plan was mine — but the first real call is still ahead.
 
 ## LOG
 
