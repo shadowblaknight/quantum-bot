@@ -12,16 +12,18 @@ is the only continuity. If it is stale or contradicts the LOG, trust the LOG
 and fix this block.
 
 ```
-LAST_RUN_UTC:     2026-12-01 08:15
-SPOT_AT_LAST_RUN: 3644
-MARKET:           open (London). Tue 1 Dec: no entries 14:30-15:30 (ISM Mfg + JOLTS 15:00)
+LAST_RUN_UTC:     2026-12-01 12:15
+SPOT_AT_LAST_RUN: 3665
+MARKET:           open, but DESK SHUT FOR THE WEEK (see DESK_HALTED)
 OPEN_POSITION:    none
-RESTING_ORDERS:   CALL-A, CALL-B, CALL-D  (all unfilled)
-                  CALL-C TRADED + STOPPED (-$2,106). CALL-E CANCELLED (01:00 close 3592.87 < 3602, and C fired)
-TRADES_TODAY:     1
-LOSERS_TODAY:     1   <-- ONE MORE LOSER ENDS THE WEEK
-WEEK_PNL:         -$2,106
-DESK_HALTED:      no
+RESTING_ORDERS:   NONE. B and D CANCELLED 1 Dec 12:15 (week shut).
+                  CALL-A TRADED + STOPPED (-$2,100). CALL-C TRADED + STOPPED (-$2,106).
+                  CALL-E CANCELLED (01:00 close 3592.87 < 3602, and C fired)
+TRADES_TODAY:     2
+LOSERS_TODAY:     2   <-- GATE TRIPPED
+WEEK_PNL:         -$4,206  (-4.08%, below the -$4,120 line)
+DESK_HALTED:      YES - SHUT FOR THE WEEK (two losers + week <= -4%). Every run until
+                  Sun 6 Dec 22:00 UTC: log one line and EXIT. No new calls, no data needed.
 RISK_PER_TRADE:   2% = $2,061   <-- size ONLY from "THE LOT TABLE AT 2%"
 ```
 
@@ -311,7 +313,7 @@ which is the only thing separating a sizing decision from tilt.
 
 | | trades | net $ | max DD | Phase 1 |
 |---|---|---|---|---|
-| **Claude** | 1 (0W 1L) | **−$2,106** | −$2,106 (−2.0%) | needs +$9,052 |
+| **Claude** | 2 (0W 2L) | **−$4,206** | −$4,206 (−4.1%) | **week shut** — needs +$11,152 |
 | **The bot** | 0 | $0 | — | needs +$6,946 |
 
 ## LOG
@@ -418,3 +420,21 @@ which is the only thing separating a sizing decision from tilt.
   never tagged 3656 (high 3652.01), B/D far, nothing triggered; mid-box with
   one loser left before the week ends. A, B, D resting; ISM+JOLTS 15:00,
   no entries 14:30–15:30.
+- **1 Dec 12:15** — ✖ **CALL A FILLED AND STOPPED — LOSS −$2,100. SECOND
+  LOSER: DESK SHUT FOR THE WEEK.** Spot **3665.16**. Scored from closed 15m
+  OANDA bars exactly as a broker would have filled the resting order: the
+  **09:00 bar tagged 3656.60** (zone armed), the **09:45 bar closed 3645.90,
+  below 3652** (trigger), the **10:00 bar traded 3654.53**, through the 3651
+  limit by >0.5 → **SHORT 1.05 @ 3651**. Price chopped 3649–3656 for an hour,
+  then the **11:30 bar hit 3670.33** (opened 3664.41, no gap) → stopped at
+  **3670**. 19 pt + 1 pt costs = **20 pt × $105 = −$2,100**. (Table priced A
+  at 19.5 pt / $2,061; with costs it is 20 pt — understated by $39, same
+  defect as C. Logged, not edited.) **Handover (London AM 08:00–12:00):**
+  range **3640.89–3670.33**; swept the Asia high 3650.76 and Monday's London
+  high 3665.85, and is closing strong at 3665 — the twice-rejected shelf
+  finally gave way on the third test. **Decision: GATE.** Two losers today
+  and week P&L −$4,206 (≤ −$4,120). Per the rules written in advance, the
+  desk is **shut for the week**; **CALL B and CALL D CANCELLED**. No
+  position, no resting orders. Stated plainly: both losses were planned
+  2% trades at planned stops, no stop widened, no size raised — the rules
+  worked as designed; the level reads did not.
