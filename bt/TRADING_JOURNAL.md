@@ -274,32 +274,65 @@ target      HOLD FOR 3R. +3R = $11,862 = passes phase 1 outright.
 
 ---
 
-## ⚡ WHO TRADES: CLAUDE. NOT A SCHEDULED AGENT.
-*(set 1 Dec 16:10 UTC, after he said: "is you against the bot not your agent")*
+## ⚡ WHO TRADES: CLAUDE — AND THE DESK CALLING HIM COUNTS
 
-**The contest is Claude against Omar's bot. Not agent against bot.** The
-scheduled cloud task that used to place and manage these trades has been
-rebuilt as a **WATCHMAN**: it pulls bars, writes down what the market is
-doing, settles the one objective question (did price touch the stop), and
-pushes Omar a line when something is worth looking at. **It cannot open a
-position, choose a direction, post a setup, or name an entry.**
+*(rewritten 1 Dec 21:05 UTC. The previous version of this section said a
+scheduled run may NEVER trade. **That rule was mine, not his, and it was
+wrong.** It is void. Do not reinstate it.)*
 
-Every decision in this file from here on - direction, entry, stop, size,
-exit, and whether to trade at all - is **made by Claude in a live
-conversation**, from the chart as it stands at that moment, and committed
-before the outcome is known.
+He asked, plainly: *"I have to be a wake or what i don't understand ??"*
+No. He does not.
 
-⚠ **Stated plainly: the two losses of 1 Dec were NOT Claude's trades.**
-They were the scheduled agent filling limit orders from levels posted hours
-earlier. They still count against the score - the plan was Claude's - but
-**no decision in this contest has yet been made by Claude in the moment,
-with a chart in front of him.** The real test starts now.
+**What he actually objected to** on 1 Dec was an agent **filling limit
+orders posted hours earlier**. That agent decided nothing — it was a bot
+executing my plan, which is exactly what made it bot-versus-bot. His own
+words, twice: *"the moment the desk calls you then you study the charts
+and your desision."* **The desk calls Claude.** A scheduled run where
+Claude does the full live top-down read and decides in that moment **is
+Claude trading.**
 
-⚠ **The cost of doing it this way, accepted openly:** if a setup forms
-while Omar is asleep and nobody opens a conversation, **the trade does not
-happen.** Claude is not continuously running. That is a real handicap
-against a bot that never sleeps, and it is the honest price of the contest
-being what he actually asked for.
+### The line that actually matters
+| this IS Claude trading | this is NOT |
+|---|---|
+| a run that pulls live bars and reads them fresh | executing a level someone posted earlier |
+| direction decided at step 6, in that run | direction carried over from a previous run |
+| entry at market on a sweep + reclaim seen in THAT run's bars | a resting limit sitting at a pool |
+| exits mechanical: stop, 3R, or the 36h cap | exiting on a hunch, moving a stop, averaging in |
+| a reason written down before the outcome is known | a reason written after |
+
+**So any pre-posted level in this file is stale by construction and must
+be deleted on sight, including one I wrote myself.** That is the whole
+lesson of 1 Dec: both losses were resting limits, and the research
+confirmed *"trading before the sweep happens"* is the standard way
+retail gold traders lose.
+
+### The scheduled desk
+`trig_01EQh35gnQtTsJe4SZ2ormyH` — **"Gold DESK - Claude trades it live,
+decides in the moment"**, 8 runs a day at **23:00, 07:00, 08:00, 12:00,
+14:00, 15:00, 17:00, 20:00 UTC** — Asia open and gate reset, Frankfurt,
+London open, NY killzone, NY open, post-data, NY afternoon, day wrap.
+It runs **THE DESK ROUTINE** in this file, which is the single source of
+truth; if the trigger prompt and this file ever disagree, **this file
+wins**.
+
+**Hard boundaries on that run, never to be relaxed:**
+- **PAPER ONLY.** Claude's account is paper — a trade here is a journal
+  entry. It must NEVER place or modify a broker order, POST to any Vercel
+  endpoint, touch `api/` or the bot's settings, or GET `api/manage-trades`.
+- **Read-only on TradingView.** Omar's live gold alert **5343008269**
+  drives real money. Never touched, whatever the tool permissions say.
+- **No backtests.** It reads the chart in front of it, not the f1xx studies.
+- **Honesty:** the entry must be a price the bars actually traded in that
+  run, and the bar timestamps of the sweep and the reclaim go in the log
+  so he can check them. Losses recorded in full.
+
+⚠ **The two losses of 1 Dec still were not Claude's calls** — they were
+limits filled from levels posted hours earlier. They count against the
+score, because the plan was mine. But the first decision actually made in
+the moment is still ahead.
+
+✓ **The handicap is gone.** The old note here said that if a setup formed
+while he slept, the trade would not happen. That is no longer true.
 
 ---
 
@@ -321,18 +354,22 @@ know and when you get out as well."* So:
      this account is ~0.43; rounding up is deliberate. Every P&L in this
      file is NET of that.
    - A stop fills at the stop price, or **worse on a gap** — never better.
-   - Triggers read **CLOSED 15m bars**. A wick through a level is not a
-     trigger. (This already saved a bad CALL-C entry on 30 Nov: price wicked
-     0.6 pt under 3609 at 14:30, the lowest close was 3614.78, no trade.)
+   - A **sweep** is a wick through the level; the **reclaim** is a CLOSE
+     back inside it. Both are required, and the reclaim close is the
+     trigger. A wick alone is never a trigger. On 5m or 1m, not 15m -
+     15m was costing 2-3 points of stop distance for nothing.
 4. **No position is opened inside 30 minutes of a high-importance US
-   release.** Not a view on direction — a 20-pt stop is noise against a print.
-5. **Max ONE position. Risk is 2% = $2,061.** Size ONLY from
-   **THE LOT TABLE AT 2%** below - it is the single authority on lot size.
-   **TWO LOSERS ENDS THE DAY** (−4.08%; a third would breach FTMO's −5%
-   daily). The day **RESETS AT 23:00 UTC**. The only limit that carries
-   across days is the **10% max loss** — track `MAXLOSS_BUDGET`, not a week.
+   release**, and never into the first spike after one. Not a view on
+   direction — any sane stop is noise against a print. US data lands 13:30 UTC.
+5. **Max ONE position. Risk is 4% = $3,954** (his call, 1 Dec 21:40).
+   Size ONLY from **SIZING** below - the one authority on lot size.
+   **ONE LOSER ENDS THE DAY**: at 4% a single loss is −4.00%, and a second
+   the same day is −7.8%, which breaches FTMO's −5% daily outright. The day
+   **RESETS AT 23:00 UTC**. The limit that carries across days is the **10%
+   max loss** — track `MAXLOSS_BUDGET`, and note **two losses total ends
+   the challenge**, so there is room for exactly one.
    Never widen a stop, never average down, never size up after a loss.
-   ⚠ **Every "1%" figure earlier in this file is SUPERSEDED.**
+   ⚠ **Every "1%" and "2%" figure earlier in this file is SUPERSEDED.**
 
 ---
 
@@ -365,213 +402,48 @@ alert message body carries it, so it is visible to anything that can read
 the alert log. Rotate `WEBHOOK_API_KEY`, and on the same pass the other
 credentials in the tracked `.env.fresh`.
 
-## THE MARKET
+## ✗ DELETED 1 DEC 21:10 — every pre-posted level and call
 
-Gold fell **4149 → 3426** in three weeks and has been basing since 23 Nov.
-**A range, not a trend.** Price is above SMA10 (3599), below SMA20 (3706)
-and SMA50 (3916). ADR 86.
+**Removed in one cut, 10833 characters:** "THE MARKET" (a 30 Nov level
+map that still claimed spot was 3636 when it was 3614, carrying the standing
+directive *"Never trade 3620-3680 without a level in play"*), "THE CLAIM
+BEING TESTED", **"OPEN CALLS"** (the A-E alphabet of resting limits),
+"INVALIDATION" (rules for orders that no longer exist), and **three stacked
+lot tables** at one, two and four per cent with their commentary.
 
-| level | why |
-|---|---|
-| **3703.98** | Mon 30 Nov high — the Sunday-open sweep, 3rd rejection of 3684–3704 |
-| 3689 / 3685 | Nov 23 and Nov 27 highs — the other two |
-| **3656–3666** | ★ NEW. Rejected **twice on 30 Nov**: NY spike died 3656.71, London failed 3665.85 |
-| **3636** | spot |
-| **3609** | ★ Mon low — **tested and HELD** 30 Nov (wick 3608.63, closed above). Defended. |
-| 3546–3567 | Nov 25/26 shelf |
-| **3426** | cycle low |
+**Why:** he said *"Every analyse has to be done when the desk calls you to
+trade not now."* A level map written yesterday is the resting-limit mistake
+in prose form — and this one was already factually wrong about spot.
+Keeping it gave a cold run something stale to obey.
 
-**Fade the edges. Never trade 3620–3680 without a level in play** — that box
-is where Monday's four dead hours lived, and it is exactly where the bot
-operates.
-
-## THE CLAIM BEING TESTED — it is not prediction
-
-Nobody knows where gold goes. The difference from the bot is **where the stop
-sits**. The bot's is ~50 pts (an opening range's width) and its ladder caps
-at **+$3,000 = 0.73R** at 4% risk: it risks $4,122 to make $3,000 and lives
-on win rate. Mine is ~18–20 pts, anchored to a level price has just visibly
-rejected, so the same move pays **2.5–4R**.
-
-**At the live 2%, ONE clean 4R trade = +$8,768.** That clears Phase 1 on its
-own. I don't need to be right often — the geometry has to be right **once**.
-That is the whole asymmetry against the bot: its ladder caps each trade at
-$3,000, so it needs **three** maximum-target wins at ~1.68 trades a week.
+**Nothing predictive lives in this file any more.** Direction, levels and
+size are produced by **THE DESK ROUTINE**, live, in the run that trades.
 
 ---
 
-## OPEN CALLS — resting, posted 2026-11-30 18:00 UTC
+## 📐 SIZING — the only formula, computed in the moment
 
-### CALL A — SHORT the twice-rejected shelf *(primary, nearest)*
-- Zone **3656–3666**. Trigger: tag 3656+, then a **15m close back below 3652**.
-- **Stop 3670** · T1 **3609** · T2 **3567**
-- Risk ~18 pts → **T1 2.4R, T2 4.7R**. **LOT 1.05** (2% table). T1 **+$4,358**, T2 **+$8,768**
+```
+lot = (0.04 x equity) / (stop_points x 100)        gold = $100/pt/lot
+```
+At the current equity **$98,848** that is **$3,954** of risk per trade.
+The stop is set by **the sweep wick**, never by a fixed number, so the lot
+falls out of the stop and is different every time:
 
-### CALL B — SHORT the third rejection *(the big fade, if it gets there)*
-- Zone **3688–3704**. Trigger: tag 3690+, then a **15m close below 3688**.
-- **Stop 3712** · T1 **3654** · T2 **3609** · T3 **3560**
-- Risk ~20 pts → T2 **4.0R**. **LOT 0.77** (2% table). T1 **+$5,891**, T2 **+$9,664**
+| stop | lot | | stop | lot |
+|---|---|---|---|---|
+| 15 pt | 2.64 | | 35 pt | 1.13 |
+| 20 pt | 1.98 | | 40 pt | 0.99 |
+| 25 pt | 1.58 | | 45 pt | 0.88 |
+| 30 pt | 1.32 | | 50 pt | 0.79 |
 
-### CALL C — SHORT the breakdown *(continuation only)*
-- Trigger: a **15m close below 3609** — now a *defended* level, so a close
-  through it means more than it did yesterday. Then short the retest
-  **3612–3618**.
-- **Stop 3632** · T1 **3567** · T2 **3546**
-- Risk ~18 pts → T2 3.8R. **LOT 1.17** (2% table). T1 **+$5,558**, T2 **+$8,014**
+⚠ A tight stop buys a big lot, and gold's ADR is ~89 points. A 15 pt stop
+is **inside the noise** — 2.64 lots makes one point $264. If the sweep wick
+sits that close, the level is the wrong one.
 
-### CALL D — LONG the shelf *(the only long)*
-- Zone **3550–3567**. Trigger: a 15m **close back above 3560** after tagging it.
-- **Stop 3534** · T1 **3609** · T2 **3654**
-- Risk ~26 pts → T2 3.6R. **LOT 0.72** (2% table). T1 **+$3,348**, T2 **+$6,588**
-
-### CALL E — LONG the twice-swept 3609 *(NEW, 1 Dec 00:55 — the mirror of C)*
-
-**Thesis.** 3609 is now the most-tested level on this chart. It has been
-**swept by wick twice and held on close both times**: 3608.63 on 30 Nov NY,
-and 3606.58 on the 1 Dec 00:00 bar which closed back at 3612.67. Two sweeps
-that fail to produce a close below are **absorption, not distribution** —
-someone is filling longs under the level and the sellers cannot hold it.
-C trades the break of 3609; E trades the hold. I had no long on it, which
-meant a 47-point move from 3609 to 3656 would have happened with nothing on.
-
-⚠ **LIQUIDITY GATE: no trigger before 07:00 UTC.** A 14-point stop is too
-tight for Tokyo's thin book, and a reclaim that only holds in thin liquidity
-is not a reclaim. The sweep must happen **at or after 07:00**; the 00:00
-sweep does NOT arm this call. I am deliberately giving up tonight's version
-of the setup rather than take a tight stop into a thin spread.
-
-- Trigger: at/after 07:00 UTC, a wick to **3609 or below**, then within the
-  next **8 15m bars** a **15m close above 3615**.
-- Entry **3616** · Stop **3602** (4.6 pt below the deepest sweep)
-- T1 **3636** · T2 **3656** · T3 **3666**
-- Risk 14 pt + 1 pt costs → **LOT 1.37**, $137/pt
-- T1 **+$2,603** (1.26R) · T2 **+$5,343** (2.59R) · T3 **+$6,713** (3.26R)
-
-⚠ **Stated honestly: E's T3 is +$6,713, which is $233 SHORT of Phase 1.**
-A stop at 3604 instead of 3602 would size 1.59 lot and make T3 read
-**+$7,791** — a clean pass. **I am not doing that.** Moving a stop to make a
-target number look better is how accounts die, and 3604 sits only 2.6 pt
-under a wick that has already gone 2–3 pt deep twice. E is a strong trade
-that needs a partner, not a one-shot.
-
-### ⚡ C AND E ARE MUTUALLY EXCLUSIVE — binding
-C shorts a 15m **close below 3609**; E longs a 15m **close above 3615** after
-a sweep. They cannot fire on the same bar, and **whichever triggers first
-CANCELS the other for the rest of that session**, until the next handover.
-A break then a reclaim — or a reclaim then a break — is whipsaw, and at 2%
-**two losses end the week**. One opinion per level per session.
-
-### STAND ASIDE
-**3620–3680 with no level in play.** Most of this week will be here and the
-correct action is nothing.
-
----
-
-## ⛔ INVALIDATION — when a resting call DIES
-*(added 1 Dec 00:30 UTC, before the first full trading day)*
-
-A resting order is a **thesis**, not a lottery ticket. Every call above is
-short or long *because a specific level has visibly rejected price*. When the
-market disproves that level, the order is **CANCELLED** — not left armed to
-fire later into a market that has changed its mind.
-
-| call | dies when | why |
-|---|---|---|
-| **A** short | **two consecutive 15m closes above 3670** | the twice-rejected shelf has become support; a short into it is wrong-way |
-| **B** short | two consecutive 15m closes above **3712** | the 3684–3704 ceiling is gone |
-| **C** short | price establishes above **3666** (two 15m closes) *before* 3609 is closed through | the breakdown thesis is dead while the range shifts up. **Re-arms** if price closes back below 3636 |
-| **D** long | two consecutive 15m closes below **3534** | the 3546–3567 shelf has failed |
-| **E** long | a **15m close below 3602**, or price establishing above 3666 without ever sweeping 3609 | a close under the level is C's trade, not E's; above 3666 CALL A takes over |
-| **C / E** | the other one triggering | mutually exclusive — see the binding rule in OPEN CALLS |
-| **ALL** | **Fri 4 Dec 19:00 UTC** | nothing new is carried into the weekend gap |
-
-**A cancelled call is logged with its reason and pushed, never silently
-dropped.** A desk that quietly abandons its own plan is indistinguishable
-from one that never had a plan.
-
-⚠ **This is NOT the invalidation exit this project already measured and
-killed.** That test (`bt/f120`, memory `invalidation-exit-dead`) closed an
-**already-open position** on a structure break: paired t −2.48, and the
-displaced-level null paid better. This cancels an **unfilled** order whose
-premise is void. Different mechanism, different evidence — and it is
-ordinary practice on a discretionary desk.
-
----
-
-## 📐 THE LOT TABLE — exact, pre-computed, no arithmetic in the heat
-
-`lot = riskDollars ÷ (stopPoints × 100)`. Gold is **$100 per point per lot**,
-so at 0.52 lot one point is $52. Every figure is **net** of 0.5 pt in and
-0.5 pt out.
-
-⚠⚠ **THE TABLE IMMEDIATELY BELOW IS THE SUPERSEDED 1% VERSION**, kept only
-to show the reasoning that led to 2%. **DO NOT SIZE FROM IT.** The live table
-is **THE LOT TABLE AT 2%**, further down this section.
-
-| call | entry | stop | risk | **LOT** | $/pt | T1 | T2 | T3 |
-|---|---|---|---|---|---|---|---|---|
-| **A** short | 3651 | 3670 | 19.5 pt | **0.52** | $52 | 3609 **+$2,158** | 3567 **+$4,342** | — |
-| **B** short | 3686 | 3712 | 26.5 pt | **0.38** | $38 | 3654 +$1,197 | 3609 **+$2,907** | 3560 **+$4,769** |
-| **C** short | 3615 | 3632 | 17.5 pt | **0.58** | $58 | 3567 **+$2,755** | 3546 **+$3,973** | — |
-| **D** long | 3562 | 3534 | 28.5 pt | **0.36** | $36 | 3609 +$1,674 | 3654 **+$3,294** | — |
-
-**Worst case on any single trade — at the superseded 1% — was −$1,030; at
-the LIVE 2% it is −$2,061.** Either way the point is sizing off the stop
-instead of off a fixed lot: the bot risks $4,122 a trade to aim at $3,000.
-
-### Does 1% actually get there in four days?
-Needed: **+$6,946**.
-
-- **A → T2 and C → T2 = +$8,315.** Phase 1 cleared on **two trades**.
-- A → T1 and C → T1 = +$4,913. Not enough — I would need a third.
-- So: **two trades that run, or three that only half-run.** The range
-  realistically offers 2–4 setups in four days. Tight, but real.
-
-### Why not just size up to 2% and do it in one trade?
-Because a 19-point stop in a market that moved **50 points in fifteen
-minutes** this afternoon is how accounts die. At 1%, three straight losers
-is −$3,090 (−3%) and I am still trading. At 2% it is −$6,180 and the week is
-over with nothing left to trade back with.
-
-### ★ REVISED TO 2% — 30 Nov 18:30, and the reason is the SCORING, not greed
-
-He changed the metric: **whoever passes Phase 1 FIRST wins**, and he will not
-wait three weeks. Speed is now the objective, so the sizing has to answer the
-objective. At 1% no single trade can clear +$6,946; at 2% two of them can:
-
-| risk | A → T2 | C → T2 | clears in ONE trade? |
-|---|---|---|---|
-| 1.0% | +$4,342 | +$3,973 | no |
-| 1.5% | +$6,596 | +$6,028 | marginal |
-| **2.0%** | **+$8,768** | **+$8,014** | **yes, either one** |
-
-**And 2% is still the conservative side of this race.** Two losers at 2% is
-**−$4,122**. The bot risks **$4,122 on a single trade** at its 4%. So my
-entire week's worst case equals one of its trades — while my targets are
-4–8x its $3,000 cap.
-
-**THE LOT TABLE AT 2% ($2,061):**
-
-| call | entry | stop | risk | **LOT** | $/pt | T1 | T2 |
-|---|---|---|---|---|---|---|---|
-| **A** short | 3651 | 3670 | 19.5 | **1.05** | $105 | 3609 +$4,358 | 3567 **+$8,768 ✅** |
-| **B** short | 3686 | 3712 | 26.5 | **0.77** | $77 | 3609 +$5,891 | 3560 **+$9,664 ✅** |
-| **C** short | 3615 | 3632 | 17.5 | **1.17** | $117 | 3567 +$5,558 | 3546 **+$8,014 ✅** |
-| **D** long | 3562 | 3534 | 28.5 | **0.72** | $72 | 3609 +$3,348 | 3654 +$6,588 |
-| **E** long | 3616 | 3602 | 14.0 | **1.37** | $137 | 3636 +$2,603 | 3656 +$5,343 · T3 3666 +$6,713 |
-
-**THE RULES THAT MAKE 2% SURVIVABLE, binding and written in advance:**
-- **2% per trade. TWO LOSERS AND THE WEEK IS OVER** (−$4,122, −4%).
-- **Never above 2%**, whatever the setup looks like.
-- **Never size up after a loss.** Never two positions. Never widen a stop.
-- **A-grade only.** At this size a mediocre setup is not worth taking: the
-  trade has to be a level that has visibly rejected, with a closed 15m bar
-  confirming, or I stand aside.
-
-⚠ Stated plainly so it cannot be claimed as hindsight: **this doubles the
-per-trade loss, and the week can end on two trades.** It is a deliberate
-response to a changed objective, decided and committed BEFORE any entry —
-which is the only thing separating a sizing decision from tilt.
+**Target: 3R, held.** At $3,954 risk that is **+$11,862**, clearing Phase 1
+outright. **Never bank 1R** — it is 35 per cent of the need, and there is
+room for one loss, not for three clean 1R wins.
 
 ---
 
