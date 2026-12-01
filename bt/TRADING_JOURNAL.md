@@ -24,31 +24,50 @@ TRADES_TODAY:     2
 LOSERS_TODAY:     2   <-- DAY gate tripped: no new trade until the 23:00 UTC reset,
                   then this returns to 0 and the desk trades normally. NOT a week ban.
 WEEK_PNL:         -$4,206  (-4.08%)   equity $98,848
-MAXLOSS_BUDGET:   $6,099 LEFT of the $10,305 (10%) hard floor = 2.96 losses at 2%
-TO_PHASE_1:       +$11,152 needed (equity $110,000). Two clean 4R trades at 2%.
-DEADLINE:         FRI 11 DEC 2026 - he set it 1 Dec: "you got 1 and a half [weeks]
+MAXLOSS_BUDGET:   $6,099 LEFT of the $10,305 (10%) hard floor = 1.54 losses at 4%
+                  >>> TWO LOSSES AND THE CHALLENGE IS OVER. <<<
+                  loss 1: $98,848 -> $94,894, budget left $2,145 (0.54 of a loss)
+                  loss 2: $94,894 -> $91,098, BELOW the $92,749 floor. Done.
+                  The setup stops 49% of the time, so P(2 stops in 3 trades) = 48.5%.
+TO_PHASE_1:       +$11,152 needed (equity $110,000) = +2.82 R at 4%.
+                  ONE +3R WIN PASSES OUTRIGHT ($11,862 = 106% of the need).
+                  A +1R exit is only 35% of the need, and I do not have room
+                  for the three clean 1R wins that route would take. So the
+                  exit is: HOLD FOR 3R. Do not bank 1R. Measured hit rate on
+                  3R is 18.6%, and I get at most 2 attempts = 33.7%.
+DEADLINE:         FRI 11 DEC 2026, and HE CONFIRMED IT IS HARD 1 Dec 21:40:
+                  pass by 11 Dec or the reward is off. A surviving account that
+                  did not pass scores the same as a blown one - which is WHY the
+                  risk is 4% and not 2%.
+                  He set it 1 Dec: "you got 1 and a half [weeks]
                   to get your reward and this time you do the trading not your bot."
                   8 trading days left: Dec 2,3,4 then 7,8,9,10,11.
-                  +$11,152 at 2% risk ($1,977) = +5.64 R needed in 8 days.
-                  That is NOT 8 small wins. It is 2 clean 4R trades, or 3 of 2R.
-                  Grinding 0.5R scalps cannot arrive in time - the arithmetic
-                  decides the trade SIZE OF TARGET, not the risk per trade.
+                  +$11,152 at 4% risk ($3,954) = +2.82 R needed. See TO_PHASE_1:
+                  that is ONE +3R trade, not eight scalps. The arithmetic sets
+                  the SIZE OF TARGET I hunt, and it rules out banking 1R.
 DESK_HALTED:      no   <-- REOPENED 1 Dec 14:40 UTC, see the LOG entry
                   The "shut for the week at -4%" rule was MINE, not FTMO's, and it was
                   WRONG: at 2% risk it fires on the MINIMUM bad day (two losses), so it
                   was a two-trades-per-week rule wearing a risk-management costume.
                   Nothing was breached. FTMO daily is -5% (used 4.08%) and it RESETS at
                   23:00 UTC. The only thing that carries is MAXLOSS_BUDGET above.
-RISK_PER_TRADE:   2% = $2,061   <-- size ONLY from "THE LOT TABLE AT 2%"
+RISK_PER_TRADE:   4% = $3,954   <-- HIS CALL, 1 Dec 21:40, "match your bot".
+                  He was shown 6% maximises P(pass) at 42.6% and chose 4%
+                  (P(pass) 37.2%, P(floor) 31.2%). Do NOT re-propose 6%, and
+                  do NOT quietly cut to 2% - he said decreasing lot size is
+                  not the solution.
+                  LOT TABLE AT 4%, gold $100/pt/lot:
+                    stop 20 -> 1.98 | 25 -> 1.58 | 30 -> 1.32 | 35 -> 1.13
+                    stop 40 -> 0.99 | 45 -> 0.88 | 50 -> 0.79 | 60 -> 0.66
 ```
 
 | if | then |
 |---|---|
 | `MARKET` closed/halted | log one line, exit |
 | `OPEN_POSITION` not none | **manage only. Never a second position.** |
-| day P&L + one more 2% loss would exceed **−5%** | **shut for the DAY** (resets 23:00 UTC). At 2% this is **2 losses**, not a week |
-| `MAXLOSS_BUDGET` <= $2,061 | **shut for good** — one trade from the 10% floor |
-| cumulative <= **−8%** (equity $94,810) | **shut for good**, one full trade of margin above the real floor |
+| **one loss today** | **shut for the DAY** (resets 23:00 UTC). At 4% a single loss is −4.00%; a second the same day is −7.8% and **breaches the −5% daily**. ONE LOSS PER DAY, MAX. |
+| **one loss total, cumulatively** | the NEXT loss ends the challenge. Budget falls to $2,145 = 0.54 of a trade. Take the second trade ONLY on the measured setup, never a marginal one |
+| `MAXLOSS_BUDGET` <= $3,954 | **shut for good** — one trade from the 10% floor |
 | a call is in `RESTING_ORDERS` | it is LIVE — **do not re-post it** |
 
 Hours (UTC): opens Sun 22:00, closes Fri 21:00, daily halt 22:00–23:00.
