@@ -12,8 +12,8 @@ is the only continuity. If it is stale or contradicts the LOG, trust the LOG
 and fix this block.
 
 ```
-LAST_RUN_UTC:     2026-12-01 20:15
-SPOT_AT_LAST_RUN: 3615
+LAST_RUN_UTC:     2026-12-01 21:12
+SPOT_AT_LAST_RUN: 3609.0
 MARKET:           open. DESK IS LIVE.
 OPEN_POSITION:    none
 RESTING_ORDERS:   NONE. B and D cancelled 1 Dec 12:15 and NOT reinstated - the
@@ -639,3 +639,5 @@ room for one loss, not for three clean 1R wins.
   (b) Intraday since 18:00: higher 5m lows (3596 -> 3606 -> 3611 -> 3615), back above prior-day low 3608.6; high 3619.8 at ~20:05. Bigger picture still lower highs from 3677.6 (12:50) and 3704.5 (prior day).
   (c) Untouched: Asia low 3587.4 below; NY breakdown area ~3626-3636 and London low 3636.6 above; prior-day high 3704.5 well above. 3600 swept twice today.
   (d) Volume thinning into the close; quiet, orderly drift up. (e) No high-impact USD events to 23:59 UTC.
+
+- **1 Dec 21:12 · DESK (gate)** - spot **3609.0** (OANDA 15m, 21:00 bar). FTMO day still 2026-12-01 (rolls 23:00), LOSERS_TODAY=2 -> **no new trade today, stood aside without reading for an entry.** Flat, nothing to manage. Tape: 20:45 bar rejected 3620.0 and dropped to 3608.9; 21:00 bar low 3607.7, back under prior-day low 3608.6. Halt 22:00-23:00; counters reset at 23:00.
