@@ -94,6 +94,87 @@ cross the floor in dollars. It is far from live equity today and HIS call.
 
 ---
 
+## 🔬 1 DEC NIGHT RESEARCH — four nulls, one survivor, two bugs of mine
+
+He said: *"look for clean trades take your time analyse and go for it you
+have to do the work not your bot."* So I did the work before placing
+anything. Live bars pulled from the wire (local vault ends 21 Oct).
+
+⚠ **DATA TRAP CAUGHT:** TwelveData rolls the XAU/USD **daily bar at
+20:00 UTC**, not 23:00 like the broker. Its "prior day" labels are
+therefore wrong for this desk. Day boundaries must be rebuilt by hand.
+
+### What was tested, and what died
+| test | n | verdict |
+|---|---|---|
+| tonight's exact shape (London high + NY dump + lower 40% + 1D bear) | 13 | **over-fitted to tonight.** 0.2% of days. Rebuilt. |
+| same, loosened | 38 | **NULL.** best t +1.13, worst −1.63, and the full population and the 1D-bear subset **disagree in sign** |
+| sweep-and-reclaim (his liquidity-grab mechanism, mechanised) | 1967 | **NULL to NEGATIVE.** median stop 6.0 pts = 3.3 lots. Only significant cells are AGAINST counter-trend shorts (t −3.19) |
+| 1D-trend alignment at the 1h ema50 | 2351 | **alignment is NOT the variable — DIRECTION is.** Shorts −0.04 R in BOTH regimes, longs flat in both |
+| **1h ema50 touch, SHORT, 2026 only** | **131** | **★ SURVIVES.** 58% target, +0.199 R/tr, **t +2.35**, and beats its own hash placebo by +0.199 |
+
+### ★★ The finding: it is TREND CONTINUATION, and the sign follows the tape
+| era | gold | SHORT the ema50 touch |
+|---|---|---|
+| 2004–2015 | 384 → 1060 | −0.0352  t −2.91 **against** |
+| 2016–2023 | 1060 → 2060 | −0.0416  t −2.76 **against** |
+| 2024–2025 | 2060 → 4314 | −0.1046  t −2.04 **against** |
+| **2026** | **5278 (Feb) → 3614 = −31%** | **+0.1990  t +2.35 FOR** |
+
+Not a pattern. A continuation entry that pays whichever way gold is
+going. **2026 is a bear market and the entry is a rally into resistance.**
+
+### Two bugs of mine, both caught here
+1. I placed the "long the bounce" control as a **buy limit ABOVE the
+   market**, which fills instantly. All 11 "filled" on bar one and every
+   MFE came out 0.000. That was a broken test, not a losing setup.
+2. Every t-stat in my first pass was inflated ≈ **√36** because 14,866
+   entries with a 36h hold overlap ~36 deep. Redone **non-overlapping,
+   one position at a time** — which is the live constraint anyway.
+
+### THE SETUP, decomposed honestly (don't let a win rate lie)
+```
++4R row:  13.0% reach target | 49.0% stop | 38.0% time out
+          mean +0.4041 R   t +2.30
+-> the edge is NOT target hits. It is the 36h mark-out being positive
+   more often than the 40pt stop fires. Median MFE +1.41 R.
+   reached +1R 61% | +2R 32% | +3R 22% | +4R 12.5%
+```
+
+### ⚠⚠ THE ARITHMETIC THAT DECIDES EVERYTHING
+```
+0.34 non-overlapping trades/day  =  2.7 trades in my 8 days
+expected +1.08 R over the whole 8 days
+I need +5.64 R at 2% risk
+P(pass by 11 Dec), 40k paths on the EMPIRICAL R distribution:
+   2%  P(pass) 10.5%   P(floor)  0.0%   median end $100,551
+   4%  P(pass) 37.2%   P(floor) 31.2%
+   6%  P(pass) 42.6%   P(floor) 35.7%   <- maximises P(pass)
+   8%  P(pass) 36.6%   P(floor) 57.7%   <- past the optimum
+one trade passing outright: 2% needs +5.64R (0% did) | 4% +2.82R (15%) | 6% +1.88R (18%)
+```
+**At 2% risk the deadline is not reachable from a measured edge.** Said
+plainly rather than dressed up. Risk level is HIS call — asked 1 Dec 21:30.
+
+### THE TRADE I AM WAITING FOR (not resting, not posted to a broker)
+```
+direction  SHORT only, while the multi-month trend is down
+trigger    price RALLIES into the 1h ema50 and prints there
+level      1h ema50 = 3637.32 as of 20:15 UTC  (22.88 ABOVE spot 3614.45)
+stop       40 pts above entry  ->  3677.32, which also sits above
+           today's 3677.28 high. ONE level does both jobs.
+targets    1R 3597.32 | 2R 3557.32 | 3R 3517.32
+confluence 3636.18 EQH (2 touches) and 3643.45 EQH sit inside the zone;
+           untouched sell-side pools below at 3594.98 and 3588.60, then
+           a 30pt vacuum to 3556.04
+INVALID    a 1h close back above 3677.32, or the multi-month trend turning
+NOT AVAILABLE at the 23:00 reopen - it needs a 23 pt rally to come to me.
+I will NOT chase it down, and I will NOT post a resting limit. His rule:
+decide in the moment.
+```
+
+---
+
 ## ⚡ WHO TRADES: CLAUDE. NOT A SCHEDULED AGENT.
 *(set 1 Dec 16:10 UTC, after he said: "is you against the bot not your agent")*
 
