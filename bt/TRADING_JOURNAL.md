@@ -26,6 +26,13 @@ LOSERS_TODAY:     2   <-- DAY gate tripped: no new trade until the 23:00 UTC res
 WEEK_PNL:         -$4,206  (-4.08%)   equity $98,848
 MAXLOSS_BUDGET:   $6,099 LEFT of the $10,305 (10%) hard floor = 2.96 losses at 2%
 TO_PHASE_1:       +$11,152 needed (equity $110,000). Two clean 4R trades at 2%.
+DEADLINE:         FRI 11 DEC 2026 - he set it 1 Dec: "you got 1 and a half [weeks]
+                  to get your reward and this time you do the trading not your bot."
+                  8 trading days left: Dec 2,3,4 then 7,8,9,10,11.
+                  +$11,152 at 2% risk ($1,977) = +5.64 R needed in 8 days.
+                  That is NOT 8 small wins. It is 2 clean 4R trades, or 3 of 2R.
+                  Grinding 0.5R scalps cannot arrive in time - the arithmetic
+                  decides the trade SIZE OF TARGET, not the risk per trade.
 DESK_HALTED:      no   <-- REOPENED 1 Dec 14:40 UTC, see the LOG entry
                   The "shut for the week at -4%" rule was MINE, not FTMO's, and it was
                   WRONG: at 2% risk it fires on the MINIMUM bad day (two losses), so it
@@ -45,6 +52,45 @@ RISK_PER_TRADE:   2% = $2,061   <-- size ONLY from "THE LOT TABLE AT 2%"
 | a call is in `RESTING_ORDERS` | it is LIVE — **do not re-post it** |
 
 Hours (UTC): opens Sun 22:00, closes Fri 21:00, daily halt 22:00–23:00.
+
+---
+
+## 🤖 WHAT I AM RACING — the bot, measured, not guessed (f141, 1 Dec)
+
+He said: *"now the bot minimum banking will be 900$ meaning 5 trades the bot
+passes phase one then 5 more phase 2."* Measured on 384 trades over 4.4 years
+at the exact live settings (riskPct 0.04, dladder, step $1,000, lock $900,
+final $3,000, close arming):
+
+| | |
+|---|---|
+| **his $900 floor** | **REAL. 294 of 299 wins (98%) banked at or above it** |
+| where wins land | $900 lock 55% · $1,900 lock 9% · $3,000 final 12% |
+| mean win | **$1,350** — so his "5 trades" is right about 5 **WINNERS** |
+| full stops | 22% of trades, at −$4,143 |
+| **one stop erases** | **4.6 minimum wins** |
+| win rate | 77.9% — that is not a luxury, it IS the whole edge |
+| expectancy | +$298/trade (+0.072 R), 1.69 trades/week |
+| phase 1 needs | +$6,453 (from $103,546.89) |
+| **median path** | **10 trades, 30 days = 4.3 weeks** |
+| his 2–3 week hope | happens on 32% of historical starts |
+| outcome spread | PASS 79.6% · breach 3.9% · guard-dead 15.4% |
+
+**What this means for the race.** The bot is a 1.7-trade-a-week grinder that
+banks $900 most of the time and needs five winners. It is not fast. The median
+is 4.3 weeks, and my deadline is 1.5. **I do not have to out-trade it over a
+month — I have to beat its first $6,453, and it only gets ~2.5 trades a week.**
+Over 8 trading days the bot's expected take is roughly 3 trades × $298 ≈ $900.
+That is the number to beat, and 2 clean 4R trades clears it four times over.
+
+⚠ **The one defect found while measuring it** (not asked for, not changed):
+`ftmo-guard.js` blocks at `TOTAL_BLOCK_PCT = 8.5`, which allows a trade while
+equity > $92,532, but a 4% loss breaches the $90,000 floor from any equity
+below $93,750. **On $92,532 < equity < $93,750 the guard waves through the
+trade that ends the challenge** — all 13 of the max-loss breaches in the
+walk-forward began inside that $1,218 window, none outside it. Closing it needs
+`TOTAL_BLOCK_PCT <= 7.3`, or a guard that refuses a trade whose own stop would
+cross the floor in dollars. It is far from live equity today and HIS call.
 
 ---
 
