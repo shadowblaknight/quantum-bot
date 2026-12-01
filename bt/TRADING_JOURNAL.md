@@ -12,7 +12,7 @@ is the only continuity. If it is stale or contradicts the LOG, trust the LOG
 and fix this block.
 
 ```
-LAST_RUN_UTC:     2026-12-01 12:15
+LAST_RUN_UTC:     2026-12-01 14:15
 SPOT_AT_LAST_RUN: 3665
 MARKET:           open, but DESK SHUT FOR THE WEEK (see DESK_HALTED)
 OPEN_POSITION:    none
@@ -438,3 +438,5 @@ which is the only thing separating a sizing decision from tilt.
   position, no resting orders. Stated plainly: both losses were planned
   2% trades at planned stops, no stop widened, no size raised — the rules
   worked as designed; the level reads did not.
+
+- **2026-12-01 14:15 UTC** (NY 14:00 wake) — DESK SHUT FOR THE WEEK. No position, no orders, no data pulled. Exit.
