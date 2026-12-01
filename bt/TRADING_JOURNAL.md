@@ -12,8 +12,8 @@ is the only continuity. If it is stale or contradicts the LOG, trust the LOG
 and fix this block.
 
 ```
-LAST_RUN_UTC:     2026-12-01 17:15
-SPOT_AT_LAST_RUN: 3610
+LAST_RUN_UTC:     2026-12-01 20:15
+SPOT_AT_LAST_RUN: 3615
 MARKET:           open. DESK IS LIVE.
 OPEN_POSITION:    none
 RESTING_ORDERS:   NONE. B and D cancelled 1 Dec 12:15 and NOT reinstated - the
@@ -574,3 +574,9 @@ which is the only thing separating a sizing decision from tilt.
   (b) Intraday: lower highs/lower lows since 12:50 - London low 3636.6 and the 14:00 low 3626.9 both broken down. Since 16:35 a small run of higher 5m lows (3597 -> 3605), price back just above prior-day low 3608.6. Daily: lower high (3677.6 vs 3704.5).
   (c) Untouched: Asia low 3587.4 below, prior-day high 3704.5 above; 3600 round tagged once (3597.3). Prior-day low 3608.6 now swept twice (Asia and NY) and sitting at price.
   (d) Volatility expansion 15:00-15:30 UTC. (e) No high-impact USD events to 19:30 UTC.
+
+- **1 Dec 20:15 · WATCH (heartbeat)** - spot **3614.8** (OANDA). No position of Claude's open; nothing to settle.
+  (a) Late NY 17:15-20:15: range 3595.96-3619.76 (~24 pts). Dipped to 3595.96 in the 18:00 hour, 1.3 pts under the 16:35 low 3597.3 and under 3600, then reclaimed; 3600 held on closes.
+  (b) Intraday since 18:00: higher 5m lows (3596 -> 3606 -> 3611 -> 3615), back above prior-day low 3608.6; high 3619.8 at ~20:05. Bigger picture still lower highs from 3677.6 (12:50) and 3704.5 (prior day).
+  (c) Untouched: Asia low 3587.4 below; NY breakdown area ~3626-3636 and London low 3636.6 above; prior-day high 3704.5 well above. 3600 swept twice today.
+  (d) Volume thinning into the close; quiet, orderly drift up. (e) No high-impact USD events to 23:59 UTC.
