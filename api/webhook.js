@@ -788,6 +788,42 @@ async function processSignalBackground({ p, assetId, pineTicker, dedupeKey, entr
     }
   }
 
+  // ─── THE DOLLAR LADDER PLACES ITS OWN TARGET, NEVER PINE'S TP1 ───────────
+  // ★★ THE BUG FOUND 1 DEC 2026. 'dladder' had no case in the switch below,
+  // so the broker take-profit fell through to Pine's TP1 — +7.00 pts on that
+  // day's LORB long (entry 3654.784, TP1 3661.784, 0.77 lot = $77/pt, so TP1
+  // is $539 of floating profit). But rung 1 of the ladder needs dladStep of
+  // FLOATING PROFIT: $1,000 / $77 = 13.0 pts. TP1 at 7.0 pts ALWAYS fires
+  // first, so rung 1 could never arm and his configured $900 lock was
+  // unreachable BY CONSTRUCTION. The trade banked $492.71 against a $900
+  // floor. Every win in this mode was capped at ~$500 — the ladder was
+  // installed, configured correctly, and dead.
+  // ★ AND THE SELF-HEAL WAS DEADLOCKED BEHIND IT: manage-trades parks
+  // _dladFinalPrice as the broker TP on every modify, but no modify happens
+  // until a stop moves, and in this mode no stop moves until rung 1 — the
+  // one thing TP1 was pre-empting.
+  // The price uses the SAME expression as manage-trades (volume x
+  // contractSize) so the two can never disagree about where a dollar is.
+  // It is computed off the SIGNAL entry, while manage-trades uses the real
+  // fill; the gap is sub-point at a ~39pt distance, and this order is only a
+  // GAP BACKSTOP — the primary $3,000 exit is manage-trades' own live-price
+  // close, and its first modify overwrites this with the fill-exact price.
+  // dladFinal 0 means NO target, which the measurements support (+26.48 R);
+  // it must still never fall through to TP1.
+  // A function of the LOT, because the lot is resized later for market entries
+  // and $3,000 is a different distance at 0.77 lot than at 0.78. Recomputed
+  // after that resize - see the rTP refresh below it.
+  const _dladTPForLot = (lot) => {
+    if (_exitMode !== 'dladder') return null;
+    const _dUsdPerPt = (lot || 0) * ((assetMeta && assetMeta.contractSize) || 0);
+    const _dFinal = (_qbSet && _qbSet.dladFinal) || 0;
+    if (!(_dFinal > 0) || !(_dUsdPerPt > 0) || !isFinite(entry)) return null;
+    return p.direction === 'LONG'
+      ? entry + _dFinal / _dUsdPerPt
+      : entry - _dFinal / _dUsdPerPt;
+  };
+  const _dladTP = _dladTPForLot(finalLot);
+
   // THE ONE-SHOT places NO take-profit at all, like 'ratchet': the runner is
   // uncapped and leaves only on the frozen stop or the clock. Parking a TP
   // here would cap the exact tail the engine exists to capture - its best win
@@ -795,11 +831,13 @@ async function processSignalBackground({ p, assetId, pineTicker, dedupeKey, entr
   // absent target.
   const brokerTP = _exitMode === 'oneshot'
     ? null
-    : _exitMode === 'tp1'
-      ? (finalTP1 != null ? finalTP1 : (_bTP2 != null ? _bTP2 : _bTP3))
-      : _stairTP != null
-        ? _stairTP
-        : (_bTP3 != null ? _bTP3 : (_bTP2 != null ? _bTP2 : finalTP1));
+    : _exitMode === 'dladder'
+      ? _dladTP
+      : _exitMode === 'tp1'
+        ? (finalTP1 != null ? finalTP1 : (_bTP2 != null ? _bTP2 : _bTP3))
+        : _stairTP != null
+          ? _stairTP
+          : (_bTP3 != null ? _bTP3 : (_bTP2 != null ? _bTP2 : finalTP1));
   // V20 specialists use QB-V20-{asset}-{signalType}; legacy stays QB-V13-{template}-{window}
   // gold-specialist-2 uses QB-V20-GS2-* prefix so its positions don't block gold-specialist
   // (15m) trades — each specialist has its own 1-per-asset slot.
@@ -827,7 +865,7 @@ async function processSignalBackground({ p, assetId, pineTicker, dedupeKey, entr
 
   const rEntry = _roundTick(routingEntry, pipSz, 'nearest');
   let   rSL    = _roundTick(finalSL, pipSz, isLong ? 'down' : 'up');
-  const rTP    = brokerTP != null ? _roundTick(brokerTP, pipSz, isLong ? 'down' : 'up') : null;
+  let rTP      = brokerTP != null ? _roundTick(brokerTP, pipSz, isLong ? 'down' : 'up') : null;
 
   // Minimum stop distance guard: MT5 brokers enforce a per-symbol stopsLevel that
   // defines how far SL must be from entry. Tight FVG entries (e.g. EURUSD am-ifvg
@@ -1315,6 +1353,14 @@ async function processSignalBackground({ p, assetId, pineTicker, dedupeKey, entr
           });
         } catch (_) {}
         finalLot = +_scaled.toFixed(2);
+        // The LADDER's target is a DOLLAR amount, so it moves when the lot
+        // does: $3,000 is 38.46 pts at 0.78 lot and 38.96 pts at 0.77. Every
+        // other mode's target is a price and is unaffected, so only dladder
+        // refreshes here.
+        const _dladRe = _dladTPForLot(finalLot);
+        if (_dladRe != null) {
+          rTP = _roundTick(_dladRe, pipSz, isLong ? 'down' : 'up');
+        }
       }
     }
   }

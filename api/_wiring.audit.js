@@ -285,6 +285,24 @@ chk(LD.dladTouch === false,
     'rungs fire on a BAR CLOSE, not a wick', 'close +$108k vs touch +$78k');
 chk(sanitizeForTest({ exitMode: 'dladder' }).exitMode === 'dladder',
     "'dladder' is a selectable exitMode");
+
+// ★★ THE 1 DEC 2026 REGRESSION GUARD. 'dladder' had NO case in webhook's
+// brokerTP switch, so the broker take-profit fell through to Pine's TP1 at
+// +7.00 pts. Rung 1 needs dladStep of floating profit - 13.0 pts at 0.77 lot
+// - so TP1 always fired first and the $900 lock was unreachable BY
+// CONSTRUCTION. Every win was capped near $500; the live trade banked
+// $492.71. The engine was perfect and the ORDER was wrong.
+const _whSrc = require('fs').readFileSync(
+  require('path').join(__dirname, 'webhook.js'), 'utf8');
+chk(/_exitMode === 'dladder'\s*\n?\s*\?\s*_dladTP/.test(_whSrc),
+    'webhook parks the LADDER target, not Pine TP1',
+    'no dladder case here caps every win at TP1');
+chk(/_dladTP[\s\S]{0,400}contractSize/.test(_whSrc),
+    'the ladder target uses lot x contractSize, as manage-trades does',
+    'two expressions for one dollar is how they drift apart');
+chk(_whSrc.indexOf("_exitMode === 'dladder'\n      ? _dladTP")
+    < _whSrc.indexOf("_exitMode === 'tp1'"),
+    'the dladder case is tested BEFORE the tp1/TP3 fall-through');
 chk(sanitizeForTest({}).exitMode === 'dladder',
     'the $ ladder is the DEFAULT exit mode');
 // ! 'ratchet' used to be both a valid value AND the hardcoded fallback, which
