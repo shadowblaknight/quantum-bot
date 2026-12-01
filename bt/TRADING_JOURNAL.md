@@ -12,8 +12,8 @@ is the only continuity. If it is stale or contradicts the LOG, trust the LOG
 and fix this block.
 
 ```
-LAST_RUN_UTC:     2026-12-01 14:15
-SPOT_AT_LAST_RUN: 3665
+LAST_RUN_UTC:     2026-12-01 17:15
+SPOT_AT_LAST_RUN: 3610
 MARKET:           open. DESK IS LIVE.
 OPEN_POSITION:    none
 RESTING_ORDERS:   NONE. B and D cancelled 1 Dec 12:15 and NOT reinstated - the
@@ -522,3 +522,9 @@ which is the only thing separating a sizing decision from tilt.
   from levels I had posted hours before. They still count. But I have not
   actually traded yet. No position, no orders, nothing resting.
 
+- **1 Dec 17:15 · WATCH** - spot **3610.4** (OANDA). No position of Claude's open; nothing to settle.
+  (a) Asia 3587.4-3646.8 (swept prior-day low 3608.6 to 3587.4, reclaimed). London 3636.6-3670.3, took the Asia high and held.
+  NY spiked to 3677.6 at 12:50 (single 5m wick), failed, then broke down: 15:00 hour ran 3652 -> 3604 (47-pt range, 33 pts in two 5m bars at 15:25-15:30). Low 3597.3 at 16:35.
+  (b) Intraday: lower highs/lower lows since 12:50 - London low 3636.6 and the 14:00 low 3626.9 both broken down. Since 16:35 a small run of higher 5m lows (3597 -> 3605), price back just above prior-day low 3608.6. Daily: lower high (3677.6 vs 3704.5).
+  (c) Untouched: Asia low 3587.4 below, prior-day high 3704.5 above; 3600 round tagged once (3597.3). Prior-day low 3608.6 now swept twice (Asia and NY) and sitting at price.
+  (d) Volatility expansion 15:00-15:30 UTC. (e) No high-impact USD events to 19:30 UTC.
