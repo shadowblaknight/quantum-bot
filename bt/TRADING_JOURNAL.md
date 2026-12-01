@@ -21,13 +21,14 @@ TRADES_TODAY:     0
 LOSERS_TODAY:     0
 WEEK_PNL:         $0
 DESK_HALTED:      no
+RISK_PER_TRADE:   2% = $2,061   <-- size ONLY from "THE LOT TABLE AT 2%"
 ```
 
 | if | then |
 |---|---|
 | `MARKET` closed/halted | log one line, exit |
 | `OPEN_POSITION` not none | **manage only. Never a second position.** |
-| `LOSERS_TODAY` >= 2 | **shut for the day** |
+| `LOSERS_TODAY` >= 2 | **shut for the WEEK** - at 2% two losers IS −4% |
 | `WEEK_PNL` <= -$4,120 | **shut for the week** |
 | a call is in `RESTING_ORDERS` | it is LIVE — **do not re-post it** |
 
@@ -58,9 +59,11 @@ know and when you get out as well."* So:
      0.6 pt under 3609 at 14:30, the lowest close was 3614.78, no trade.)
 4. **No position is opened inside 30 minutes of a high-importance US
    release.** Not a view on direction — a 20-pt stop is noise against a print.
-5. **Max ONE position. 1% risk ($1,030). Two losers = day over.
-   −4% = week over.** Never widen a stop, never average down, never size up
-   after a loss.
+5. **Max ONE position. Risk is 2% = $2,061.** Size ONLY from
+   **THE LOT TABLE AT 2%** below - it is the single authority on lot size.
+   **TWO LOSERS ENDS THE WEEK** (−$4,122 = −4%). Never widen a stop,
+   never average down, never size up after a loss.
+   ⚠ **Every "1%" figure earlier in this file is SUPERSEDED.**
 
 ---
 
@@ -121,8 +124,10 @@ at **+$3,000 = 0.73R** at 4% risk: it risks $4,122 to make $3,000 and lives
 on win rate. Mine is ~18–20 pts, anchored to a level price has just visibly
 rejected, so the same move pays **2.5–4R**.
 
-**Two clean 4R trades at 1% = +$8,240.** That clears Phase 1. I don't need to
-be right often; the geometry has to be right twice.
+**At the live 2%, ONE clean 4R trade = +$8,768.** That clears Phase 1 on its
+own. I don't need to be right often — the geometry has to be right **once**.
+That is the whole asymmetry against the bot: its ladder caps each trade at
+$3,000, so it needs **three** maximum-target wins at ~1.68 trades a week.
 
 ---
 
@@ -131,24 +136,24 @@ be right often; the geometry has to be right twice.
 ### CALL A — SHORT the twice-rejected shelf *(primary, nearest)*
 - Zone **3656–3666**. Trigger: tag 3656+, then a **15m close back below 3652**.
 - **Stop 3670** · T1 **3609** · T2 **3567**
-- Risk ~18 pts → **T1 2.4R, T2 4.7R**. 1% = 0.57 lot. T1 ≈ **+$2,450**
+- Risk ~18 pts → **T1 2.4R, T2 4.7R**. **LOT 1.05** (2% table). T1 **+$4,358**, T2 **+$8,768**
 
 ### CALL B — SHORT the third rejection *(the big fade, if it gets there)*
 - Zone **3688–3704**. Trigger: tag 3690+, then a **15m close below 3688**.
 - **Stop 3712** · T1 **3654** · T2 **3609** · T3 **3560**
-- Risk ~20 pts → T2 **4.0R**. 1% = 0.51 lot. T2 ≈ **+$4,120**
+- Risk ~20 pts → T2 **4.0R**. **LOT 0.77** (2% table). T1 **+$5,891**, T2 **+$9,664**
 
 ### CALL C — SHORT the breakdown *(continuation only)*
 - Trigger: a **15m close below 3609** — now a *defended* level, so a close
   through it means more than it did yesterday. Then short the retest
   **3612–3618**.
 - **Stop 3632** · T1 **3567** · T2 **3546**
-- Risk ~18 pts → T2 3.8R. 1% = 0.57 lot. T2 ≈ **+$3,900**
+- Risk ~18 pts → T2 3.8R. **LOT 1.17** (2% table). T1 **+$5,558**, T2 **+$8,014**
 
 ### CALL D — LONG the shelf *(the only long)*
 - Zone **3550–3567**. Trigger: a 15m **close back above 3560** after tagging it.
 - **Stop 3534** · T1 **3609** · T2 **3654**
-- Risk ~26 pts → T2 3.6R. 1% = 0.40 lot. T2 ≈ **+$3,700**
+- Risk ~26 pts → T2 3.6R. **LOT 0.72** (2% table). T1 **+$3,348**, T2 **+$6,588**
 
 ### STAND ASIDE
 **3620–3680 with no level in play.** Most of this week will be here and the
@@ -156,11 +161,44 @@ correct action is nothing.
 
 ---
 
+## ⛔ INVALIDATION — when a resting call DIES
+*(added 1 Dec 00:30 UTC, before the first full trading day)*
+
+A resting order is a **thesis**, not a lottery ticket. Every call above is
+short or long *because a specific level has visibly rejected price*. When the
+market disproves that level, the order is **CANCELLED** — not left armed to
+fire later into a market that has changed its mind.
+
+| call | dies when | why |
+|---|---|---|
+| **A** short | **two consecutive 15m closes above 3670** | the twice-rejected shelf has become support; a short into it is wrong-way |
+| **B** short | two consecutive 15m closes above **3712** | the 3684–3704 ceiling is gone |
+| **C** short | price establishes above **3666** (two 15m closes) *before* 3609 is closed through | the breakdown thesis is dead while the range shifts up. **Re-arms** if price closes back below 3636 |
+| **D** long | two consecutive 15m closes below **3534** | the 3546–3567 shelf has failed |
+| **ALL** | **Fri 4 Dec 19:00 UTC** | nothing new is carried into the weekend gap |
+
+**A cancelled call is logged with its reason and pushed, never silently
+dropped.** A desk that quietly abandons its own plan is indistinguishable
+from one that never had a plan.
+
+⚠ **This is NOT the invalidation exit this project already measured and
+killed.** That test (`bt/f120`, memory `invalidation-exit-dead`) closed an
+**already-open position** on a structure break: paired t −2.48, and the
+displaced-level null paid better. This cancels an **unfilled** order whose
+premise is void. Different mechanism, different evidence — and it is
+ordinary practice on a discretionary desk.
+
+---
+
 ## 📐 THE LOT TABLE — exact, pre-computed, no arithmetic in the heat
 
 `lot = riskDollars ÷ (stopPoints × 100)`. Gold is **$100 per point per lot**,
-so at 0.52 lot one point is $52. Risk is **1% = $1,030**. Every figure below
-is **net** of 0.5 pt in and 0.5 pt out.
+so at 0.52 lot one point is $52. Every figure is **net** of 0.5 pt in and
+0.5 pt out.
+
+⚠⚠ **THE TABLE IMMEDIATELY BELOW IS THE SUPERSEDED 1% VERSION**, kept only
+to show the reasoning that led to 2%. **DO NOT SIZE FROM IT.** The live table
+is **THE LOT TABLE AT 2%**, further down this section.
 
 | call | entry | stop | risk | **LOT** | $/pt | T1 | T2 | T3 |
 |---|---|---|---|---|---|---|---|---|
@@ -169,9 +207,9 @@ is **net** of 0.5 pt in and 0.5 pt out.
 | **C** short | 3615 | 3632 | 17.5 pt | **0.58** | $58 | 3567 **+$2,755** | 3546 **+$3,973** | — |
 | **D** long | 3562 | 3534 | 28.5 pt | **0.36** | $36 | 3609 +$1,674 | 3654 **+$3,294** | — |
 
-**Worst case on any single trade: −$1,030.** That is the whole point of
-sizing off the stop instead of off a fixed lot — the bot risks $4,122 a
-trade to aim at $3,000; I risk $1,030 to aim at $2,100–$4,800.
+**Worst case on any single trade — at the superseded 1% — was −$1,030; at
+the LIVE 2% it is −$2,061.** Either way the point is sizing off the stop
+instead of off a fixed lot: the bot risks $4,122 a trade to aim at $3,000.
 
 ### Does 1% actually get there in four days?
 Needed: **+$6,946**.
@@ -280,3 +318,21 @@ which is the only thing separating a sizing decision from tilt.
   closed 15m bar below 3609 (lowest close 3612.67), so no trigger; A/B/D far.
   No level moved — 3606.58 is a wick, not a new edge. All four calls resting,
   unchanged. Day risk: ISM Mfg + JOLTS 15:00 UTC, no entries 14:30–15:30.
+- **1 Dec 00:30** — ★ **TWO FIXES, BEFORE THE FIRST FULL TRADING DAY.**
+  Read this file top-down the way a cold 07:00 run reads it and found a
+  defect that would have cost the race: the risk change to 2% was written
+  **only in the lot-table section**, while honesty rule 5, the per-call lot
+  lines and "THE CLAIM BEING TESTED" all still said **1%**. A cold desk
+  obeys the rules block first, so CALL A would have filled at **0.52 lot
+  instead of 1.05** — T2 paying **+$4,358 instead of +$8,768**, and Phase 1
+  would NOT have cleared on one trade. Risk is now stated once in STATE as
+  `RISK_PER_TRADE`, the 1% table is branded SUPERSEDED in place, and every
+  call carries its 2% lot. Nothing was deleted; the old reasoning stays
+  visible. **This is the same bug class that has bitten this project
+  repeatedly** — a setting changed in one place and left stale in another
+  (`settings-store` exitMode fallback, the two TP ladders, `nbVetoOn`).
+  Second fix: added **⛔ INVALIDATION** — each resting call now has a
+  written condition that KILLS it, plus a Fri 19:00 UTC expiry, so a stale
+  order cannot fire into a market that changed its mind. No entry, no exit,
+  no position. Still flat, A–D resting.
+
