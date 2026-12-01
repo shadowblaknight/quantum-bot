@@ -12,9 +12,9 @@ is the only continuity. If it is stale or contradicts the LOG, trust the LOG
 and fix this block.
 
 ```
-LAST_RUN_UTC:     2026-12-01 07:15
-SPOT_AT_LAST_RUN: 3643
-MARKET:           open (Frankfurt). Tue 1 Dec: no entries 14:30-15:30 (ISM Mfg + JOLTS 15:00)
+LAST_RUN_UTC:     2026-12-01 08:15
+SPOT_AT_LAST_RUN: 3644
+MARKET:           open (London). Tue 1 Dec: no entries 14:30-15:30 (ISM Mfg + JOLTS 15:00)
 OPEN_POSITION:    none
 RESTING_ORDERS:   CALL-A, CALL-B, CALL-D  (all unfilled)
                   CALL-C TRADED + STOPPED (-$2,106). CALL-E CANCELLED (01:00 close 3592.87 < 3602, and C fired)
@@ -411,3 +411,10 @@ which is the only thing separating a sizing decision from tilt.
   needs a 3656+ tag, B/D far, ISM+JOLTS at 15:00. One more loser ends the
   week, so A-grade only, size unchanged at the 2% table — never up after a
   loss. A, B, D resting; 3587 noted as the new Asia low, not a level change.
+- **1 Dec 08:15** — Spot **3643.61**. **Handover (Frankfurt 07:00–08:00):**
+  range **3636.56–3652.01**, no prior extreme swept (Asia high 3650.76 poked
+  by 1.2 pt to 3652.01 on the 08:00 bar, closed back at 3644.47 — a wick,
+  not a break). Faded mid-box, no strength. **Decision: STAND ASIDE.** A
+  never tagged 3656 (high 3652.01), B/D far, nothing triggered; mid-box with
+  one loser left before the week ends. A, B, D resting; ISM+JOLTS 15:00,
+  no entries 14:30–15:30.
