@@ -20,9 +20,16 @@ RESTING_ORDERS:   NONE. B and D cancelled 1 Dec 12:15 and NOT reinstated - the
                   A-E alphabet is retired, see the 14:40 LOG entry.
                   CALL-A TRADED + STOPPED (-$2,100). CALL-C TRADED + STOPPED (-$2,106).
                   CALL-E CANCELLED (01:00 close 3592.87 < 3602, and C fired)
+FTMO_DAY:         2026-12-01   <-- the day the two counters below belong to.
+                  THE FTMO DAY ROLLS AT 23:00 UTC (midnight CET). Compute the
+                  CURRENT ftmo day as: UTC date, plus one day if the UTC hour
+                  is >= 23. If that does NOT equal FTMO_DAY above, then
+                  TRADES_TODAY and LOSERS_TODAY are STALE: treat BOTH AS 0,
+                  set FTMO_DAY to today, and trade normally. Do not stand
+                  aside on yesterday's counters - that mistake would cost a
+                  whole session.
 TRADES_TODAY:     2
-LOSERS_TODAY:     2   <-- DAY gate tripped: no new trade until the 23:00 UTC reset,
-                  then this returns to 0 and the desk trades normally. NOT a week ban.
+LOSERS_TODAY:     2   <-- belongs to FTMO_DAY above, NOT to a later day.
 WEEK_PNL:         -$4,206  (-4.08%)   equity $98,848
 MAXLOSS_BUDGET:   $6,099 LEFT of the $10,305 (10%) hard floor = 1.54 losses at 4%
                   >>> TWO LOSSES AND THE CHALLENGE IS OVER. <<<
