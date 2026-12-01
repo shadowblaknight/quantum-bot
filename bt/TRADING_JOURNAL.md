@@ -12,9 +12,9 @@ is the only continuity. If it is stale or contradicts the LOG, trust the LOG
 and fix this block.
 
 ```
-LAST_RUN_UTC:     2026-11-30 22:15
-SPOT_AT_LAST_RUN: 3626
-MARKET:           daily halt 22:00-23:00 at last run (reopens 23:00)
+LAST_RUN_UTC:     2026-12-01 00:15
+SPOT_AT_LAST_RUN: 3612
+MARKET:           open (Tokyo). Tue 1 Dec: no entries 14:30-15:30 (ISM Mfg + JOLTS 15:00)
 OPEN_POSITION:    none
 RESTING_ORDERS:   CALL-A, CALL-B, CALL-C, CALL-D  (all unfilled)
 TRADES_TODAY:     0
@@ -273,3 +273,10 @@ which is the only thing separating a sizing decision from tilt.
   close <3609), B/D far. All four calls still resting, unchanged. Next risk:
   ISM Mfg + JOLTS Tue 15:00 — no entries 14:30–15:30.
 - **30 Nov 22:15** — Sydney run landed inside the 22:00–23:00 daily halt. Gate: logged and exited, no data pulled, no decision. Flat, A–D still resting unchanged.
+- **1 Dec 00:15** — Tokyo handover. Spot **3612.09**. Since the 23:00 reopen
+  gold ran 3636.07 -> 3606.58, drifting off the box low; the 00:00 bar
+  **wicked 2 pts under the 3609 Mon low (3606.58) but CLOSED 3612.67** — a
+  second wick-sweep of 3609 that held on close. **STAND ASIDE.** CALL-C needs a
+  closed 15m bar below 3609 (lowest close 3612.67), so no trigger; A/B/D far.
+  No level moved — 3606.58 is a wick, not a new edge. All four calls resting,
+  unchanged. Day risk: ISM Mfg + JOLTS 15:00 UTC, no entries 14:30–15:30.
