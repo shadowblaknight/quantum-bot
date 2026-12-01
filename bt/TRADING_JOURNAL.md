@@ -12,15 +12,15 @@ is the only continuity. If it is stale or contradicts the LOG, trust the LOG
 and fix this block.
 
 ```
-LAST_RUN_UTC:     2026-12-01 00:15
-SPOT_AT_LAST_RUN: 3612
-MARKET:           open (Tokyo). Tue 1 Dec: no entries 14:30-15:30 (ISM Mfg + JOLTS 15:00)
+LAST_RUN_UTC:     2026-12-01 07:15
+SPOT_AT_LAST_RUN: 3643
+MARKET:           open (Frankfurt). Tue 1 Dec: no entries 14:30-15:30 (ISM Mfg + JOLTS 15:00)
 OPEN_POSITION:    none
-RESTING_ORDERS:   CALL-A, CALL-B, CALL-C, CALL-D, CALL-E  (all unfilled)
-                  CALL-E arms only at/after 07:00 UTC; C and E are MUTUALLY EXCLUSIVE
-TRADES_TODAY:     0
-LOSERS_TODAY:     0
-WEEK_PNL:         $0
+RESTING_ORDERS:   CALL-A, CALL-B, CALL-D  (all unfilled)
+                  CALL-C TRADED + STOPPED (-$2,106). CALL-E CANCELLED (01:00 close 3592.87 < 3602, and C fired)
+TRADES_TODAY:     1
+LOSERS_TODAY:     1   <-- ONE MORE LOSER ENDS THE WEEK
+WEEK_PNL:         -$2,106
 DESK_HALTED:      no
 RISK_PER_TRADE:   2% = $2,061   <-- size ONLY from "THE LOT TABLE AT 2%"
 ```
@@ -311,7 +311,7 @@ which is the only thing separating a sizing decision from tilt.
 
 | | trades | net $ | max DD | Phase 1 |
 |---|---|---|---|---|
-| **Claude** | 0 | $0 | — | needs +$6,946 |
+| **Claude** | 1 (0W 1L) | **−$2,106** | −$2,106 (−2.0%) | needs +$9,052 |
 | **The bot** | 0 | $0 | — | needs +$6,946 |
 
 ## LOG
@@ -392,4 +392,22 @@ which is the only thing separating a sizing decision from tilt.
   a stop to make a number look better. Posted and pushed with price at 3612,
   **three points from the reclaim trigger and before any fill** — the commit
   timestamp is the proof. No position. Flat, A–E resting.
-
+- **1 Dec 07:15** — ✖ **CALL C FILLED AND STOPPED OVERNIGHT — LOSS −$2,106.**
+  Spot **3642.81**. No run sat between 01:00 and 07:00, but the orders were
+  resting, so they are scored exactly as a broker would have filled them:
+  the **01:00 15m bar closed 3592.87, below 3609** (C trigger; it also killed
+  E: close < 3602, and C/E are exclusive). Price ran to **3587.39**, then the
+  **02:15 bar traded 3618.87** through the 3615 limit → **SHORT 1.17 @ 3615**.
+  The **03:30 bar hit 3641.20** through the **3632 stop** (opened 3630.50, no
+  gap) → out at 3632. 17 pt + 1 pt costs = **18 pt × $117 = −$2,106**. (The
+  lot table priced C's risk at 17.5 pt; with 0.5 in + 0.5 out it is 18 — the
+  table understated it by $59. Logged, not edited.) Also: the prior log's
+  "00:00 bar" sweep to 3606.58 was the **23:45** bar — TV stamps bar opens.
+  **Handover (Asia 23:00–07:00):** range **3587.39–3650.76**. Swept and
+  CLOSED through 3609 for four bars, then a full V-reclaim; closed strong at
+  the session high. A failed breakdown — the classic trap C was exposed to,
+  and the reason E existed; E could not arm before 07:00 by its own gate.
+  **Decision: STAND ASIDE**, no new call. Spot sits mid-box (3620–3680), A
+  needs a 3656+ tag, B/D far, ISM+JOLTS at 15:00. One more loser ends the
+  week, so A-grade only, size unchanged at the 2% table — never up after a
+  loss. A, B, D resting; 3587 noted as the new Asia low, not a level change.
