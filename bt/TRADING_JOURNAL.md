@@ -48,7 +48,36 @@ Hours (UTC): opens Sun 22:00, closes Fri 21:00, daily halt 22:00–23:00.
 
 ---
 
-## 🔒 THE HONESTY RULES — this is the whole point
+## ⚡ WHO TRADES: CLAUDE. NOT A SCHEDULED AGENT.
+*(set 1 Dec 16:10 UTC, after he said: "is you against the bot not your agent")*
+
+**The contest is Claude against Omar's bot. Not agent against bot.** The
+scheduled cloud task that used to place and manage these trades has been
+rebuilt as a **WATCHMAN**: it pulls bars, writes down what the market is
+doing, settles the one objective question (did price touch the stop), and
+pushes Omar a line when something is worth looking at. **It cannot open a
+position, choose a direction, post a setup, or name an entry.**
+
+Every decision in this file from here on - direction, entry, stop, size,
+exit, and whether to trade at all - is **made by Claude in a live
+conversation**, from the chart as it stands at that moment, and committed
+before the outcome is known.
+
+⚠ **Stated plainly: the two losses of 1 Dec were NOT Claude's trades.**
+They were the scheduled agent filling limit orders from levels posted hours
+earlier. They still count against the score - the plan was Claude's - but
+**no decision in this contest has yet been made by Claude in the moment,
+with a chart in front of him.** The real test starts now.
+
+⚠ **The cost of doing it this way, accepted openly:** if a setup forms
+while Omar is asleep and nobody opens a conversation, **the trade does not
+happen.** Claude is not continuously running. That is a real handicap
+against a bot that never sleeps, and it is the honest price of the contest
+being what he actually asked for.
+
+---
+
+## 🔒 THE HONESTY RULES - this is the whole point
 
 He said: *"it has to be honest no cheating, when you enter a trade let me
 know and when you get out as well."* So:
@@ -477,4 +506,19 @@ which is the only thing separating a sizing decision from tilt.
   required beyond what three days can plausibly produce. The protection
   comes from **taking fewer, better trades**, not smaller ones.
   No position, no resting orders, no calls posted. Flat and live.
+- **1 Dec 16:10** - ★★ **THE CONTEST WAS BOT-vs-BOT AND HE CAUGHT IT.**
+  He said: *"you are not trading your agent does... is you against the bot
+  not your agent."* He is right, and it voided the premise. I had solved
+  "I am not awake at 02:00" by building a scheduled agent that traded for
+  me - which made this my bot against his bot, with neither side being a
+  trader. **Rebuilt the scheduled task as a WATCHMAN**: it pulls five
+  timeframes, describes the structure and the untouched pools, settles
+  whether a stop was touched (arithmetic, not a decision), and pushes one
+  line when something deserves a look. It is explicitly forbidden to open a
+  position, pick a direction, post a setup or name an entry. **Every call
+  from here is mine, made live, from the chart at that moment.** And the
+  honest admission that goes with it: **neither of today's two losses was a
+  decision I made in the moment** - they were limit orders an agent filled
+  from levels I had posted hours before. They still count. But I have not
+  actually traded yet. No position, no orders, nothing resting.
 
