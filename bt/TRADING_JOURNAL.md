@@ -14,16 +14,24 @@ and fix this block.
 ```
 LAST_RUN_UTC:     2026-12-01 14:15
 SPOT_AT_LAST_RUN: 3665
-MARKET:           open, but DESK SHUT FOR THE WEEK (see DESK_HALTED)
+MARKET:           open. DESK IS LIVE.
 OPEN_POSITION:    none
-RESTING_ORDERS:   NONE. B and D CANCELLED 1 Dec 12:15 (week shut).
+RESTING_ORDERS:   NONE. B and D cancelled 1 Dec 12:15 and NOT reinstated - the
+                  A-E alphabet is retired, see the 14:40 LOG entry.
                   CALL-A TRADED + STOPPED (-$2,100). CALL-C TRADED + STOPPED (-$2,106).
                   CALL-E CANCELLED (01:00 close 3592.87 < 3602, and C fired)
 TRADES_TODAY:     2
-LOSERS_TODAY:     2   <-- GATE TRIPPED
-WEEK_PNL:         -$4,206  (-4.08%, below the -$4,120 line)
-DESK_HALTED:      YES - SHUT FOR THE WEEK (two losers + week <= -4%). Every run until
-                  Sun 6 Dec 22:00 UTC: log one line and EXIT. No new calls, no data needed.
+LOSERS_TODAY:     2   <-- DAY gate tripped: no new trade until the 23:00 UTC reset,
+                  then this returns to 0 and the desk trades normally. NOT a week ban.
+WEEK_PNL:         -$4,206  (-4.08%)   equity $98,848
+MAXLOSS_BUDGET:   $6,099 LEFT of the $10,305 (10%) hard floor = 2.96 losses at 2%
+TO_PHASE_1:       +$11,152 needed (equity $110,000). Two clean 4R trades at 2%.
+DESK_HALTED:      no   <-- REOPENED 1 Dec 14:40 UTC, see the LOG entry
+                  The "shut for the week at -4%" rule was MINE, not FTMO's, and it was
+                  WRONG: at 2% risk it fires on the MINIMUM bad day (two losses), so it
+                  was a two-trades-per-week rule wearing a risk-management costume.
+                  Nothing was breached. FTMO daily is -5% (used 4.08%) and it RESETS at
+                  23:00 UTC. The only thing that carries is MAXLOSS_BUDGET above.
 RISK_PER_TRADE:   2% = $2,061   <-- size ONLY from "THE LOT TABLE AT 2%"
 ```
 
@@ -31,8 +39,9 @@ RISK_PER_TRADE:   2% = $2,061   <-- size ONLY from "THE LOT TABLE AT 2%"
 |---|---|
 | `MARKET` closed/halted | log one line, exit |
 | `OPEN_POSITION` not none | **manage only. Never a second position.** |
-| `LOSERS_TODAY` >= 2 | **shut for the WEEK** - at 2% two losers IS −4% |
-| `WEEK_PNL` <= -$4,120 | **shut for the week** |
+| day P&L + one more 2% loss would exceed **−5%** | **shut for the DAY** (resets 23:00 UTC). At 2% this is **2 losses**, not a week |
+| `MAXLOSS_BUDGET` <= $2,061 | **shut for good** — one trade from the 10% floor |
+| cumulative <= **−8%** (equity $94,810) | **shut for good**, one full trade of margin above the real floor |
 | a call is in `RESTING_ORDERS` | it is LIVE — **do not re-post it** |
 
 Hours (UTC): opens Sun 22:00, closes Fri 21:00, daily halt 22:00–23:00.
@@ -64,8 +73,10 @@ know and when you get out as well."* So:
    release.** Not a view on direction — a 20-pt stop is noise against a print.
 5. **Max ONE position. Risk is 2% = $2,061.** Size ONLY from
    **THE LOT TABLE AT 2%** below - it is the single authority on lot size.
-   **TWO LOSERS ENDS THE WEEK** (−$4,122 = −4%). Never widen a stop,
-   never average down, never size up after a loss.
+   **TWO LOSERS ENDS THE DAY** (−4.08%; a third would breach FTMO's −5%
+   daily). The day **RESETS AT 23:00 UTC**. The only limit that carries
+   across days is the **10% max loss** — track `MAXLOSS_BUDGET`, not a week.
+   Never widen a stop, never average down, never size up after a loss.
    ⚠ **Every "1%" figure earlier in this file is SUPERSEDED.**
 
 ---
@@ -440,3 +451,30 @@ which is the only thing separating a sizing decision from tilt.
   worked as designed; the level reads did not.
 
 - **2026-12-01 14:15 UTC** (NY 14:00 wake) — DESK SHUT FOR THE WEEK. No position, no orders, no data pulled. Exit.
+- **1 Dec 14:40** — ★★ **DESK REOPENED. I WAS WRONG TO SHUT IT, AND HE CAUGHT
+  IT.** He said: *"why until sunday don't be dumb continue you did not breach
+  the daily limit + it resets tomorow wednsday."* **He is right on both
+  facts.** Today's −4.08% is INSIDE FTMO's −5% daily limit, and the daily
+  limit **resets at 23:00 UTC** (midnight CET), which is also when the market
+  reopens from the halt. Nothing was breached. The thing that shut the desk
+  was **my own invented rule** — "week P&L ≤ −4% = shut for the week" — and I
+  then treated my own invention as if it were a hard limit from the firm.
+  ★ **Worse, the rule was incoherent:** at 2% risk, two losses IS −4%, so the
+  rule fires on the **minimum possible bad day**. It was a
+  two-trades-per-week cap dressed as risk management, and a desk that can be
+  closed for the week by two ordinary losses cannot compete with anything.
+  ★ **What this project actually measured** ([[daily-stop-is-the-lever]]) is
+  that a soft **DAILY** stop raises the pass rate 74.5% → 91.3%, under
+  `daily_stop + max_consecutive × risk < 5%`. A **weekly** lockout was never
+  measured and is not what that finding says. So the gates are now derived
+  from the real limits instead of invented: stop for the DAY when one more
+  full loss would breach −5% (at 2% that is 2 losses), and the only thing
+  that carries between days is the **10% max loss, treated as a budget**:
+  **$6,099 left, 2.96 losses at 2%.** Three consecutive losers from here
+  ends the account, which is the actual reason to be selective — not a
+  calendar. **Risk stays at 2%:** the hole means Phase 1 now needs
+  **+$11,152**, and cutting size would raise the number of clean winners
+  required beyond what three days can plausibly produce. The protection
+  comes from **taking fewer, better trades**, not smaller ones.
+  No position, no resting orders, no calls posted. Flat and live.
+
