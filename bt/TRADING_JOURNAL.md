@@ -113,7 +113,11 @@ cross the floor in dollars. It is far from live equity today and HIS call.
 
 ---
 
-## 🔬 1 DEC NIGHT RESEARCH — four nulls, one survivor, two bugs of mine
+## 🔬 1 DEC NIGHT RESEARCH — kept as a BUG LOG, not a decision basis
+> ⚠ **Superseded as a way of deciding trades** (he corrected it the same
+> night — see the retired level below). Kept because it killed four dead
+> ideas and caught three of my own bugs. **It does not get a vote at the
+> screen.** Decisions come from THE DESK ROUTINE, run live.
 
 He said: *"look for clean trades take your time analyse and go for it you
 have to do the work not your bot."* So I did the work before placing
@@ -175,22 +179,98 @@ one trade passing outright: 2% needs +5.64R (0% did) | 4% +2.82R (15%) | 6% +1.8
 **At 2% risk the deadline is not reachable from a measured edge.** Said
 plainly rather than dressed up. Risk level is HIS call — asked 1 Dec 21:30.
 
-### THE TRADE I AM WAITING FOR (not resting, not posted to a broker)
+### ✗ THE PRE-POSTED LEVEL IS RETIRED — he corrected this 1 Dec 21:5
+
+I had written a SHORT at 3637.48 here, with the direction and the level
+fixed hours in advance off a 22-year study. **He killed it:**
+
+> *"we are not building a bot we already did... you are a day trader we
+> don't give a single fuck about what happend in 2024 or 2022 or any
+> fucking date what does matter is now the moment you are about to
+> trade... Every analyse has to be done when the desk calls you to trade
+> not now."*
+
+He is right, and the research above names the same error as the #1 gold
+day-trading mistake: **trading before the sweep happens.** CALL-A and
+CALL-C on 1 Dec were both resting limits parked at a pool. A pre-decided
+direction is the same mistake wearing a backtest.
+
+**What the 22-year work is still good for:** it caught three real bugs and
+retired four dead ideas. **What it is NOT for: deciding a trade.** It does
+not get a vote at the screen.
+
+---
+
+## 🎯 THE DESK ROUTINE — run this EVERY time, unprompted, before deciding
+
+**His standing order, 1 Dec:** *"don't wait for me to tell you to do
+somthing you have to do it automaticly when you get called and about to
+make a desicion."* So this is not a checklist to be asked for. The moment
+a conversation opens and the market is live, I run it, top down, and only
+then does a direction exist.
+
+**Charts: 4, not 8.** Weekly → Daily → 15m → 1m/5m. Each roughly 4–6x the
+one below. A lower timeframe NEVER overrules a higher one.
+
+### Step 0 — clock and gate (10 seconds)
+- UTC now? Which session is live? Minutes to the next session open?
+- `LOSERS_TODAY` ≥ 1 → **done for the day.** `MAXLOSS_BUDGET` ≤ $3,954 → done for good.
+- High-impact US data inside 1h? **Do not trade the first spike.** Let it settle.
+
+### Step 1 — WEEKLY (one glance, bias only)
+- This week's open / high / low. Is price above or below the weekly open?
+- Which side of the weekly range is untouched? That is where the week wants to go.
+
+### Step 2 — DAILY (the frame)
+- Prior day H / L / C. Today's O / H / L.
+- ADR(14) and **how much of it is already spent** — a day with 90% of its
+  range used is not a day to enter a fresh 3R trade.
+- Prior day high/low taken yet, and which first?
+
+### Step 3 — SESSIONS (the four that matter; UTC, December — re-check after DST)
+| session | UTC | role |
+|---|---|---|
+| Asia | 23:00–07:00 | **builds the range.** Mark its high and low. This is the liquidity London hunts |
+| Frankfurt | 07:00–08:00 | first push, often the fake |
+| London | 08:00–14:00 | **sets the bias.** cleanest sweep setups. killzone 07:00–10:00 |
+| New York | 14:00–22:00 | **biggest range expansion.** continuation + news. killzone 12:00–15:00. US data 13:30 |
+- Which session printed today's high and today's low?
+- **Has the Asian range been swept? Which side? Did it hold or reclaim?**
+
+### Step 4 — 15m (live structure)
+- Last swing high and low. Which pool is being attacked right now.
+- Untouched pools above and below, and the distance to each.
+- Equal highs / equal lows = stop clusters = where the grab is aimed.
+
+### Step 5 — 1m / 5m (TRIGGER ONLY, never bias)
+- Only looked at once steps 1–4 point the same way.
+- Wait for the **sweep to complete** and then **reclaim**: wick through the
+  level, then a close back inside it. No reclaim, no trade.
+
+### Step 6 — the decision, made HERE and nowhere earlier
 ```
-direction  SHORT only, while the multi-month trend is down
-trigger    price RALLIES into the 1h ema50 and prints there
-level      1h ema50 = 3637.32 as of 20:15 UTC  (22.88 ABOVE spot 3614.45)
-stop       40 pts above entry  ->  3677.32, which also sits above
-           today's 3677.28 high. ONE level does both jobs.
-targets    1R 3597.32 | 2R 3557.32 | 3R 3517.32
-confluence 3636.18 EQH (2 touches) and 3643.45 EQH sit inside the zone;
-           untouched sell-side pools below at 3594.98 and 3588.60, then
-           a 30pt vacuum to 3556.04
-INVALID    a 1h close back above 3677.32, or the multi-month trend turning
-NOT AVAILABLE at the 23:00 reopen - it needs a 23 pt rally to come to me.
-I will NOT chase it down, and I will NOT post a resting limit. His rule:
-decide in the moment.
+direction   decided at THIS step. Not an hour ago. Not from a backtest.
+entry       at the reclaim, at market. NEVER a resting limit at a pool -
+            a limit at a pool is an instruction to be filled BY the fake-out
+stop        BEYOND THE SWEEP WICK + a buffer. Not a round number, not a
+            fixed 40 pts. The wick is the level price just proved it rejects
+lots        risk $3,954 / (stop_pts x 100).  40pt -> 0.99 | 30pt -> 1.32
+target      HOLD FOR 3R. +3R = $11,862 = passes phase 1 outright.
+            Do NOT bank 1R - it is 35% of the need and I have room for
+            one loss, not for three clean 1R wins.
 ```
+
+### Step 7 — tell him, then manage
+- Message him the entry, stop, lots and target **as it happens**, and again
+  on exit. His rule: *"when you enter a trade let me know and when you get
+  out as well."*
+- Once the R is banked, **that is it.** No re-entry hunting the same move.
+
+### The four hard NOs
+1. **No resting limits at a pool.** Enter after the sweep, on the reclaim.
+2. **No direction before Step 6.** Not from yesterday, not from a study.
+3. **No second loss in a day.** One −4% loss is the day's allowance.
+4. **No trade without a completed sweep + reclaim.** That is the whole thesis.
 
 ---
 
