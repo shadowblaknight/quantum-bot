@@ -12,8 +12,8 @@ is the only continuity. If it is stale or contradicts the LOG, trust the LOG
 and fix this block.
 
 ```
-LAST_RUN_UTC:     2026-12-02 17:15
-SPOT_AT_LAST_RUN: 3640.6
+LAST_RUN_UTC:     2026-12-02 18:15
+SPOT_AT_LAST_RUN: 3654.0
 MARKET:           open. DESK IS LIVE.
 OPEN_POSITION:    none
 RESTING_ORDERS:   NONE. B and D cancelled 1 Dec 12:15 and NOT reinstated - the
@@ -584,6 +584,7 @@ every hour.**
 15:15 spot 3652.8 - day took PDL 3587.39 AND PDH 3677.56 = two-sided, range 109 = 97% ADR; no new sweep. Aside.
 16:15 spot 3646.7 - still two-sided (PDH+PDL both taken), 15:xx chop 3636-3666, no structural sweep; PDH 3677.56. Aside.
 17:15 spot 3640.6 - two-sided day holds; 16:15-17:15 chop 3638.8-3652.5, no structural sweep; PDH 3677.56. Aside.
+18:15 spot 3654.0 - two-sided day holds (PDH+PDL taken); 17:15-18:15 grind 3638.8-3656.4, no structural sweep; PDH 3677.56. Aside.
 ```
 
 ---
