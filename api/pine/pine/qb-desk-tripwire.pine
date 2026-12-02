@@ -1,0 +1,274 @@
+//@version=6
+indicator("QB DESK TRIPWIRE — sweep + reclaim", "QB TRIPWIRE", overlay=true,
+          max_bars_back=500, max_labels_count=100, max_lines_count=100)
+
+// ═══════════════════════════════════════════════════════════════════════
+//  QB DESK TRIPWIRE                                  XAUUSD, 5m
+//  ─────────────────────────────────────────────────────────────────────
+//  THIS IS NOT A TRADING SIGNAL AND IT DOES NOT TOUCH THE BOT.
+//
+//  It exists for one reason. On 2 Dec 2026 the 13:45 5m bar wicked to
+//  3678.36 through the prior-day high 3677.28 and closed 3674.91. Entry
+//  was live from 13:50 with a 6.26-point stop; the 3R target at 3656.12
+//  was hit at 14:05. Fifteen minutes, start to finish, never more than
+//  0.41 points against.
+//
+//  The desk runs hourly - one hour is the platform's minimum - and it ran
+//  at 14:08, eighteen minutes after the reclaim, with the trade already
+//  over. No schedule I am allowed to set can catch a fifteen-minute
+//  trade. TradingView can: it evaluates this on every tick, on its own
+//  servers, whether or not any machine of Omar's is awake.
+//
+//  So this fires the moment a structural sweep-and-reclaim COMPLETES, and
+//  its only job is to WAKE THE DESK. It decides nothing:
+//    - it never picks a direction to take (it reports the mechanical
+//      consequence of which side was swept, nothing more)
+//    - it never sizes, never enters, never places or cancels anything
+//    - it holds NO webhook key and must NEVER be given one. It is not
+//      talking to the bot. The live QB GOLD alert (id 5343008269) drives
+//      real money and is untouchable - this is a separate alert on a
+//      separate script.
+//  Claude still does the full top-down read and makes the call, exactly
+//  as THE DESK ROUTINE in bt/TRADING_JOURNAL.md requires. The tripwire is
+//  an alarm clock, not a trader.
+//
+//  WHAT COUNTS AS A TRIP (all of it, or no alert):
+//    1. a STRUCTURAL level - prior-day H/L, the Asian range, prior-week
+//       H/L. Not a mid-range cluster; those are the marginal setups the
+//       journal's hard NO 6 exists to refuse.
+//    2. a wick THROUGH it, then a bar CLOSING back inside. One bar may do
+//       both - that is the cleanest form and the case that matters most.
+//    3. the reclaim within `maxOut` bars of the break. Longer than that
+//       and price has been ACCEPTED on the far side: a breakout, not a
+//       sweep, and there is nothing to reclaim.
+//    4. the implied stop clears the dealing cost (>= minStopPts, about
+//       ten times the measured $0.43 spread) and is <= maxStopADR of
+//       ADR(14). Those are freshness tests (b) and (c) from the journal,
+//       applied here so the alert is a candidate and not noise.
+//
+//  Day boundaries follow the BROKER day: 23:00 UTC rolls into the next
+//  day, which is why nothing here uses a '1D' request - TwelveData rolls
+//  at 20:00 and exchange sessions vary, and both have burned this desk.
+//  ADR is built from completed broker days with a real range, so the dead
+//  weekend prints (2026-11-28 ranged 0.24) cannot drag the average down.
+// ═══════════════════════════════════════════════════════════════════════
+
+// ───────────────────────────────────────────────────────────── inputs
+grpL      = "Levels to watch"
+usePD     = input.bool(true,  "Prior day high / low",   group=grpL)
+useAsia   = input.bool(true,  "Asian range high / low", group=grpL)
+useWeek   = input.bool(true,  "Prior week high / low",  group=grpL)
+
+grpQ      = "Quality gates (journal freshness (b) and (c))"
+maxOut    = input.int(6,      "Max bars outside before it is ACCEPTANCE",
+                      minval=1, maxval=48, group=grpQ,
+                      tooltip="On 5m, 6 bars is 30 minutes. Beyond this a " +
+                              "break has been accepted on the far side: it " +
+                              "is a breakout, not a sweep, so no alert.")
+minStopPts = input.float(4.0, "Minimum stop, points", minval=0.1, step=0.5,
+                      group=grpQ,
+                      tooltip="About 10x the measured 0.43 gold spread. A " +
+                              "stop inside the dealing cost is not a trade.")
+maxStopADR = input.float(0.25, "Maximum stop as a fraction of ADR(14)",
+                      minval=0.05, maxval=1.0, step=0.01, group=grpQ,
+                      tooltip="3R then needs three quarters of a day's " +
+                              "range, which is the most one session can " +
+                              "honestly be asked for.")
+bufFrac   = input.float(0.025, "Stop buffer beyond the wick, as ADR fraction",
+                      minval=0.0, maxval=0.2, step=0.005, group=grpQ)
+adrLen    = input.int(14,     "ADR days", minval=3, maxval=60, group=grpQ)
+minDayRng = input.float(5.0,  "Ignore 'days' ranging less than this",
+                      minval=0.0, step=1.0, group=grpQ,
+                      tooltip="Dead weekend prints sit flat on the Friday " +
+                              "close and would drag ADR down. ADR is the " +
+                              "denominator of a gate that VETOES trades, so " +
+                              "understating it makes the desk too timid.")
+
+grpV      = "Display"
+showLv    = input.bool(true,  "Draw the watched levels", group=grpV)
+showTrip  = input.bool(true,  "Label each trip",         group=grpV)
+
+// ──────────────────────────────────────────── the broker day and session
+utcH   = hour(time, "UTC")
+newDay = utcH == 23 and na(utcH[1]) == false and utcH[1] != 23
+inAsia = utcH >= 23 or utcH < 7
+asiaDone = not inAsia
+
+var float dH  = na
+var float dL  = na
+var float pdH = na
+var float pdL = na
+var float aH  = na
+var float aL  = na
+var float adr = na
+var float[] rngs = array.new_float()
+
+if newDay
+    // close the day that just ended and feed ADR, skipping dead prints
+    if not na(dH) and not na(dL) and (dH - dL) > minDayRng
+        array.push(rngs, dH - dL)
+        if array.size(rngs) > adrLen
+            array.shift(rngs)
+    pdH := dH
+    pdL := dL
+    dH  := high
+    dL  := low
+    aH  := high
+    aL  := low
+else
+    dH := math.max(nz(dH, high), high)
+    dL := math.min(nz(dL, low),  low)
+    if inAsia
+        aH := math.max(nz(aH, high), high)
+        aL := math.min(nz(aL, low),  low)
+
+adr := array.size(rngs) > 0 ? array.avg(rngs) : na
+
+// prior WEEK, taken off the completed bar so nothing repaints. The
+// lookahead argument is spelled out on purpose: a security() call that
+// looks ahead has already produced a ghost label on this project once.
+pwH = request.security(syminfo.tickerid, "1W", high[1],
+                       lookahead=barmerge.lookahead_off)
+pwL = request.security(syminfo.tickerid, "1W", low[1],
+                       lookahead=barmerge.lookahead_off)
+
+// ───────────────────────────────────────────────── the state machine
+//  Pine gives every CALL SITE of a function its own copy of a `var`, so
+//  each level below keeps its own independent state. Returns:
+//    fired  the reclaim completed on this bar
+//    ext    the extreme of the excursion, which is where the stop goes
+f_trip(float lv, bool isHigh, bool valid) =>
+    var int   st  = 0
+    var float ext = na
+    var int   age = 0
+    bool fired = false
+    if not valid or na(lv)
+        st  := 0
+        ext := na
+        age := 0
+    else
+        if st == 0 and (isHigh ? high > lv : low < lv)
+            st  := 1
+            ext := isHigh ? high : low
+            age := 0
+        else if st == 1
+            ext := isHigh ? math.max(ext, high) : math.min(ext, low)
+            age := age + 1
+        // checked AFTER arming, so one bar can wick through and close back
+        // inside and still fire. That single-bar case is the cleanest
+        // sweep there is, and handling it late would miss it entirely.
+        if st == 1 and (isHigh ? close < lv : close > lv)
+            fired := true
+            st    := 0
+            age   := 0
+        else if st == 1 and age > maxOut
+            st  := 0      // accepted on the far side. Disarm, do NOT fire.
+            ext := na
+            age := 0
+    [fired, ext]
+
+// ──────────────────────────────────────────────────── score and report
+f_report(bool fired, float ext, bool isHigh, float lv, string nm) =>
+    bool sent = false
+    if fired and not na(ext) and not na(adr) and adr > 0 and barstate.isconfirmed
+        buf  = math.max(1.5, bufFrac * adr)
+        stop = isHigh ? ext + buf : ext - buf
+        risk = math.abs(close - stop)
+        // the stop must sit on the correct side of the market. A limit on
+        // the wrong side of price fills instantly - that broke a control
+        // in the 1 Dec research and it will not pass silently here.
+        sane = isHigh ? stop > close : stop < close
+        if sane and risk >= minStopPts and risk <= maxStopADR * adr
+            sent := true
+            // Double quotes with escapes, matching f_buildAlert in the live
+            // specialist. Pine accepts single-quoted strings too, but the
+            // four offline checkers only parse double quotes - and writing
+            // something my own tooling cannot verify is how a syntax error
+            // reaches TradingView instead of reaching me.
+            alert("{\"src\":\"qb-desk-tripwire\",\"level\":\"" + nm +
+                  "\",\"side\":\"" + (isHigh ? "H" : "L") +
+                  "\",\"mech\":\"" + (isHigh ? "SHORT" : "LONG") +
+                  "\",\"lvl\":" + str.tostring(lv, "#.##") +
+                  ",\"ext\":" + str.tostring(ext, "#.##") +
+                  ",\"close\":" + str.tostring(close, "#.##") +
+                  ",\"stop\":" + str.tostring(stop, "#.##") +
+                  ",\"riskPts\":" + str.tostring(risk, "#.##") +
+                  ",\"adr\":" + str.tostring(adr, "#.##") +
+                  ",\"tf\":\"" + timeframe.period +
+                  "\",\"t\":\"" +
+                  str.format_time(time, "yyyy-MM-dd HH:mm", "UTC") +
+                  "\"}", alert.freq_once_per_bar_close)
+            if showTrip
+                label.new(bar_index, isHigh ? high : low, nm + "  " +
+                          str.tostring(risk, "#.#") + "pt",
+                          style=isHigh ? label.style_label_down
+                                       : label.style_label_up,
+                          color=color.new(isHigh ? color.red : color.teal, 20),
+                          textcolor=color.white, size=size.small)
+    sent
+
+pdValid   = usePD   and not na(pdH)
+asiaValid = useAsia and asiaDone and not na(aH)
+weekValid = useWeek and not na(pwH)
+
+[f1, e1] = f_trip(pdH, true,  pdValid)
+[f2, e2] = f_trip(pdL, false, pdValid)
+[f3, e3] = f_trip(aH,  true,  asiaValid)
+[f4, e4] = f_trip(aL,  false, asiaValid)
+[f5, e5] = f_trip(pwH, true,  weekValid)
+[f6, e6] = f_trip(pwL, false, weekValid)
+
+s1 = f_report(f1, e1, true,  pdH, "prior day HIGH")
+s2 = f_report(f2, e2, false, pdL, "prior day LOW")
+s3 = f_report(f3, e3, true,  aH,  "Asia HIGH")
+s4 = f_report(f4, e4, false, aL,  "Asia LOW")
+s5 = f_report(f5, e5, true,  pwH, "prior week HIGH")
+s6 = f_report(f6, e6, false, pwL, "prior week LOW")
+
+// one mark whenever ANY level tripped and passed the gates, so the chart
+// shows what the alert sent without having to open the alert log
+tripUp   = s2 or s4 or s6
+tripDown = s1 or s3 or s5
+plotshape(tripDown, "trip SHORT side", shape.triangledown, location.abovebar,
+          color.new(color.red, 0), size=size.tiny)
+plotshape(tripUp, "trip LONG side", shape.triangleup, location.belowbar,
+          color.new(color.teal, 0), size=size.tiny)
+
+// ───────────────────────────────────────────────────────────── drawing
+plot(showLv and pdValid   ? pdH : na, "PDH", color.new(color.orange, 0),
+     1, plot.style_linebr)
+plot(showLv and pdValid   ? pdL : na, "PDL", color.new(color.orange, 0),
+     1, plot.style_linebr)
+plot(showLv and asiaValid ? aH  : na, "Asia H", color.new(color.blue, 0),
+     1, plot.style_linebr)
+plot(showLv and asiaValid ? aL  : na, "Asia L", color.new(color.blue, 0),
+     1, plot.style_linebr)
+plot(showLv and weekValid ? pwH : na, "PWH", color.new(color.purple, 40),
+     1, plot.style_linebr)
+plot(showLv and weekValid ? pwL : na, "PWL", color.new(color.purple, 40),
+     1, plot.style_linebr)
+
+// a quiet corner readout, so the state is visible without reading code
+var table tb = table.new(position.bottom_right, 2, 4,
+                         border_width=1, frame_width=1)
+if barstate.islast
+    table.cell(tb, 0, 0, "ADR(" + str.tostring(adrLen) + ")",
+               text_color=color.gray, text_size=size.tiny)
+    table.cell(tb, 1, 0, na(adr) ? "building" : str.tostring(adr, "#.#"),
+               text_color=color.white, text_size=size.tiny)
+    table.cell(tb, 0, 1, "max stop", text_color=color.gray,
+               text_size=size.tiny)
+    table.cell(tb, 1, 1, na(adr) ? "-" :
+               str.tostring(maxStopADR * adr, "#.#") + "pt",
+               text_color=color.white, text_size=size.tiny)
+    table.cell(tb, 0, 2, "days in ADR", text_color=color.gray,
+               text_size=size.tiny)
+    table.cell(tb, 1, 2, str.tostring(array.size(rngs)),
+               text_color=color.white, text_size=size.tiny)
+    table.cell(tb, 0, 3, "timeframe", text_color=color.gray,
+               text_size=size.tiny)
+    table.cell(tb, 1, 3, timeframe.period +
+               (timeframe.in_seconds() > 900 ? " USE 5m" : ""),
+               text_color=timeframe.in_seconds() > 900 ? color.red
+                                                       : color.white,
+               text_size=size.tiny)
