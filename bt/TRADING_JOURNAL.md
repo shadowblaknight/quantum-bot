@@ -264,7 +264,30 @@ parts must pass, no exceptions:
 | | test | fails when |
 |---|---|---|
 | **(a)** | the **reclaim bar closed within the last 60 minutes** | 2 Dec 07:15: the reclaim closed 04:00, **3h15m stale** |
-| **(b)** | price is still within **HALF the stop distance** of the reclaimed level | 2 Dec 07:15: 39 pts away on a 42-pt stop = 0.93R gone |
+| **(b)** | **the stop — entry to beyond the sweep wick — is ≤ 25% of ADR(14)** | 2 Dec 07:15: stop 41 pts vs a 28-pt cap on ADR 112 |
+
+**Why (b) is a cap on the STOP and not on the distance travelled.** Because
+3R has to fit in a day: if the stop is a quarter of ADR, the target needs
+three quarters of a day's range, which is the most that can honestly be
+asked of one session. A late entry fails automatically, because every point
+of chase widens the stop.
+
+> ⚠ **(b) WAS WRONG FOR ONE HOUR — 2 Dec 13:50 to 14:55.** As first written
+> it said *"price within HALF the stop distance of the reclaimed level."*
+> That rejects the setup **on its own trigger bar**: at the 13:45 reclaim
+> close 3660.15, half the 22-pt stop is 11 pts but the close was 17.4 pts
+> under the swept PDH 3677.56, so it failed instantly. And it got
+> **stricter the shallower the sweep** — exactly backwards, since a level
+> barely exceeded and immediately rejected is the *better* signal. A
+> freshness rule that cannot be satisfied at the trigger is not
+> conservative, it is inoperative. The 14:10 desk run printed the evidence
+> in its own TAPE line.
+
+**ADR(14) IS WEEKDAYS ONLY.** Weekend bars (Sat/Sun XAU prints sitting flat
+on the Friday close) drag the average down, which inflates every
+"% of ADR used" reading and makes the desk veto trades it should take. On
+2 Dec the unfiltered figure was ADR 90.97 / today 118%; filtered it is
+**ADR 112.24 / today 95%.** Same tape, different verdict.
 
 Fail either part: **stand aside and name which part failed.** And a break
 that closes beyond a level and HOLDS there is **ACCEPTANCE, not a sweep** —

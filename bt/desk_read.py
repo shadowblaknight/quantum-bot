@@ -113,13 +113,33 @@ def untouched(bars, piv, side):
     return out
 
 
+def dead_weekend(bars):
+    """Drop Sat/Sun TRADING days.
+
+    ★★ BUG FOUND 2 DEC 14:50. TwelveData serves weekend bars for XAU/USD and
+    nothing here filtered them, so:
+      1. ADR(14) averaged in bars like 2026-11-28 (range 0.24) and
+         2026-11-29 (10.89). That DRAGS ADR DOWN, which makes every live day
+         look more stretched than it is - and "today used 90% of ADR" is a
+         gate that VETOES trades. The bug made the desk too timid, not too
+         brave, which is the harder direction to notice.
+      2. The EQH/EQL stop-cluster scan reported "23 touches at 3654.69" and
+         "25 touches at 3654.42". That is not a liquidity pool, it is the
+         weekend flatline sitting on the Friday close. A fabricated pool at
+         the current price is exactly the kind of thing a desk trades into.
+    tday() already rolls 23:00 UTC into the next day, so Sun 22:00 reopen
+    bars map to Monday and survive. Only the genuinely dead days go.
+    """
+    return [b for b in bars if tday(b['t']).weekday() < 5]
+
+
 def main():
     k = key()
-    m15 = pull('15min', 5000, k)
+    m15 = dead_weekend(pull('15min', 5000, k))
     time.sleep(9)
-    m5 = pull('5min', 1000, k)
+    m5 = dead_weekend(pull('5min', 1000, k))
     time.sleep(9)
-    m1 = pull('1min', 600, k)
+    m1 = dead_weekend(pull('1min', 600, k))
 
     spot = m1[-1]['c'] if m1 else m5[-1]['c']
     now = dt.datetime.utcnow()
