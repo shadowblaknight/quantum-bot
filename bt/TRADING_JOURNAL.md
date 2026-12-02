@@ -12,8 +12,8 @@ is the only continuity. If it is stale or contradicts the LOG, trust the LOG
 and fix this block.
 
 ```
-LAST_RUN_UTC:     2026-12-02 14:10
-SPOT_AT_LAST_RUN: 3652.5
+LAST_RUN_UTC:     2026-12-02 15:15
+SPOT_AT_LAST_RUN: 3652.8
 MARKET:           open. DESK IS LIVE.
 OPEN_POSITION:    none
 RESTING_ORDERS:   NONE. B and D cancelled 1 Dec 12:15 and NOT reinstated - the
@@ -546,6 +546,7 @@ every hour.**
 
 ```
 14:10 spot 3652.5 - 13:44 swept PDH 3677.56 (wick 3679.94), 15m 13:45 reclaimed 3660.15; fails (b), 25pt off vs ~15 max. Aside.
+15:15 spot 3652.8 - day took PDL 3587.39 AND PDH 3677.56 = two-sided, range 109 = 97% ADR; no new sweep. Aside.
 ```
 
 ---
