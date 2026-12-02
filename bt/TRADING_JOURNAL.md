@@ -12,8 +12,8 @@ is the only continuity. If it is stale or contradicts the LOG, trust the LOG
 and fix this block.
 
 ```
-LAST_RUN_UTC:     2026-12-02 20:15
-SPOT_AT_LAST_RUN: 3665.5
+LAST_RUN_UTC:     2026-12-02 21:14
+SPOT_AT_LAST_RUN: 3660.9
 MARKET:           open. DESK IS LIVE.
 OPEN_POSITION:    none
 RESTING_ORDERS:   NONE. B and D cancelled 1 Dec 12:15 and NOT reinstated - the
@@ -587,11 +587,14 @@ every hour.**
 18:15 spot 3654.0 - two-sided day holds (PDH+PDL taken); 17:15-18:15 grind 3638.8-3656.4, no structural sweep; PDH 3677.56. Aside.
 19:15 spot 3661.1 - two-sided day holds (PDH+PDL taken, 97% ADR); 18:15-19:15 grind 3650.6-3661.5, no structural sweep; PDH 3677.56. Aside.
 20:15 spot 3665.5 - two-sided day holds (PDH+PDL taken); 19:15-20:15 grind up to 3667.5, no sweep, no reclaim; day high 3679.94. Aside. (1h/4h/1m skipped: quota)
+21:14 spot 3660.9 - DATA FAILURE: 15m/1D blocked (TV daily quota); 5m 19:15-21:10 range 3659.4-3669.8, no level touched. Aside.
 ```
 
 ---
 
 ## LOG
+
+- **2 Dec 21:14 · DESK - DATA FAILURE, stood aside.** The TradingView MCP daily quota ran out on this run. One 5m pull worked (24 bars, 19:15-21:10 UTC, last bar forming at 3660.94). The 15m and 1D pulls were refused with TOOL_QUOTA_EXCEEDED and a 10-min cooldown. The single permitted 15m retry was refused the same way. Under the routine, no 15m means blind, so this is not a trade decision. The 5m window cannot hold a trade anyway: its range 3659.42-3669.75 touches no structural level (day high 3679.94 / PDH 3677.56 above, PDL 3587.39 below), and the day is still two-sided (PDH and PDL both taken). Flat, 0/0, equity $98,848. **Warning:** the quota resets daily, so the 23:00 run and later ones may be blind too. Earlier runs today already skipped 1h/4h/1m to save calls.
 
 - **2 Dec 16:00** — ★ **TRIPWIRE SCRIPT IS ON HIS TRADINGVIEW. THE ALERT IS
   NOT, AND I COULD NOT MAKE IT.** He said *"create the alert by your self
