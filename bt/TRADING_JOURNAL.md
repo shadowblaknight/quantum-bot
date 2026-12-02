@@ -265,6 +265,23 @@ parts must pass, no exceptions:
 |---|---|---|
 | **(a)** | the **reclaim bar closed within the last 60 minutes** | 2 Dec 07:15: the reclaim closed 04:00, **3h15m stale** |
 | **(b)** | **the stop — entry to beyond the sweep wick — is ≤ 25% of ADR(14)** | 2 Dec 07:15: stop 41 pts vs a 28-pt cap on ADR 112 |
+| **(c)** | **the stop clears the dealing cost: ≥ 4.0 pts (~10x the $0.43 spread)**, and the lot is **capped at 2.50** | a 1-pt stop off bad data; a 6.31-lot order this account has never been filled at |
+
+**(c) is a LOT cap, not a stop-width cap, and that distinction cost me a
+rule.** My first version of (c) demanded the stop be ≥ 8% of ADR to avoid
+"lottery-ticket" stops. It then rejected today's 13:50 entry — a 6.26-pt
+stop that resolved at 3R in fifteen minutes without ever coming within 5.9
+pts of being hit. **A close invalidation is the FEATURE of a sweep entry**,
+not a flaw: the market has just shown which level it rejects. Penalising it
+repeats the exact error of the dead (b) — punishing the cleanest setups
+hardest. The real exposure a tight stop creates is the **lot** (6.26 pts
+printed **6.31 lots** against the 0.77–0.78 this account actually gets
+filled at, where each point of slippage costs $631), so the lot is what gets
+capped and the trade still stands. And 8% of ADR had no mechanism behind it
+— I picked it. 4.0 points is ~10x the measured spread, which is a real
+constraint. ⚠ Being pushed to revisit a rule *because it rejected a winner*
+is precisely when to distrust myself, so the reasoning above stands on its
+own and does not rest on the outcome.
 
 **Why (b) is a cap on the STOP and not on the distance travelled.** Because
 3R has to fit in a day: if the stop is a quarter of ADR, the target needs
@@ -282,6 +299,16 @@ of chase widens the stop.
 > freshness rule that cannot be satisfied at the trigger is not
 > conservative, it is inoperative. The 14:10 desk run printed the evidence
 > in its own TAPE line.
+
+**⚠ THE ROOM TEST IS COMPUTED AT THE RECLAIM, NOT AT THE CURRENT PRICE.**
+On 2 Dec 14:52 I told him today's 3R target "sits outside the day" and that
+room was the blocker. **That was wrong, and wrong in an instructive way.** I
+measured 3R from the price in front of me with the inflated stop a late
+entry implies. Measured where the trade actually is — at the reclaim — the
+stop was 6.26 pts and 3R was **3656.12, well inside today's range**. Room
+was never the problem. The blocker was the two-sided frame, which was reason
+enough on its own. A target computed from a price you are not entering at is
+not a room test, it is arithmetic about a trade that does not exist.
 
 **ADR(14) IS WEEKDAYS ONLY.** Weekend bars (Sat/Sun XAU prints sitting flat
 on the Friday close) drag the average down, which inflates every
@@ -470,7 +497,15 @@ size are produced by **THE DESK ROUTINE**, live, in the run that trades.
 
 ---
 
-## 📐 SIZING — the only formula, computed in the moment
+## 📐 SIZING
+
+> **LOT CAP 2.50.** `lot = min(2.50, (0.04 x equity) / (stop_pts x 100))`.
+> His live fills are 0.77–0.78; 2.50 is already three times that and well
+> past anything measured. Above it the order leaves the envelope the account
+> has ever been filled in, and slippage stops being a rounding error. When
+> the cap binds, say so and restate the real risk and the real 3R — today's
+> 13:50 setup pays **$4,696 capped**, not the $11,862 the uncapped 6.31 lots
+> would have shown. Do not quote the uncapped figure as a result. — the only formula, computed in the moment
 
 ```
 lot = (0.04 x equity) / (stop_points x 100)        gold = $100/pt/lot
