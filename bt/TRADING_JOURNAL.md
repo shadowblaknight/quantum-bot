@@ -588,6 +588,40 @@ every hour.**
 
 ## LOG
 
+- **2 Dec 16:00** — ★ **TRIPWIRE SCRIPT IS ON HIS TRADINGVIEW. THE ALERT IS
+  NOT, AND I COULD NOT MAKE IT.** He said *"create the alert by your self
+  cause am busy right now"*, so creating was authorised; deleting and
+  pausing never were and I did not go near them.
+  **Done:** `mcp-tv-create-pine-script` saved **QB DESK TRIPWIRE**, script id
+  `USER;b8be9d21979e43ab8470f227a34bccd2`, v1.0 — and it **compiled on
+  TradingView first time**, which independently validates the four offline
+  checkers. It searched his saved scripts first and found no duplicate.
+  **Blocked two different ways:**
+  1. the MCP cannot do it. `mcp-tv-create-alert` states in its own
+     description that *"indicator-based (study) alerts are NOT supported yet
+     and are rejected"* — it accepts only price conditions (cross, cross_up,
+     cross_down, greater, less). I had forbidden substituting a price alert,
+     because a price-cross alert is not this setup and would be pure noise,
+     so the run stopped there rather than improvising.
+  2. the browser cannot do it either. I launched the debug Chrome
+     (`bt/start-debug-chrome.cmd`, port 9333, dedicated profile — his real
+     windows untouched), reached the chart, set it to **OANDA:XAUUSD 5m**,
+     and then hit a **"Join for free" modal**: `document.cookie` has **no
+     `sessionid`**, so that profile is **SIGNED OUT** — the Nov sign-in
+     expired. I did **not** attempt to sign in and never will: I have no
+     credentials and should not be acquiring any.
+  **✅ ALERT 5343008269 (QB GOLD, real money) WAS ACTIVE BEFORE AND IS STILL
+  ACTIVE AFTER, UNCHANGED.** Exactly one write call was made all session, and
+  it created a new script. Full alert list after: 5343008269 QB GOLD XAUUSD
+  active=true; 5565889378 QB SP500 active=false (already inactive, untouched).
+  **What is left for him — about 60 seconds, no pasting, the script is
+  already saved on his account:** OANDA:XAUUSD 5m → Indicators → *My
+  scripts* → **QB DESK TRIPWIRE** → Alert → condition **QB TRIPWIRE** →
+  **"Any alert() function call"** → no expiry → no webhook URL → Create.
+  *Or* sign in once on the debug Chrome and I can finish it myself.
+  Until then the tripwire is **built and validated but not armed**, and the
+  desk is still sampling hourly — which is what missed today's 15-minute 3R.
+
 - **30 Nov 15:30** — journal opened, 3 calls posted. Bot: 0 trades since
   27 Nov.
 - **30 Nov 17:08 / 17:12** — two runs ABORTED, no price data (missing key,
