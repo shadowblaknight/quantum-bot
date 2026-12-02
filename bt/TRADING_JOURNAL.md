@@ -255,6 +255,21 @@ one below. A lower timeframe NEVER overrules a higher one.
   level, then a close back inside it. No reclaim, no trade.
 
 ### Step 6 — the decision, made HERE and nowhere earlier
+
+**★★ THE FRESHNESS TEST — added 2 Dec 13:50, and it is the reason the desk
+now runs every hour.** A sweep + reclaim is a MOMENT, not a state. It is
+takeable for roughly 45 minutes, after which taking it is a chase. Both
+parts must pass, no exceptions:
+
+| | test | fails when |
+|---|---|---|
+| **(a)** | the **reclaim bar closed within the last 60 minutes** | 2 Dec 07:15: the reclaim closed 04:00, **3h15m stale** |
+| **(b)** | price is still within **HALF the stop distance** of the reclaimed level | 2 Dec 07:15: 39 pts away on a 42-pt stop = 0.93R gone |
+
+Fail either part: **stand aside and name which part failed.** And a break
+that closes beyond a level and HOLDS there is **ACCEPTANCE, not a sweep** —
+no reclaim exists, so there is no trade (2 Dec 08:15 and 12:15, both correct).
+
 ```
 direction   decided at THIS step. Not an hour ago. Not from a backtest.
 entry       at the reclaim, at market. NEVER a resting limit at a pool -
@@ -278,6 +293,10 @@ target      HOLD FOR 3R. +3R = $11,862 = passes phase 1 outright.
 2. **No direction before Step 6.** Not from yesterday, not from a study.
 3. **No second loss in a day.** One −4% loss is the day's allowance.
 4. **No trade without a completed sweep + reclaim.** That is the whole thesis.
+5. **No trade that fails the FRESHNESS TEST above.** Right setup, wrong
+   moment, is a losing trade wearing the right clothes.
+6. **No lowering the bar because the desk has been quiet.** At 23 runs a day,
+   standing aside 22 times is the normal outcome, not a failure to perform.
 
 ---
 
@@ -477,6 +496,36 @@ banked anything.
 - Neither of my two losses was a decision made in the moment. They were
   resting limits filled from levels posted hours earlier. They still
   count — the plan was mine — but the first real call is still ahead.
+
+## 📻 TAPE — rolling, THE LAST 24 RUNS ONLY. Hard cap, trim the oldest.
+
+⚠ **THE DESK NOW RUNS EVERY HOUR (23 runs/day). This section exists so that
+does not bury the file.** At ~930 chars per full LOG paragraph, 23 runs a day
+adds **21 KB/day** and this journal would pass **215 KB by 11 Dec** — and every
+cold run has to READ it first, so the bloat makes every later run slower,
+dearer and more likely to miss the STATE block entirely.
+
+**So the rule is:**
+
+| what happened | where it goes |
+|---|---|
+| **stood aside** (the usual case) | **ONE line here, max 180 chars.** Then DELETE any line beyond the newest 24. |
+| **ENTRY** | full paragraph in `## LOG` + STATE + push notification |
+| **EXIT** (stop, 3R, or the 36h cap) | full paragraph in `## LOG` + STATE + push notification |
+| **gate trip that is NEW this run** | full paragraph in `## LOG` + push notification |
+| **data failure** | full paragraph in `## LOG` + push notification |
+| **a structural finding** worth keeping (a level map that changed, a rule defect, a bug in this file) | full paragraph in `## LOG`, no notification |
+
+A one-liner is: `HH:MM spot NNNN.N — <aside reason in a dozen words>; <the one level that matters>.`
+It is a tape ticker, not an essay. The reasoning that matters belongs in STATE,
+which the next run reads anyway. **Do not re-derive the day's levels into prose
+every hour.**
+
+```
+(no runs logged here yet — the first hourly run starts the ticker)
+```
+
+---
 
 ## LOG
 
