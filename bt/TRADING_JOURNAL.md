@@ -12,8 +12,8 @@ is the only continuity. If it is stale or contradicts the LOG, trust the LOG
 and fix this block.
 
 ```
-LAST_RUN_UTC:     2026-12-02 23:15
-SPOT_AT_LAST_RUN: 3660.9 (21:14 print; 23:15 run was BLIND - TV quota)
+LAST_RUN_UTC:     2026-12-03 00:15
+SPOT_AT_LAST_RUN: 3642.5 (OANDA 5m 00:15 bar, forming)
 MARKET:           open. DESK IS LIVE.
 OPEN_POSITION:    none
 RESTING_ORDERS:   NONE. B and D cancelled 1 Dec 12:15 and NOT reinstated - the
@@ -589,6 +589,7 @@ every hour.**
 20:15 spot 3665.5 - two-sided day holds (PDH+PDL taken); 19:15-20:15 grind up to 3667.5, no sweep, no reclaim; day high 3679.94. Aside. (1h/4h/1m skipped: quota)
 21:14 spot 3660.9 - DATA FAILURE: 15m/1D blocked (TV daily quota); 5m 19:15-21:10 range 3659.4-3669.8, no level touched. Aside.
 23:15 spot n/a - DATA FAILURE: all TV pulls TOOL_QUOTA_EXCEEDED + 15m retry refused; blind. New FTMO day 12-03, 0/0. Aside.
+00:15 spot 3642.5 - Asia sold 3661.4->3637.8, no structural level swept (2 Dec low 3636.46 intact); ISM 15:00. Aside.
 ```
 
 ---
