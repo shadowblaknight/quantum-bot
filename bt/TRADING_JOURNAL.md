@@ -12,17 +12,12 @@ is the only continuity. If it is stale or contradicts the LOG, trust the LOG
 and fix this block.
 
 ```
-LAST_RUN_UTC:     2026-12-03 09:55 (tripwire #5, manage only)
-SPOT_AT_LAST_RUN: 3686.4 (OANDA 5m 09:55 bar, forming). Open -7.02 pts = -$1,754 unrealised.
-                  Since entry: high 3691.11 (09:50) < stop 3692.20 by 1.09, low 3647.83 (08:35) > 3R.
-MARKET:           open. DESK IS LIVE.
-OPEN_POSITION:    SHORT XAUUSD (paper) opened 2026-12-03 06:51 UTC
-                  entry 3679.42 (06:50 5m bar, forming, traded 3677.43-3679.62)
-                  stop  3692.20 (sweep wick 3690.69 + 1.51) = 12.78 pts
-                  lots  2.50 - CAP BINDS (uncapped 3.09). REAL risk $3,195 (3.23%)
-                  3R    3641.08 = +$9,585. Exits mechanical only: stop / 3R /
-                        close at market after 36h (= 2026-12-04 18:51 UTC).
-                  NOTE: +3R at capped lot = $9,585 < $11,152 to Phase 1.
+LAST_RUN_UTC:     2026-12-03 10:15 (hourly, EXIT - STOPPED)
+SPOT_AT_LAST_RUN: 3716.0 (OANDA 5m 10:15 bar, forming). Day high 3724.74 (10:10).
+MARKET:           open. DESK IS SHUT FOR GOOD - see MAXLOSS_BUDGET.
+OPEN_POSITION:    NONE. SHORT 2.50 @3679.42 (06:51) STOPPED at 3692.20 on the
+                  09:55 5m bar (o 3687.19 h 3701.13 - no gap, filled at stop).
+                  Result -12.78 pts x 2.50 x $100 = -$3,195.
 RESTING_ORDERS:   NONE. B and D cancelled 1 Dec 12:15 and NOT reinstated - the
                   A-E alphabet is retired, see the 14:40 LOG entry.
                   CALL-A TRADED + STOPPED (-$2,100). CALL-C TRADED + STOPPED (-$2,106).
@@ -44,9 +39,11 @@ FTMO_DAY:         2026-12-03   <-- the day the two counters below belong to.
                   aside on yesterday's counters - that mistake would cost a
                   whole session.
 TRADES_TODAY:     1
-LOSERS_TODAY:     0   <-- belongs to FTMO_DAY above, NOT to a later day.
-WEEK_PNL:         -$4,206  (-4.08%)   equity $98,848
-MAXLOSS_BUDGET:   $6,099 LEFT of the $10,305 (10%) hard floor = 1.54 losses at 4%
+LOSERS_TODAY:     1   <-- belongs to FTMO_DAY above, NOT to a later day.
+WEEK_PNL:         -$7,401  (-7.18%)   equity $95,653
+MAXLOSS_BUDGET:   $2,904 LEFT of the $10,305 (10%) hard floor (floor $92,749) = 0.76 of a 4% loss ($3,826).
+                  >>> BUDGET < ONE TRADE'S RISK: CHALLENGE OVER (3 Dec 10:15). NO NEW TRADES. <<<
+                  (history below is pre-10:15)
                   >>> TWO LOSSES AND THE CHALLENGE IS OVER. <<<
                   loss 1: $98,848 -> $94,894, budget left $2,145 (0.54 of a loss)
                   loss 2: $94,894 -> $91,098, BELOW the $92,749 floor. Done.
@@ -642,7 +639,7 @@ that he overruled.)*
 
 | | trades | net $ | equity | to Phase 1 | deadline |
 |---|---|---|---|---|---|
-| **Claude** | 2 (0W 2L) | **−$4,206** | **$98,848** | **+$11,152** = +2.82 R at 4% | **11 Dec, HARD** |
+| **Claude** | 3 (0W 3L) | **−$7,401** | **$95,653** | challenge OVER 3 Dec 10:15 (budget $2,904 < one trade) | **11 Dec, HARD** |
 | **The bot** | 1 (1W 0L) | **+$492.71** | **$103,546.89** | +$6,453 | none |
 
 **The bot is ahead by $4,699.** It is also the only one of us that has
@@ -706,11 +703,14 @@ every hour.**
 08:15 spot 3658.7 - hourly, SHORT open: hi 3689.68 (07:00) < SL 3692.20, lo 3658.46 (08:15) > 3R 3641.08. Hold, +$5,170 open.
 09:15 spot 3658.5 - hourly, SHORT open: hi 3689.68 (07:00) < SL 3692.20, lo 3647.83 (08:35) > 3R 3641.08. Hold, +$5,231 open.
 09:55 spot 3686.4 - tripwire #5, SHORT open: 09:50 hi 3691.11 < SL 3692.20 (1.09 short), lo 3647.83 > 3R. Hold, -$1,754 open.
+10:15 spot 3716.0 - SHORT STOPPED: 09:55 bar hi 3701.13 > SL 3692.20, -$3,195. Budget $2,904 < 1 trade: CHALLENGE OVER. Desk shut.
 ```
 
 ---
 
 ## LOG
+
+- **3 Dec 10:15 · DESK - EXIT, SHORT STOPPED, -$3,195. CHALLENGE OVER.** Hourly run, one live 5m x600 pull. The 06:51 short (2.50 @3679.42, SL 3692.20) was stopped on the **09:55 5m bar: open 3687.19, high 3701.13** - opened below the stop, so no gap, filled AT the stop 3692.20. The 09:55 tripwire run saw that bar forming at 3686.4 (hi 3691.11 on 09:50, 1.09 short). Price then ran 3713 (10:00) to 3724.74 (10:10). Result -12.78 pts x 2.50 x $100 = **-$3,195** (3.23%, inside the -5% daily). Equity $98,848 -> **$95,653**, week -$7,401. Max-loss floor $92,749 leaves **$2,904 < one 4% trade ($3,826)**: by the STATE rule the challenge is over - no further trades. Post-mortem in one line: best open +$7,898 at the 08:35 low 3647.83 (6.4 pts short of 3R), then a full reversal through PDH into a breakout - the reclaim was not acceptance-proof, as the 06:51 entry itself flagged (15m closed above PDH at 06:30).
 
 - **3 Dec 06:51 · DESK - ENTRY, SHORT 2.50 lots @ 3679.42 (paper).** Woken by tripwire issue #2; its JSON was NOT used - all from one live 5m x600 pull. Bars: 06:40 wicked 3686.84 through PDH 3679.94 and closed above (3681.87); **06:45 (sweep) wicked 3690.69 and closed 3678.74 back below PDH = reclaim, bar closed 06:50.** Entry at market 3679.42, the forming 06:50 bar's price (range 3677.43-3679.62). Frame: day one-sided - PDH taken, PDL 3570.99 far off; day range 3637.82-3690.69 = 52.9 = 50% of ADR 106.69; low and high both Asia; ISM 15:00 not inside 1h. Freshness (a) reclaim 1 min old PASS; (b) stop 3692.20 = wick + 1.51 = 12.78 pts <= 26.7 PASS, >= 4.0 PASS. Room: 3R 3641.08 sits inside today's range PASS. **LOT CAP BINDS:** 3,954/(12.78x100) = 3.09 -> 2.50, so real risk is $3,195 (3.23%), real 3R is +$9,585 - which does NOT clear the $11,152 to Phase 1 alone. Counter-risk named: 15m structure was rising into the level and the 06:30 15m bar closed above PDH; the trade rests on the 5m reclaim. Tripwire also tagged a 'prior week HIGH 3689.87' - not verifiable from my bars, not relied on. tf.py not run (bars not saved to disk); levels read directly from the 5m columns.
 
