@@ -18,7 +18,7 @@ ACCOUNT:          >>> FRESH $100,000. ACCOUNT #2. HIS WORDS 3 Dec: "this is
                   10:15 when a +2.39R open was given back to a full stop.
                   THE EXIT RULE exists because of that. Read it before you
                   manage anything.
-LAST_RUN_UTC:     2026-12-03 16:15 (hourly; aside, NO_TRADE_TODAY, no TV pull)
+LAST_RUN_UTC:     2026-12-03 17:15 (hourly; aside, NO_TRADE_TODAY, no TV pull)
 SPOT_AT_LAST_RUN: 3741.5 (5m 14:15 forming). Day 3636.46-3778.11 (13:35 hi).
 MARKET:           open. DESK IS LIVE on the new account.
 OPEN_POSITION:    none
@@ -804,7 +804,6 @@ which the next run reads anyway. **Do not re-derive the day's levels into prose
 every hour.**
 
 ```
-21:14 spot 3660.9 - DATA FAILURE: 15m/1D blocked (TV daily quota); 5m 19:15-21:10 range 3659.4-3669.8, no level touched. Aside.
 23:15 spot n/a - DATA FAILURE: all TV pulls TOOL_QUOTA_EXCEEDED + 15m retry refused; blind. New FTMO day 12-03, 0/0. Aside.
 00:15 spot 3642.5 - Asia sold 3661.4->3637.8, no structural level swept (2 Dec low 3636.46 intact); ISM 15:00. Aside.
 01:15 spot 3643.1 - Asia low 3637.82 held (01:00 low 3638.47, no sweep), 01:05 pop to 3654.5 faded; 3636.46 intact. Aside.
@@ -828,6 +827,7 @@ every hour.**
 15:15 spot n/a - NO_TRADE_TODAY holds for 12-03 (132% ADR, ISM 15:00 print); no TV pull, quota saved. Acct #2 flat, 0/0. Aside.
 15:55 spot n/a - tripwire #7 doorbell ignored: NO_TRADE_TODAY holds for 12-03 (132% ADR); no TV pull, quota saved. Flat, 0/0. Aside.
 16:15 spot n/a - hourly: NO_TRADE_TODAY holds for 12-03 (132% ADR); no TV pull, quota saved. Flat, 0/0. Aside; desk reopens 23:00 roll.
+17:15 spot n/a - hourly: NO_TRADE_TODAY holds for 12-03 (132% ADR); no TV pull, quota saved. Flat, 0/0. Aside; desk reopens 23:00 roll.
 ```
 
 ---
