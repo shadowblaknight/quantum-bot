@@ -12,7 +12,7 @@ is the only continuity. If it is stale or contradicts the LOG, trust the LOG
 and fix this block.
 
 ```
-LAST_RUN_UTC:     2026-12-03 12:15 (hourly, desk shut - no pull)
+LAST_RUN_UTC:     2026-12-03 13:15 (hourly, desk shut - no pull)
 SPOT_AT_LAST_RUN: 3716.0 (OANDA 5m 10:15 bar, forming). Day high 3724.74 (10:10).
 MARKET:           open. DESK IS SHUT FOR GOOD - see MAXLOSS_BUDGET.
 OPEN_POSITION:    NONE. SHORT 2.50 @3679.42 (06:51) STOPPED at 3692.20 on the
@@ -680,7 +680,6 @@ which the next run reads anyway. **Do not re-derive the day's levels into prose
 every hour.**
 
 ```
-16:15 spot 3646.7 - still two-sided (PDH+PDL both taken), 15:xx chop 3636-3666, no structural sweep; PDH 3677.56. Aside.
 17:15 spot 3640.6 - two-sided day holds; 16:15-17:15 chop 3638.8-3652.5, no structural sweep; PDH 3677.56. Aside.
 18:15 spot 3654.0 - two-sided day holds (PDH+PDL taken); 17:15-18:15 grind 3638.8-3656.4, no structural sweep; PDH 3677.56. Aside.
 19:15 spot 3661.1 - two-sided day holds (PDH+PDL taken, 97% ADR); 18:15-19:15 grind 3650.6-3661.5, no structural sweep; PDH 3677.56. Aside.
@@ -704,6 +703,7 @@ every hour.**
 10:15 spot 3716.0 - SHORT STOPPED: 09:55 bar hi 3701.13 > SL 3692.20, -$3,195. Budget $2,904 < 1 trade: CHALLENGE OVER. Desk shut.
 11:15 spot n/a - CHALLENGE OVER (budget $2,904 < $3,826 risk) + 1 loss today; no TV pull, quota saved. Flat. Aside.
 12:15 spot n/a - CHALLENGE OVER (budget $2,904 < $3,826 risk) + 1 loss today; no TV pull, quota saved. Flat. Aside.
+13:15 spot n/a - CHALLENGE OVER (budget $2,904 < $3,826 risk) + 1 loss today; no TV pull, quota saved. Flat. Aside.
 ```
 
 ---
