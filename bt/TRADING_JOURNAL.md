@@ -54,9 +54,10 @@ LOT:              lot = min(2.50, 4000 / (stop_pts x 100)). Gold $100/pt/lot.
                     stop >= 13.34 pts -> 3R clears the full $10,000 ALONE.
                     stop <  13.34 pts -> capped at 2.50 lots, 3R is worth
                       LESS than $10,000 and CANNOT pass on its own. Then
-                      THE EXIT RULE (d) governs: bank +2.0R, take a second
-                      trade. Do not hold for a target that cannot win - that
-                      is exactly what killed account #1.
+                      so DO NOT MANAGE IT AS IF IT COULD. Say so out loud
+                      before entering, then run it on judgement per THE EXIT
+                      RULE and bank when the tape turns. Holding for a target
+                      that cannot win is what killed account #1.
 STOP_BAND:        13.34 to 26.82 points. Below it the target cannot pass;
                   above it freshness (b) fails (25% of ADR 107.26).
 DEADLINE:         FRI 11 DEC 2026, HARD. 6 full trading days left after today:
@@ -418,10 +419,12 @@ entry       at the reclaim, at market. NEVER a resting limit at a pool -
 stop        BEYOND THE SWEEP WICK + a buffer. Not a round number, not a
             fixed 40 pts. The wick is the level price just proved it rejects
 lots        min(2.50, 0.04 x equity / (stop_pts x 100)). CHECK STOP_BAND.
-target      3R - but READ 'THE EXIT RULE' BEFORE YOU MANAGE IT. The
-            target-or-nothing line that stood here is what killed
-            account #1: a +2.39R open went back to a full stop.
-            BE at +1R, bank at +2.0R unless 3R truly clears the target.
+target      3R is what you HUNT. It is NOT how you exit.
+exit        READ 'THE EXIT RULE'. There is no exit number. You watch the
+            position and you bank when the move stops being yours -
+            structure flip, premise death, velocity turning. The only
+            automatic move is breakeven at +1R, and that is a floor for
+            when nobody is looking, not a substitute for looking.
 ```
 
 ### Step 7 — tell him, then manage
@@ -465,7 +468,7 @@ Claude trading.**
 | a run that pulls live bars and reads them fresh | executing a level someone posted earlier |
 | direction decided at step 6, in that run | direction carried over from a previous run |
 | entry at market on a sweep + reclaim seen in THAT run's bars | a resting limit sitting at a pool |
-| exits mechanical: stop, 3R, or the 36h cap | exiting on a hunch, moving a stop, averaging in |
+| the stop, and breakeven at +1R when unattended | **a fixed exit number overriding what the tape is doing** - that is what cost account #1 $5,276 at 09:15 on 3 Dec | averaging in, reversing, a second position |
 | a reason written down before the outcome is known | a reason written after |
 
 **So any pre-posted level in this file is stale by construction and must
@@ -613,40 +616,82 @@ us.** Banking at +2.4R would have MISSED BY 0.01R and still taken the full
 stop. A bank level set near the high-water mark of the trade you already saw
 is hindsight, not a rule. **+2.0R fires with room to spare.**
 
-### The rule, from now on
+### THE RULE IS: THERE IS NO EXIT NUMBER. YOU WATCH, AND YOU DECIDE.
 
-1. **+1R: stop to breakeven. Always, no judgement.** On its own this turns
-   3 Dec from -$3,195 into a scratch. A trade that has paid 1R never becomes
-   a loser again.
-2. **+2.0R: BANK IT.** Unless BOTH are true: 3R actually clears the goal in
-   dollars, AND the frame is still clean. Otherwise take the money.
-3. ★ **THE BUDGET OVERRIDE, and this is the one that would have saved
-   today: when open profit exceeds the REMAINING MAX-LOSS BUDGET, close.**
-   At 08:25 the open profit was $6,390 against a remaining budget of $6,099.
-   I was risking more than the account had left to lose in order to chase a
-   target that - see 4 - could not even win. That is never a trade.
-4. **Compute what the target is WORTH before choosing to hold for it.** The
-   entire case for holding was "one 3R passes outright." The lot cap bound at
-   2.50, so 3R was **$9,585 against the $11,152 needed. It could not pass.**
-   The desk wrote that line in its own entry and held anyway. If the target
-   does not clear the goal, there is no argument for holding to it, and
-   rule 2 governs.
+**His correction, 3 Dec, and it overrides the +2.0R version I wrote this
+morning:** *"exit has not to be a rule because structure can shift any time
+and momentum can turn against you in any moment... you bank the moment you
+feel the market will go against you."*
 
-### Why "hold for the full target" was ever written, and why it is wrong here
+**He is right, and I had made the same mistake twice in one day.** I replaced
+"hold for 3R" with "bank at +2.0R" - another fixed number, fitted to exactly
+one trade I had already watched. I even wrote the warning against doing that
+in the paragraph above it. n=1 is a story, not evidence.
 
-Holding for the full target maximises **expectancy per trade**, and over a
-long run it beats trailing - that is what the closed exit research found, and
-that finding stands **for the bot**. It is the wrong objective for THIS
-account. With a ruin boundary and about two attempts, what matters is
-**P(reach the goal before ruin)**, not E[R]. Giving back 2.4R to take a full
-stop does not merely cost money: it burns one of the two attempts AND the
-budget that buys the next one. Optimising the average of a sample you will
-never draw is how a rule can be correct and still lose everything.
+★ **AND THE EVIDENCE IS WORSE THAN "I WAS NOT WATCHING."** While that
+position was open I looked at 07:10, 07:15, 08:15 and **09:15**. Structure
+flipped against the short on the **09:15 bar** - price closed above the prior
+six bars' high, the first clean signal the move was over. **I was awake for
+it and wrote "hold (+$5,231 open)", because the rule said hold for 3R.**
+Exiting on that read was **+1.65R = +$5,276**. The rule did not fail to save
+me; **it actively overruled a correct read.** Then nobody looked again for
+40 minutes, and that is when it died at -$3,195.
 
-⚠ **Do NOT read this as licence to scalp.** Rule 1 is free, rules 2-4 only
-ever fire once a trade is already deep in profit. Nothing here lowers the
-bar for ENTERING - the gates, the freshness test and the frame veto are
-untouched.
+So both halves were broken: a number outranked judgement, and presence was
+too thin to judge with. Both are fixed below.
+
+### How to manage an open position
+
+**JUDGEMENT GOVERNS. No R-multiple may override what the tape is doing.**
+There is no level at which you must hold, and none at which you must bank.
+You are reading one question every time you look:
+
+> **Is the reason I took this trade still true, and is the move still mine?**
+
+When the answer turns, you are out - at +2.4R, at +1R, or at +0.3R. It does
+not matter what number it is. **Banking a smaller winner is never the error.
+Watching a winner become a loser is.**
+
+**What "turning against me" actually looks like.** This is not a checklist to
+score; it is what to look for, so the judgement is informed rather than
+vague. Any one of these is a reason to be out, and two together is loud:
+
+| signal | what it means |
+|---|---|
+| **structure flip** - a 5m close beyond the prior 5-6 bar swing, against you | the move that was paying you has ended. This fired at 09:15 on 3 Dec |
+| **premise death** - price closes back through the level the trade said was rejected | the reason for the trade is gone. Nothing else matters |
+| **velocity flips** - the counter-move is faster than the move that paid | the other side has the initiative |
+| **a higher timeframe bar engulfs against you** | the 1h 09:00 bar on 3 Dec opened 3655.60 and closed 3697.68 |
+| **the open profit stalls and gives back a third of its best** | you are now trading your own giveback, not the setup |
+
+**THE TWO MECHANICAL THINGS, and why they survive.** These are not a
+substitute for judgement. They are a floor for the hours when NOBODY IS
+LOOKING - a feed outage, a blown quota, a gap, the 40 minutes that killed
+account #1:
+
+1. **The hard stop.** Always on the chart. Out at the stop, worse on a gap,
+   never better.
+2. **Breakeven at +1R.** The one automatic move. It never caps an upside -
+   it only removes the outcome where a trade that paid 1R becomes a loser
+   while unattended. If judgement says bank before that, bank before that.
+
+**Everything else that used to be here - hold for 3R, bank at 2.0R, never
+bank 1R - is DELETED. Do not reinstate a number.**
+
+### Presence: you cannot judge what you are not watching
+
+**While a position is open the hourly cadence is not good enough** - 3 Dec
+proves it twice over. So:
+
+- **A position being open is itself a reason to be woken more often.** The
+  QB DESK TRIPWIRE wakes the desk on sweep+reclaim ENTRIES. An open position
+  needs a second signal: a **structure flip on 5m**. That alert is the
+  build that makes this rule real, and until it exists this rule is running
+  on an hourly heartbeat and you should say so in the TAPE line.
+- **Every single look at an open position asks the question above**, and the
+  answer goes in the TAPE line in a few words - not "hold", but *why* hold:
+  what the last swing was, and what would change your mind. "Hold" with a
+  dollar figure next to it is what account #1 wrote four times in a row.
 
 ## 📐 SIZING
 
@@ -687,9 +732,12 @@ sweep wick sits that close to price, the level is the wrong one.
 line.** At $4,000 risk 3R is **+$12,000**, clearing the $10,000 outright,
 **provided the stop is at least 13.34 pts** so the lot cap does not shrink
 it below the target. **The target-or-nothing wording that used to stand
-here cost account #1 $9,585 and the challenge.** Breakeven at
-+1R, bank at +2.0R unless the full 3R genuinely clears what is still
-needed, and close any time open profit exceeds the remaining budget.
+here cost account #1 $9,585 and the challenge.**
+
+★ **3R is what you HUNT. It is not how you EXIT.** The exit is judgement,
+every time - see THE EXIT RULE. Size the trade so a 3R would be worth
+taking, then manage it by what the tape does, and bank when the move stops
+being yours. The only automatic move is breakeven at +1R.
 
 ---
 
