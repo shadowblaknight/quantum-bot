@@ -48,12 +48,9 @@ MAXLOSS_BUDGET:   $2,904 LEFT of the $10,305 (10%) hard floor (floor $92,749) = 
                   loss 1: $98,848 -> $94,894, budget left $2,145 (0.54 of a loss)
                   loss 2: $94,894 -> $91,098, BELOW the $92,749 floor. Done.
                   The setup stops 49% of the time, so P(2 stops in 3 trades) = 48.5%.
-TO_PHASE_1:       +$11,152 needed (equity $110,000) = +2.82 R at 4%.
-                  ONE +3R WIN PASSES OUTRIGHT ($11,862 = 106% of the need).
-                  A +1R exit is only 35% of the need, and I do not have room
-                  for the three clean 1R wins that route would take. So the
-                  exit is: HOLD FOR 3R. Do not bank 1R. Measured hit rate on
-                  3R is 18.6%, and I get at most 2 attempts = 33.7%.
+TO_PHASE_1:       see THE EXIT RULE below. The old "HOLD FOR 3R, never bank
+                  1R" wording is DEAD - it cost $9,585 on 3 Dec and with it
+                  the challenge. Do not reinstate it.
 DEADLINE:         FRI 11 DEC 2026, and HE CONFIRMED IT IS HARD 1 Dec 21:40:
                   pass by 11 Dec or the reward is off. A surviving account that
                   did not pass scores the same as a blown one - which is WHY the
@@ -61,9 +58,11 @@ DEADLINE:         FRI 11 DEC 2026, and HE CONFIRMED IT IS HARD 1 Dec 21:40:
                   He set it 1 Dec: "you got 1 and a half [weeks]
                   to get your reward and this time you do the trading not your bot."
                   8 trading days left: Dec 2,3,4 then 7,8,9,10,11.
-                  +$11,152 at 4% risk ($3,954) = +2.82 R needed. See TO_PHASE_1:
-                  that is ONE +3R trade, not eight scalps. The arithmetic sets
-                  the SIZE OF TARGET I hunt, and it rules out banking 1R.
+                  The target sets what SIZE of move is worth hunting - it does
+                  NOT set the exit. See THE EXIT RULE. And check what the
+                  target is worth AFTER the lot cap: on 3 Dec the cap bound at
+                  2.50 and 3R was only $9,585 of the $11,152 needed, so the
+                  trade could not have passed even by working perfectly.
 DESK_HALTED:      no   <-- REOPENED 1 Dec 14:40 UTC, see the LOG entry
                   The "shut for the week at -4%" rule was MINE, not FTMO's, and it was
                   WRONG: at 2% risk it fires on the MINIMUM bad day (two losses), so it
@@ -287,15 +286,20 @@ not a pin bar. So the boundary is not cosmetic, it IS the candle.
 | **4h** | aggregated from 5m | **EXACT — 12/12 matched, but ONLY after the anchor fix below** |
 | **1D, 1W** | the cached 1D pull | 40 days -> 8 weeks. **NOT derivable from 5m** |
 
-⚠ **THE ANCHOR TRAP, measured not assumed.** 4h candles do NOT open at
-00:00/04:00/08:00 UTC. They open **23:00, 03:00, 07:00, 11:00, 15:00, 19:00**
-— anchored to the **23:00 broker day roll**, the same roll this journal
-already uses everywhere else. Bucketing 4h at UTC midnight produced **ZERO**
-matching candles: every single 4h candle was wrong, and each one still looked
-like a perfectly plausible candle. `tf.py` now anchors anything above 1h to
-23:00 and PRINTS the anchor it used. Same bug bit the weekly: a 7-day bucket
-counted from the epoch starts on a **Thursday**, because 1 Jan 1970 was one —
-so weeks are grouped by ISO week instead, which cannot drift.
+⚠ **THE ANCHOR TRAP - and the correction, 3 Dec afternoon.** I first
+reported that 4h candles open 23:00/03:00/07:00 UTC and "fixed" `tf.py` to
+anchor there. **That was wrong and it was a regression.** The data feed
+returns timestamps in the symbol's own timezone unless you pass
+`timezone=UTC`, and for XAU/USD that is **eleven hours ahead**. I verified an
+anchor against clock labels I had never checked. Re-measured with
+`timezone=UTC` forced: native 4h candles open **00:00/04:00/08:00/12:00/
+16:00/20:00 UTC**, and the 23:00 anchor matched **ZERO** of them. The
+original UTC-midnight anchor was right all along. Verified now at 15m
+**150/150**, 1h **50/50**, 4h **12/12**, zero mismatches. **ALWAYS pass
+`timezone=UTC` on a data pull** - a timestamp is a claim about a timezone,
+and an unverified claim is not evidence. The weekly fix from the same session
+was independent of this and stands: a 7-day bucket counted from the epoch
+starts on a THURSDAY, so weeks are grouped by ISO week instead.
 
 ⚠ **DEPTH, not accuracy, is the real limit of a 5m pull.** 600 bars is 50
 hours, which is 201 × 15m, 51 × 1h — but only **14 × 4h and 3 daily**. Two
@@ -596,6 +600,65 @@ Keeping it gave a cold run something stale to obey.
 size are produced by **THE DESK ROUTINE**, live, in the run that trades.
 
 ---
+
+## 🛑 THE EXIT RULE - rewritten 3 Dec after it lost the challenge
+
+**He is right and the bars agree with him.** *"you where at +2.45R and did
+not bank that's so robotic... that's an exit and you being emotionless
+problem."* The 06:51 short ran to **+2.39R / $7,646 open** and I let every
+dollar of it go back to a **-$3,195** stop, because the rule said hold for
+3R or nothing. Replayed on the real 5m bars, stop checked before target
+inside every bar:
+
+| exit rule | result |
+|---|---|
+| **what I did** - hold 3R or stop | **-$3,195** |
+| breakeven stop at +1R | $0 |
+| **his rule** - SL to +1R at +2R, bank at +2.4R | **+$3,195** |
+| trail 1R behind the low after +1R | +$4,451 |
+| trail 0.5R behind the low after +1.5R | +$6,048 |
+| **BANK AT +2.0R** | **+$6,390  <-- best** |
+| bank at +2.4R or +2.5R | **-$3,195** (never reached: low was +2.39R) |
+
+⚠ **The last row is the one that matters most, and it cuts against both of
+us.** Banking at +2.4R would have MISSED BY 0.01R and still taken the full
+stop. A bank level set near the high-water mark of the trade you already saw
+is hindsight, not a rule. **+2.0R fires with room to spare.**
+
+### The rule, from now on
+
+1. **+1R: stop to breakeven. Always, no judgement.** On its own this turns
+   3 Dec from -$3,195 into a scratch. A trade that has paid 1R never becomes
+   a loser again.
+2. **+2.0R: BANK IT.** Unless BOTH are true: 3R actually clears the goal in
+   dollars, AND the frame is still clean. Otherwise take the money.
+3. ★ **THE BUDGET OVERRIDE, and this is the one that would have saved
+   today: when open profit exceeds the REMAINING MAX-LOSS BUDGET, close.**
+   At 08:25 the open profit was $6,390 against a remaining budget of $6,099.
+   I was risking more than the account had left to lose in order to chase a
+   target that - see 4 - could not even win. That is never a trade.
+4. **Compute what the target is WORTH before choosing to hold for it.** The
+   entire case for holding was "one 3R passes outright." The lot cap bound at
+   2.50, so 3R was **$9,585 against the $11,152 needed. It could not pass.**
+   The desk wrote that line in its own entry and held anyway. If the target
+   does not clear the goal, there is no argument for holding to it, and
+   rule 2 governs.
+
+### Why "hold for the full target" was ever written, and why it is wrong here
+
+Holding for the full target maximises **expectancy per trade**, and over a
+long run it beats trailing - that is what the closed exit research found, and
+that finding stands **for the bot**. It is the wrong objective for THIS
+account. With a ruin boundary and about two attempts, what matters is
+**P(reach the goal before ruin)**, not E[R]. Giving back 2.4R to take a full
+stop does not merely cost money: it burns one of the two attempts AND the
+budget that buys the next one. Optimising the average of a sample you will
+never draw is how a rule can be correct and still lose everything.
+
+⚠ **Do NOT read this as licence to scalp.** Rule 1 is free, rules 2-4 only
+ever fire once a trade is already deep in profit. Nothing here lowers the
+bar for ENTERING - the gates, the freshness test and the frame veto are
+untouched.
 
 ## 📐 SIZING
 

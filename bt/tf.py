@@ -94,21 +94,28 @@ def step_seconds(bars):
 
 
 def default_anchor(minutes):
-    """Where the first bucket of the series starts, in seconds past epoch-midnight.
+    """Where the first bucket starts, in seconds past UTC midnight.
 
-    THIS IS NOT COSMETIC. Omar asked the right question: a candle's shape
-    depends on where its boundary falls, so a bucket offset by an hour is the
-    SAME TICKS drawn as a DIFFERENT CANDLE - different body, different wick,
-    a pin bar that is not a pin bar.
+    UTC MIDNIGHT, for every timeframe. Verified against native pulls with
+    timestamps FORCED to UTC: 15m 150/150, 1h 50/50, 4h 12/12, zero
+    mismatches.
 
-    Measured 3 Dec against native 4h bars: they open 23:00, 03:00, 07:00,
-    11:00, 15:00, 19:00 UTC. That is the 23:00 BROKER DAY ROLL, not UTC
-    midnight. Anchoring 4h at 00:00 produced ZERO matching candles.
+    ⚠ READ THIS BEFORE "FIXING" IT AGAIN. On 3 Dec I changed this to the
+    23:00 broker roll, because native 4h bars appeared to open 23:00, 03:00,
+    07:00... That was wrong, and it was wrong for a stupid reason: the data
+    feed returns timestamps in the SYMBOL'S OWN timezone unless you pass
+    timezone=UTC, and for XAU/USD that is ELEVEN HOURS AHEAD. I verified an
+    anchor against clock labels I had not checked, and shipped a regression
+    that matched ZERO real 4h candles.
 
-    <= 60m divides the hour evenly, so anchor 0 is correct and was verified
-    exactly (15m: 149/149, 1h: 49/49). Anything longer inherits the day roll.
+    The lesson is not about anchors. It is that a timestamp is a claim about
+    a timezone, and an unverified claim is not evidence. ALWAYS pass
+    timezone=UTC, and re-measure before trusting any boundary.
+
+    The anchor stays a parameter because a venue really can anchor its own
+    sessions elsewhere - but the DEFAULT is the measured one.
     """
-    return 0 if minutes <= 60 else DAY_ROLL_HOUR * 3600
+    return 0
 
 
 def aggregate(bars, minutes, src_step, anchor_s=None):
@@ -225,7 +232,7 @@ def selftest():
             for i in range(600)]
 
     got = sorted({utc(k["t"]).hour for k in aggregate(bars, 240, 300)})
-    want = [3, 7, 11, 15, 19, 23]
+    want = [0, 4, 8, 12, 16, 20]
     assert got == want, "4h anchor drifted: opens at %s, must be %s" % (got, want)
 
     assert sorted({utc(k["t"]).hour for k in aggregate(bars, 60, 300)}) == list(range(24))
