@@ -18,8 +18,8 @@ ACCOUNT:          >>> FRESH $100,000. ACCOUNT #2. HIS WORDS 3 Dec: "this is
                   10:15 when a +2.39R open was given back to a full stop.
                   THE EXIT RULE exists because of that. Read it before you
                   manage anything.
-LAST_RUN_UTC:     2026-12-03 14:10 (Omar reset the account; live read done)
-SPOT_AT_LAST_RUN: 3747.2 (5m 14:05 forming). Day 3636.67-3776.15.
+LAST_RUN_UTC:     2026-12-03 14:15 (hourly; aside, NO_TRADE_TODAY)
+SPOT_AT_LAST_RUN: 3741.5 (5m 14:15 forming). Day 3636.46-3778.11 (13:35 hi).
 MARKET:           open. DESK IS LIVE on the new account.
 OPEN_POSITION:    none
 RESTING_ORDERS:   NONE, and none will ever be posted. Every entry is decided
@@ -744,7 +744,6 @@ which the next run reads anyway. **Do not re-derive the day's levels into prose
 every hour.**
 
 ```
-17:15 spot 3640.6 - two-sided day holds; 16:15-17:15 chop 3638.8-3652.5, no structural sweep; PDH 3677.56. Aside.
 18:15 spot 3654.0 - two-sided day holds (PDH+PDL taken); 17:15-18:15 grind 3638.8-3656.4, no structural sweep; PDH 3677.56. Aside.
 19:15 spot 3661.1 - two-sided day holds (PDH+PDL taken, 97% ADR); 18:15-19:15 grind 3650.6-3661.5, no structural sweep; PDH 3677.56. Aside.
 20:15 spot 3665.5 - two-sided day holds (PDH+PDL taken); 19:15-20:15 grind up to 3667.5, no sweep, no reclaim; day high 3679.94. Aside. (1h/4h/1m skipped: quota)
@@ -768,6 +767,7 @@ every hour.**
 11:15 spot n/a - CHALLENGE OVER (budget $2,904 < $3,826 risk) + 1 loss today; no TV pull, quota saved. Flat. Aside.
 12:15 spot n/a - CHALLENGE OVER (budget $2,904 < $3,826 risk) + 1 loss today; no TV pull, quota saved. Flat. Aside.
 13:15 spot n/a - CHALLENGE OVER (budget $2,904 < $3,826 risk) + 1 loss today; no TV pull, quota saved. Flat. Aside.
+14:15 spot 3741.5 - NO_TRADE_TODAY (day 141.6 pts =132% ADR, ISM 15:00); 13:35 hi 3778.1 fading to 3735, no sweep. Acct #2 flat. Aside.
 ```
 
 ---
