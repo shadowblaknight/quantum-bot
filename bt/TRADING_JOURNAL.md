@@ -20,6 +20,15 @@ RESTING_ORDERS:   NONE. B and D cancelled 1 Dec 12:15 and NOT reinstated - the
                   A-E alphabet is retired, see the 14:40 LOG entry.
                   CALL-A TRADED + STOPPED (-$2,100). CALL-C TRADED + STOPPED (-$2,106).
                   CALL-E CANCELLED (01:00 close 3592.87 < 3602, and C fired)
+DATA_CACHE:       refreshed ONLY on the first run of a new FTMO day (23:00).
+                  If CACHE_DAY != the current FTMO day, re-pull 1D + calendar
+                  ONCE and rewrite this block. Otherwise DO NOT pull them.
+  CACHE_DAY:      2026-12-02   <-- STALE on purpose: first run after this
+                  lands must refresh it. See THE DATA BUDGET in the routine.
+  ADR14:          106.7        (his chart's own indicator agrees, 3 Dec 03:53)
+  MAX_STOP:       26.7 pts     = 25% of ADR, the freshness (b) ceiling
+  PDH / PDL:      3679.94 / 3637.82
+  CALENDAR:       15:00 ISM Services (high impact, USD)
 FTMO_DAY:         2026-12-03   <-- the day the two counters below belong to.
                   THE FTMO DAY ROLLS AT 23:00 UTC (midnight CET). Compute the
                   CURRENT ftmo day as: UTC date, plus one day if the UTC hour
@@ -218,6 +227,51 @@ then does a direction exist.
 
 **Charts: 4, not 8.** Weekly → Daily → 15m → 1m/5m. Each roughly 4–6x the
 one below. A lower timeframe NEVER overrules a higher one.
+
+### ⚡ THE DATA BUDGET — ONE TradingView call a run. READ BEFORE PULLING.
+
+**PROVEN 3 Dec:** `mcp-tv-get-ohlcv` charges **one quota unit per CALL, not
+per bar**, and the daily cap on his plan is small. He is on Premium and
+**cannot buy the AI Add-on (500/day) until next year**, so the cap is a
+fixed constraint, not a thing to be solved with money.
+
+On 2 Dec this routine pulled 1D + 15m + 5m + calendar EVERY hour, exhausted
+the day's quota by ~21:00, and then ran **completely blind at 21:14 and
+23:15** — `TOOL_QUOTA_EXCEEDED` on all three timeframes, no price at all.
+Two stand-asides that had nothing to do with the market.
+
+⚠ **The scheduled runs and the TRIPWIRE WAKES spend the SAME budget.**
+Every call burnt on a quiet hour is a call missing when the doorbell
+actually rings. That is the whole reason this section exists.
+
+**15m, 1h and 4h are EXACT multiples of 5m. Never pull them.** Verified
+3 Dec against 149 natively-pulled 15m bars: **0 mismatches.**
+
+| when | calls | what to pull |
+|---|---|---|
+| **every run** | **1** | `5m, count=600` — about 50h, which covers 15m/1h/4h by aggregation AND two complete trading days. If 600 is refused, retry ONCE at 300. |
+| **first run of a new FTMO day ONLY** | +2 | `1D, count=40` (ADR(14), prior week) and the economic calendar. Write both into `DATA_CACHE` in STATE and do not pull them again that day. |
+
+That is ~25 calls a day instead of ~100, leaving roughly three quarters of
+the budget free for tripwire wakes.
+
+Aggregate with the tool. Do NOT do it by hand:
+
+```bash
+python3 bt/tf.py bars5m.json --to 15m 1h 4h --levels
+```
+
+It prints 15m/1h/4h, per-trading-day H/L on the **23:00 roll**, per-session
+H/L, flags the FORMING bar and flags a PARTIAL day. **A partial day is not a
+prior-day high** — if the day it reports is marked PARTIAL, that level came
+from an incomplete session and the cached PDH/PDL in STATE is the better one.
+
+🚫 **NEVER retry after a `TOOL_QUOTA_EXCEEDED`.** Hitting the cap arms a
+**10-minute cooldown**, so the retry is refused too and buys nothing — that
+is exactly how 23:15 burned its one retry and still went blind. Instead:
+read `DATA_CACHE`, say in the tape line that you are on cached levels, and
+decide from whatever 5m you already hold. If you have no bars at all, stand
+aside and **say plainly that it was the data, not the market.**
 
 ### Step 0 — clock and gate (10 seconds)
 - UTC now? Which session is live? Minutes to the next session open?
