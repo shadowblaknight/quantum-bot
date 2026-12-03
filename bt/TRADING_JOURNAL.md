@@ -12,7 +12,7 @@ is the only continuity. If it is stale or contradicts the LOG, trust the LOG
 and fix this block.
 
 ```
-LAST_RUN_UTC:     2026-12-03 10:15 (hourly, EXIT - STOPPED)
+LAST_RUN_UTC:     2026-12-03 11:15 (hourly, desk shut - no pull)
 SPOT_AT_LAST_RUN: 3716.0 (OANDA 5m 10:15 bar, forming). Day high 3724.74 (10:10).
 MARKET:           open. DESK IS SHUT FOR GOOD - see MAXLOSS_BUDGET.
 OPEN_POSITION:    NONE. SHORT 2.50 @3679.42 (06:51) STOPPED at 3692.20 on the
@@ -680,7 +680,6 @@ which the next run reads anyway. **Do not re-derive the day's levels into prose
 every hour.**
 
 ```
-14:10 spot 3652.5 - 13:44 swept PDH 3677.56 (wick 3679.94), 15m 13:45 reclaimed 3660.15; fails (b), 25pt off vs ~15 max. Aside.
 15:15 spot 3652.8 - day took PDL 3587.39 AND PDH 3677.56 = two-sided, range 109 = 97% ADR; no new sweep. Aside.
 16:15 spot 3646.7 - still two-sided (PDH+PDL both taken), 15:xx chop 3636-3666, no structural sweep; PDH 3677.56. Aside.
 17:15 spot 3640.6 - two-sided day holds; 16:15-17:15 chop 3638.8-3652.5, no structural sweep; PDH 3677.56. Aside.
@@ -704,6 +703,7 @@ every hour.**
 09:15 spot 3658.5 - hourly, SHORT open: hi 3689.68 (07:00) < SL 3692.20, lo 3647.83 (08:35) > 3R 3641.08. Hold, +$5,231 open.
 09:55 spot 3686.4 - tripwire #5, SHORT open: 09:50 hi 3691.11 < SL 3692.20 (1.09 short), lo 3647.83 > 3R. Hold, -$1,754 open.
 10:15 spot 3716.0 - SHORT STOPPED: 09:55 bar hi 3701.13 > SL 3692.20, -$3,195. Budget $2,904 < 1 trade: CHALLENGE OVER. Desk shut.
+11:15 spot n/a - CHALLENGE OVER (budget $2,904 < $3,826 risk) + 1 loss today; no TV pull, quota saved. Flat. Aside.
 ```
 
 ---
