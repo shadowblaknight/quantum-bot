@@ -12,71 +12,58 @@ is the only continuity. If it is stale or contradicts the LOG, trust the LOG
 and fix this block.
 
 ```
-LAST_RUN_UTC:     2026-12-03 13:15 (hourly, desk shut - no pull)
-SPOT_AT_LAST_RUN: 3716.0 (OANDA 5m 10:15 bar, forming). Day high 3724.74 (10:10).
-MARKET:           open. DESK IS SHUT FOR GOOD - see MAXLOSS_BUDGET.
-OPEN_POSITION:    NONE. SHORT 2.50 @3679.42 (06:51) STOPPED at 3692.20 on the
-                  09:55 5m bar (o 3687.19 h 3701.13 - no gap, filled at stop).
-                  Result -12.78 pts x 2.50 x $100 = -$3,195.
-RESTING_ORDERS:   NONE. B and D cancelled 1 Dec 12:15 and NOT reinstated - the
-                  A-E alphabet is retired, see the 14:40 LOG entry.
-                  CALL-A TRADED + STOPPED (-$2,100). CALL-C TRADED + STOPPED (-$2,106).
-                  CALL-E CANCELLED (01:00 close 3592.87 < 3602, and C fired)
-DATA_CACHE:       refreshed ONLY on the first run of a new FTMO day (23:00).
-                  If CACHE_DAY != the current FTMO day, re-pull 1D + calendar
-                  ONCE and rewrite this block. Otherwise DO NOT pull them.
-  CACHE_DAY:      2026-12-03   (refreshed 04:15: 1D x40 + calendar pulled)
-  ADR14:          106.69       (14 complete weekday 1D bars; his chart agrees)
-  MAX_STOP:       26.7 pts     = 25% of ADR, the freshness (b) ceiling
-  PDH / PDL:      3679.94 / 3570.99  (2 Dec 1D bar. 3637.82 was TODAY's Asia low, mis-cached)
-  CALENDAR:       15:00 ISM Services PMI (high, USD, fcst 54.5) - only high-impact today
-FTMO_DAY:         2026-12-03   <-- the day the two counters below belong to.
-                  THE FTMO DAY ROLLS AT 23:00 UTC (midnight CET). Compute the
-                  CURRENT ftmo day as: UTC date, plus one day if the UTC hour
-                  is >= 23. If that does NOT equal FTMO_DAY above, then
-                  TRADES_TODAY and LOSERS_TODAY are STALE: treat BOTH AS 0,
-                  set FTMO_DAY to today, and trade normally. Do not stand
-                  aside on yesterday's counters - that mistake would cost a
-                  whole session.
-TRADES_TODAY:     1
-LOSERS_TODAY:     1   <-- belongs to FTMO_DAY above, NOT to a later day.
-WEEK_PNL:         -$7,401  (-7.18%)   equity $95,653
-MAXLOSS_BUDGET:   $2,904 LEFT of the $10,305 (10%) hard floor (floor $92,749) = 0.76 of a 4% loss ($3,826).
-                  >>> BUDGET < ONE TRADE'S RISK: CHALLENGE OVER (3 Dec 10:15). NO NEW TRADES. <<<
-                  (history below is pre-10:15)
-                  >>> TWO LOSSES AND THE CHALLENGE IS OVER. <<<
-                  loss 1: $98,848 -> $94,894, budget left $2,145 (0.54 of a loss)
-                  loss 2: $94,894 -> $91,098, BELOW the $92,749 floor. Done.
-                  The setup stops 49% of the time, so P(2 stops in 3 trades) = 48.5%.
-TO_PHASE_1:       see THE EXIT RULE below. The old "HOLD FOR 3R, never bank
-                  1R" wording is DEAD - it cost $9,585 on 3 Dec and with it
-                  the challenge. Do not reinstate it.
-DEADLINE:         FRI 11 DEC 2026, and HE CONFIRMED IT IS HARD 1 Dec 21:40:
-                  pass by 11 Dec or the reward is off. A surviving account that
-                  did not pass scores the same as a blown one - which is WHY the
-                  risk is 4% and not 2%.
-                  He set it 1 Dec: "you got 1 and a half [weeks]
-                  to get your reward and this time you do the trading not your bot."
-                  8 trading days left: Dec 2,3,4 then 7,8,9,10,11.
-                  The target sets what SIZE of move is worth hunting - it does
-                  NOT set the exit. See THE EXIT RULE. And check what the
-                  target is worth AFTER the lot cap: on 3 Dec the cap bound at
-                  2.50 and 3R was only $9,585 of the $11,152 needed, so the
-                  trade could not have passed even by working perfectly.
-DESK_HALTED:      no   <-- REOPENED 1 Dec 14:40 UTC, see the LOG entry
-                  The "shut for the week at -4%" rule was MINE, not FTMO's, and it was
-                  WRONG: at 2% risk it fires on the MINIMUM bad day (two losses), so it
-                  was a two-trades-per-week rule wearing a risk-management costume.
-                  Nothing was breached. FTMO daily is -5% (used 4.08%) and it RESETS at
-                  23:00 UTC. The only thing that carries is MAXLOSS_BUDGET above.
-RISK_PER_TRADE:   4% = $3,954   <-- HIS CALL, 1 Dec 21:40, "match your bot".
-                  He was shown 6% maximises P(pass) at 42.6% and chose 4%
-                  (P(pass) 37.2%, P(floor) 31.2%). Do NOT re-propose 6%, and
-                  do NOT quietly cut to 2% - he said decreasing lot size is
-                  not the solution.
-                  LOT TABLE AT 4%, gold $100/pt/lot:
-                    stop 20 -> 1.98 | 25 -> 1.58 | 30 -> 1.32 | 35 -> 1.13
-                    stop 40 -> 0.99 | 45 -> 0.88 | 50 -> 0.79 | 60 -> 0.66
+ACCOUNT:          >>> FRESH $100,000. ACCOUNT #2. HIS WORDS 3 Dec: "this is
+                  your seconde and last chance get it together." <<<
+                  Account #1 is dead: -$7,401 over 3 trades, closed 3 Dec
+                  10:15 when a +2.39R open was given back to a full stop.
+                  THE EXIT RULE exists because of that. Read it before you
+                  manage anything.
+LAST_RUN_UTC:     2026-12-03 14:10 (Omar reset the account; live read done)
+SPOT_AT_LAST_RUN: 3747.2 (5m 14:05 forming). Day 3636.67-3776.15.
+MARKET:           open. DESK IS LIVE on the new account.
+OPEN_POSITION:    none
+RESTING_ORDERS:   NONE, and none will ever be posted. Every entry is decided
+                  in the moment, at market. The A-E alphabet is retired.
+
+FTMO_DAY:         2026-12-03   <-- rolls at 23:00 UTC (midnight CET). Compute
+                  as: UTC date, +1 day if the UTC hour is >= 23. If that does
+                  not match this line, TRADES_TODAY and LOSERS_TODAY are
+                  STALE: treat BOTH as 0 and set this to today.
+TRADES_TODAY:     0
+LOSERS_TODAY:     0
+NO_TRADE_TODAY:   YES for 2026-12-03 - and NOT because of a counter. The day
+                  has run 139.5 pts = 130% of ADR(14) 107.26, and ISM
+                  Services lands 15:00. Both are vetoes on their own. See the
+                  3 Dec 14:10 LOG entry. This line DIES at the 23:00 roll.
+
+EQUITY:           $100,000.00     balance $100,000.00
+PHASE_1_TARGET:   $110,000  ->  +$10,000 needed = +2.50 R at 4%
+DAILY_LOSS_LIMIT: -5% = -$5,000 from the day's starting balance. At 4% risk
+                  ONE loss is -4%, so a second the same day BREACHES.
+                  >>> STRICTLY ONE LOSS PER DAY. <<<
+MAXLOSS_FLOOR:    $90,000 (-10%).   MAXLOSS_BUDGET: $10,000 LEFT.
+                  loss 1: -$4,000 -> $96,000, budget $6,000 left
+                  loss 2: -$3,840 -> $92,160, budget $2,160 left = UNDER one
+                          trade's risk, so the desk SHUTS after two losses
+                  loss 3  would be $88,474, below the floor. Never happens.
+                  >>> I HAVE ROOM FOR TWO LOSSES. NOT THREE. <<<
+RISK_PER_TRADE:   4% = $4,000   <-- HIS CALL, do NOT re-propose lowering it.
+LOT:              lot = min(2.50, 4000 / (stop_pts x 100)). Gold $100/pt/lot.
+                  THE CAP BINDS BELOW A 16-POINT STOP - and that changes the
+                  exit, so compute it BEFORE entering:
+                    stop >= 13.34 pts -> 3R clears the full $10,000 ALONE.
+                    stop <  13.34 pts -> capped at 2.50 lots, 3R is worth
+                      LESS than $10,000 and CANNOT pass on its own. Then
+                      THE EXIT RULE (d) governs: bank +2.0R, take a second
+                      trade. Do not hold for a target that cannot win - that
+                      is exactly what killed account #1.
+STOP_BAND:        13.34 to 26.82 points. Below it the target cannot pass;
+                  above it freshness (b) fails (25% of ADR 107.26).
+DEADLINE:         FRI 11 DEC 2026, HARD. 6 full trading days left after today:
+                  Dec 4, then 7, 8, 9, 10, 11. ONE +3R trade inside the stop
+                  band passes outright. I do not need eight scalps and I do
+                  not have room for a third loss.
+DESK_HALTED:      no
 ```
 
 | if | then |
@@ -85,7 +72,7 @@ RISK_PER_TRADE:   4% = $3,954   <-- HIS CALL, 1 Dec 21:40, "match your bot".
 | `OPEN_POSITION` not none | **manage only. Never a second position.** |
 | **one loss today** | **shut for the DAY** (resets 23:00 UTC). At 4% a single loss is −4.00%; a second the same day is −7.8% and **breaches the −5% daily**. ONE LOSS PER DAY, MAX. |
 | **one loss total, cumulatively** | the NEXT loss ends the challenge. Budget falls to $2,145 = 0.54 of a trade. Take the second trade ONLY on the measured setup, never a marginal one |
-| `MAXLOSS_BUDGET` <= $3,954 | **shut for good** — one trade from the 10% floor |
+| `MAXLOSS_BUDGET` < one trade's risk (4% of CURRENT equity) | **shut for good**. Compute it. A hardcoded dollar figure here belongs to a dead account. |
 | a call is in `RESTING_ORDERS` | it is LIVE — **do not re-post it** |
 
 Hours (UTC): opens Sun 22:00, closes Fri 21:00, daily halt 22:00–23:00.
@@ -325,7 +312,7 @@ aside and **say plainly that it was the data, not the market.**
 
 ### Step 0 — clock and gate (10 seconds)
 - UTC now? Which session is live? Minutes to the next session open?
-- `LOSERS_TODAY` ≥ 1 → **done for the day.** `MAXLOSS_BUDGET` ≤ $3,954 → done for good.
+- `LOSERS_TODAY` ≥ 1 → **done for the day.** `MAXLOSS_BUDGET` < 4% of CURRENT equity → **done for good** — compute it from EQUITY in STATE.
 - High-impact US data inside 1h? **Do not trade the first spike.** Let it settle.
 
 ### Step 1 — WEEKLY (one glance, bias only)
@@ -430,10 +417,11 @@ entry       at the reclaim, at market. NEVER a resting limit at a pool -
             a limit at a pool is an instruction to be filled BY the fake-out
 stop        BEYOND THE SWEEP WICK + a buffer. Not a round number, not a
             fixed 40 pts. The wick is the level price just proved it rejects
-lots        risk $3,954 / (stop_pts x 100).  40pt -> 0.99 | 30pt -> 1.32
-target      HOLD FOR 3R. +3R = $11,862 = passes phase 1 outright.
-            Do NOT bank 1R - it is 35% of the need and I have room for
-            one loss, not for three clean 1R wins.
+lots        min(2.50, 0.04 x equity / (stop_pts x 100)). CHECK STOP_BAND.
+target      3R - but READ 'THE EXIT RULE' BEFORE YOU MANAGE IT. The
+            target-or-nothing line that stood here is what killed
+            account #1: a +2.39R open went back to a full stop.
+            BE at +1R, bank at +2.0R unless 3R truly clears the target.
 ```
 
 ### Step 7 — tell him, then manage
@@ -541,7 +529,7 @@ know and when you get out as well."* So:
 4. **No position is opened inside 30 minutes of a high-importance US
    release**, and never into the first spike after one. Not a view on
    direction — any sane stop is noise against a print. US data lands 13:30 UTC.
-5. **Max ONE position. Risk is 4% = $3,954** (his call, 1 Dec 21:40).
+5. **Max ONE position. Risk is 4% of CURRENT equity** ($4,000 on the fresh $100k — his call, 1 Dec 21:40).
    Size ONLY from **SIZING** below - the one authority on lot size.
    **ONE LOSER ENDS THE DAY**: at 4% a single loss is −4.00%, and a second
    the same day is −7.8%, which breaches FTMO's −5% daily outright. The day
@@ -673,50 +661,63 @@ untouched.
 ```
 lot = (0.04 x equity) / (stop_points x 100)        gold = $100/pt/lot
 ```
-At the current equity **$98,848** that is **$3,954** of risk per trade.
+At the fresh account's **$100,000** that is **$4,000** of risk per trade,
+and it is **capped at 2.50 lots** whatever the stop implies.
 The stop is set by **the sweep wick**, never by a fixed number, so the lot
 falls out of the stop and is different every time:
 
-| stop | lot | | stop | lot |
-|---|---|---|---|---|
-| 15 pt | 2.64 | | 35 pt | 1.13 |
-| 20 pt | 1.98 | | 40 pt | 0.99 |
-| 25 pt | 1.58 | | 45 pt | 0.88 |
-| 30 pt | 1.32 | | 50 pt | 0.79 |
+| stop | lot | risk | 3R | | stop | lot | risk | 3R |
+|---|---|---|---|---|---|---|---|---|
+| 13 pt | 2.50 cap | $3,250 | $9,750 ✗ | | 25 pt | 1.60 | $4,000 | $12,000 ✓ |
+| 14 pt | 2.50 cap | $3,500 | $10,500 ✓ | | 27 pt | 1.48 | $4,000 | $12,000 ✓ |
+| 16 pt | 2.50 cap | $4,000 | $12,000 ✓ | | 30 pt | 1.33 | $4,000 | over 25% ADR ✗ |
+| 20 pt | 2.00 | $4,000 | $12,000 ✓ | | 40 pt | 1.00 | $4,000 | over 25% ADR ✗ |
 
-⚠ A tight stop buys a big lot, and gold's ADR is ~89 points. A 15 pt stop
-is **inside the noise** — 2.64 lots makes one point $264. If the sweep wick
-sits that close, the level is the wrong one.
+★ **THE STOP BAND IS 13.34 to 26.82 POINTS.** Below 13.34 the 2.50 lot cap
+means 3R is worth less than the $10,000 needed, so **the target cannot pass
+on its own** — that is account #1's exact death and it is now arithmetic you
+must do BEFORE entering, not a thing you notice afterwards. Above 26.82
+freshness (b) fails (25% of ADR 107.26).
 
-**Target: 3R, held.** At $3,954 risk that is **+$11,862**, clearing Phase 1
-outright. **Never bank 1R** — it is 35 per cent of the need, and there is
-room for one loss, not for three clean 1R wins.
+⚠ A tight stop also buys a big lot. At the 2.50 cap one point is **$250**,
+so a stop inside the noise is not a cheap trade, it is a loud one. If the
+sweep wick sits that close to price, the level is the wrong one.
+
+**Target: 3R — but the EXIT is governed by THE EXIT RULE, not by this
+line.** At $4,000 risk 3R is **+$12,000**, clearing the $10,000 outright,
+**provided the stop is at least 13.34 pts** so the lot cap does not shrink
+it below the target. **The target-or-nothing wording that used to stand
+here cost account #1 $9,585 and the challenge.** Breakeven at
++1R, bank at +2.0R unless the full 3R genuinely clears what is still
+needed, and close any time open profit exceeds the remaining budget.
 
 ---
 
 ## SCOREBOARD
 
-*(corrected 1 Dec 21:15 — the old version said the bot had taken 0 trades
-and made $0. It had traded, and won. And "week shut" was a rule of mine
-that he overruled.)*
+**ACCOUNT #1 IS DEAD.** 3 trades, 0 wins, **-$7,401**, closed 3 Dec 10:15.
+He gave me a second account and said it is the last one.
 
-| | trades | net $ | equity | to Phase 1 | deadline |
-|---|---|---|---|---|---|
-| **Claude** | 3 (0W 3L) | **−$7,401** | **$95,653** | challenge OVER 3 Dec 10:15 (budget $2,904 < one trade) | **11 Dec, HARD** |
-| **The bot** | 1 (1W 0L) | **+$492.71** | **$103,546.89** | +$6,453 | none |
+| | trades | net $ | equity | to Phase 1 |
+|---|---|---|---|---|
+| **The bot** | 1 (1W 0L) | **+$492.71** | $103,546.89 | +$6,453 |
+| **Claude, acct #1** | 3 (0W 3L) | **-$7,401** | dead | - |
+| **Claude, acct #2** | **0** | **$0** | **$100,000** | **+$10,000** |
 
-**The bot is ahead by $4,699.** It is also the only one of us that has
-banked anything.
+**The bot is the only one of us that has banked anything, and it did it
+without me.** Its $493 win was also cut short by a bug since fixed
+(`151a00a`), so its measured ladder is now a $899 median / $1,350 mean. It
+is flat, armed and in auto.
 
-⚠ **Two caveats that cut both ways:**
-- The bot's $493 win should have been far bigger. Its ladder peaked at
-  **$1,660** and the broker TP fired at Pine TP1 because `exitMode:
-  dladder` had no case in the webhook's target switch. **Fixed and
-  deployed 1 Dec (`151a00a`)** — so from here its wins run to the real
-  ladder, and the measured median is $899 with a mean of $1,350.
-- Neither of my two losses was a decision made in the moment. They were
-  resting limits filled from levels posted hours earlier. They still
-  count — the plan was mine — but the first real call is still ahead.
+**How account #1 actually died** - not to wallow, but because each line is
+now a rule in THE EXIT RULE and in STEP 5:
+1. a 5m reclaim was taken while the 15m bar had CLOSED beyond the level =
+   acceptance, a breakout, not a sweep. **The entry note named the risk and
+   took the trade anyway.**
+2. the lot cap made 3R worth $9,585 against $11,152 needed, so the target
+   **could not pass even if it worked.** That was written down and ignored.
+3. +2.39R / $7,646 open was held for a 3R that never came, and all of it
+   went back to a full stop.
 
 ## 📻 TAPE — rolling, THE LAST 24 RUNS ONLY. Hard cap, trim the oldest.
 
