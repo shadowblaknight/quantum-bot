@@ -43,6 +43,8 @@ from datetime import datetime, timedelta, timezone
 # "prior day high" by one session.
 DAY_ROLL_HOUR = 23
 
+ADR_DAYS = 14
+
 # UTC, December. Re-check after a DST change.
 SESSIONS = [
     ("Asia", 23, 7),
@@ -91,15 +93,36 @@ def step_seconds(bars):
     return min(gaps, key=lambda g: (-gaps[g], g)) if gaps else 300
 
 
-def aggregate(bars, minutes, src_step):
-    """Bucket by floored epoch time, so buckets align to the UTC clock."""
+def default_anchor(minutes):
+    """Where the first bucket of the series starts, in seconds past epoch-midnight.
+
+    THIS IS NOT COSMETIC. Omar asked the right question: a candle's shape
+    depends on where its boundary falls, so a bucket offset by an hour is the
+    SAME TICKS drawn as a DIFFERENT CANDLE - different body, different wick,
+    a pin bar that is not a pin bar.
+
+    Measured 3 Dec against native 4h bars: they open 23:00, 03:00, 07:00,
+    11:00, 15:00, 19:00 UTC. That is the 23:00 BROKER DAY ROLL, not UTC
+    midnight. Anchoring 4h at 00:00 produced ZERO matching candles.
+
+    <= 60m divides the hour evenly, so anchor 0 is correct and was verified
+    exactly (15m: 149/149, 1h: 49/49). Anything longer inherits the day roll.
+    """
+    return 0 if minutes <= 60 else DAY_ROLL_HOUR * 3600
+
+
+def aggregate(bars, minutes, src_step, anchor_s=None):
+    """Bucket by floored epoch time, offset to the series' real anchor."""
     width = minutes * 60
     if width % src_step:
         sys.exit("tf: %dm is not a whole multiple of the %ds source bar"
                  % (minutes, src_step))
+    if anchor_s is None:
+        anchor_s = default_anchor(minutes)
+    anchor_s %= width
     out = []
     for b in bars:
-        start = b["t"] - (b["t"] % width)
+        start = b["t"] - ((b["t"] - anchor_s) % width)
         if out and out[-1]["t"] == start:
             k = out[-1]
             k["h"] = max(k["h"], b["h"])
@@ -140,6 +163,33 @@ def session_of(ts):
     return "Off"
 
 
+def weekly(dbars):
+    """Group daily bars into Monday-anchored ISO weeks."""
+    out, seen = [], {}
+    for b in dbars:
+        key = utc(b["t"]).isocalendar()[:2]
+        if key in seen:
+            k = seen[key]
+            k["h"] = max(k["h"], b["h"])
+            k["l"] = min(k["l"], b["l"])
+            k["c"] = b["c"]
+            k["n"] += 1
+        else:
+            d = utc(b["t"])
+            monday = d - timedelta(days=d.weekday())
+            k = {"t": int(monday.replace(hour=0, minute=0, second=0,
+                                         microsecond=0).timestamp()),
+                 "o": b["o"], "h": b["h"], "l": b["l"], "c": b["c"], "n": 1}
+            seen[key] = k
+            out.append(k)
+    for k in out:
+        # XAU trades Mon-Fri, so a finished week holds 5 daily bars. Fewer
+        # means the week is still running (or the feed has a hole) - either
+        # way its high and low are not final.
+        k["complete"] = k["n"] >= 5
+    return out
+
+
 def levels(bars):
     days, sess = {}, {}
     for b in bars:
@@ -163,12 +213,50 @@ def fmt(ts):
     return utc(ts).strftime("%m-%d %H:%M")
 
 
+def selftest():
+    """Guard the two boundary bugs found on 3 Dec. No network needed.
+
+    Both were silent: the output still looked like candles. Only comparing
+    the OPEN TIMES against a native series exposed them, so that comparison
+    is what gets pinned here.
+    """
+    base = int(datetime(2026, 12, 1, 0, 0, tzinfo=timezone.utc).timestamp())
+    bars = [{"t": base + i * 300, "o": 1.0, "h": 2.0, "l": 0.5, "c": 1.5}
+            for i in range(600)]
+
+    got = sorted({utc(k["t"]).hour for k in aggregate(bars, 240, 300)})
+    want = [3, 7, 11, 15, 19, 23]
+    assert got == want, "4h anchor drifted: opens at %s, must be %s" % (got, want)
+
+    assert sorted({utc(k["t"]).hour for k in aggregate(bars, 60, 300)}) == list(range(24))
+
+    days = [{"t": int(datetime(2026, 11, 9, tzinfo=timezone.utc).timestamp())
+             + i * 86400, "o": 1.0, "h": 2.0, "l": 0.5, "c": 1.5}
+            for i in range(28)]
+    wd = {utc(k["t"]).weekday() for k in weekly(days)}
+    assert wd == {0}, "weekly must anchor on Monday, got weekdays %s" % wd
+
+    print("selftest OK: 4h opens %s UTC; weeks start Monday" % want)
+    return 0
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(
         description="Aggregate one 5m pull into higher timeframes (saves TV quota).")
+    if argv is None:
+        argv = sys.argv[1:]
+    if "--selftest" in argv:
+        return selftest()
     ap.add_argument("path", help="JSON file holding the 5m tool result")
     ap.add_argument("--to", nargs="*", default=[],
                     help="target timeframes, e.g. 15m 1h 4h")
+    ap.add_argument("--anchor", default=None,
+                    help="bucket anchor as HH or HH:MM UTC. Default: 00:00 for "
+                         "<=60m, %02d:00 (the broker day roll) above that."
+                         % DAY_ROLL_HOUR)
+    ap.add_argument("--daily", metavar="FILE",
+                    help="a 1D pull; prints the daily frame and the WEEKLY "
+                         "aggregate built from it (whole days, so exact)")
     ap.add_argument("--bars", type=int, default=8,
                     help="how many of the newest aggregated bars to print")
     ap.add_argument("--levels", action="store_true",
@@ -187,18 +275,62 @@ def main(argv=None):
         print("source: %d x %ds bars, %s -> %s (%.1fh)"
               % (len(bars), step, fmt(bars[0]["t"]), fmt(bars[-1]["t"]), span))
 
+    anchor_s = None
+    if a.anchor:
+        p = a.anchor.split(":")
+        anchor_s = int(p[0]) * 3600 + (int(p[1]) * 60 if len(p) > 1 else 0)
+
     for spec in a.to:
         s = spec.strip().lower()
         mins = int(s[:-1]) * 60 if s.endswith("h") else int(s.rstrip("m"))
-        agg = aggregate(bars, mins, step)
+        use = anchor_s if anchor_s is not None else default_anchor(mins)
+        agg = aggregate(bars, mins, step, use)
         result[spec] = agg[-a.bars:]
         if a.json:
             continue
-        print("\n%s  (%d bars, newest %d shown)" % (spec, len(agg), min(a.bars, len(agg))))
+        # Say the anchor out loud for anything above an hour. A silently
+        # wrong boundary is the one error that still LOOKS like a candle.
+        note = "" if mins <= 60 else "  [anchor %02d:00 UTC]" % (use // 3600)
+        print("\n%s  (%d bars, newest %d shown)%s"
+              % (spec, len(agg), min(a.bars, len(agg)), note))
+        if mins > 60 and len(agg) < 20:
+            print("  !! only %d bars of %s here - too few to read structure from."
+                  % (len(agg), spec))
+            print("     Higher-timeframe context belongs to the cached 1D pull,")
+            print("     not to a 5m series. Use --daily.")
         for k in agg[-a.bars:]:
             print("  %s  O %.2f  H %.2f  L %.2f  C %.2f%s"
                   % (fmt(k["t"]), k["o"], k["h"], k["l"], k["c"],
                      "" if k["complete"] else "   <-- FORMING/partial"))
+
+    if a.daily:
+        dbars = load(a.daily)
+        dstep = step_seconds(dbars)
+        print("\n1D  (%d bars from %s)" % (len(dbars), a.daily))
+        for b in dbars[-6:]:
+            print("  %s  O %.2f  H %.2f  L %.2f  C %.2f"
+                  % (fmt(b["t"]), b["o"], b["h"], b["l"], b["c"]))
+        # ADR(14), WEEKDAYS ONLY - weekend XAU bars sit flat on the Friday
+        # close and drag the mean down, which inflates every "% of ADR used".
+        wd = [b for b in dbars[:-1] if utc(b["t"]).weekday() < 5]
+        if len(wd) >= ADR_DAYS:
+            win = wd[-ADR_DAYS:]
+            adr = sum(b["h"] - b["l"] for b in win) / len(win)
+            print("  ADR(%d) weekdays only: %.2f   max stop (25%%): %.2f"
+                  % (ADR_DAYS, adr, adr * 0.25))
+            result["adr14"] = round(adr, 2)
+        # NOT aggregate(): a 7-day bucket counted from the epoch starts on a
+        # THURSDAY, because 1 Jan 1970 was one. That printed "weekly" candles
+        # running Thu-Wed - the same silent boundary bug as the 4h anchor.
+        # ISO weeks always start Monday, so group by them and it cannot drift.
+        wk = weekly(dbars)
+        print("\n1W  (%d bars, Monday-anchored, built from whole days so exact)"
+              % len(wk))
+        for k in wk[-4:]:
+            print("  %s  O %.2f  H %.2f  L %.2f  C %.2f%s"
+                  % (fmt(k["t"]), k["o"], k["h"], k["l"], k["c"],
+                     "" if k["complete"] else "   <-- FORMING"))
+        result["1D"], result["1W"] = dbars[-6:], wk[-4:]
 
     if a.levels:
         days, sess = levels(bars)

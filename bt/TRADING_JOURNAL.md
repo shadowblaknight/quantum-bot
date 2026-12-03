@@ -265,6 +265,49 @@ H/L, flags the FORMING bar and flags a PARTIAL day. **A partial day is not a
 prior-day high** — if the day it reports is marked PARTIAL, that level came
 from an incomplete session and the cached PDH/PDL in STATE is the better one.
 
+#### ★ WHERE EACH TIMEFRAME COMES FROM — and the boundary trap
+
+Omar asked the right question on 3 Dec: *"candle formation is different on
+each time frame, so how will you have context with only the 5 min bars?"*
+**He was right to push, and the test he forced found two real bugs.**
+
+A candle's SHAPE depends on where its boundary falls. The same ticks bucketed
+an hour differently are a different body, a different wick, a pin bar that is
+not a pin bar. So the boundary is not cosmetic, it IS the candle.
+
+| timeframe | source | status |
+|---|---|---|
+| 5m | the one live pull | native |
+| **15m** | aggregated from 5m | **EXACT — 149/149 bars matched a native pull, 0 mismatches** |
+| **1h** | aggregated from 5m | **EXACT — 49/49 matched** |
+| **4h** | aggregated from 5m | **EXACT — 12/12 matched, but ONLY after the anchor fix below** |
+| **1D, 1W** | the cached 1D pull | 40 days -> 8 weeks. **NOT derivable from 5m** |
+
+⚠ **THE ANCHOR TRAP, measured not assumed.** 4h candles do NOT open at
+00:00/04:00/08:00 UTC. They open **23:00, 03:00, 07:00, 11:00, 15:00, 19:00**
+— anchored to the **23:00 broker day roll**, the same roll this journal
+already uses everywhere else. Bucketing 4h at UTC midnight produced **ZERO**
+matching candles: every single 4h candle was wrong, and each one still looked
+like a perfectly plausible candle. `tf.py` now anchors anything above 1h to
+23:00 and PRINTS the anchor it used. Same bug bit the weekly: a 7-day bucket
+counted from the epoch starts on a **Thursday**, because 1 Jan 1970 was one —
+so weeks are grouped by ISO week instead, which cannot drift.
+
+⚠ **DEPTH, not accuracy, is the real limit of a 5m pull.** 600 bars is 50
+hours, which is 201 × 15m, 51 × 1h — but only **14 × 4h and 3 daily**. Two
+days of 4h is not structure. **So the HTF frame is NOT derived from 5m: it
+comes from the 1D pull cached once per FTMO day**, which gives 40 daily bars
+and 8 Monday-anchored weekly bars for one call:
+
+```bash
+python3 bt/tf.py bars5m.json --to 15m 1h 4h --levels --daily bars1d.json
+```
+
+`--daily` also prints **ADR(14) weekdays-only** and the 25% max stop, so that
+arithmetic stops being done by hand. Cross-checked 3 Dec: it gave ADR 107.26 /
+max stop 26.82 against his own chart indicator's 106.7 / 26.7 — different
+feed, same answer.
+
 🚫 **NEVER retry after a `TOOL_QUOTA_EXCEEDED`.** Hitting the cap arms a
 **10-minute cooldown**, so the retry is refused too and buys nothing — that
 is exactly how 23:15 burned its one retry and still went blind. Instead:
