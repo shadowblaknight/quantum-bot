@@ -12,10 +12,16 @@ is the only continuity. If it is stale or contradicts the LOG, trust the LOG
 and fix this block.
 
 ```
-LAST_RUN_UTC:     2026-12-03 06:15 (hourly)
-SPOT_AT_LAST_RUN: 3652.9 (OANDA 5m 06:15 bar, forming)
+LAST_RUN_UTC:     2026-12-03 06:51 (tripwire #2)
+SPOT_AT_LAST_RUN: 3679.4 (OANDA 5m 06:50 bar, forming)
 MARKET:           open. DESK IS LIVE.
-OPEN_POSITION:    none
+OPEN_POSITION:    SHORT XAUUSD (paper) opened 2026-12-03 06:51 UTC
+                  entry 3679.42 (06:50 5m bar, forming, traded 3677.43-3679.62)
+                  stop  3692.20 (sweep wick 3690.69 + 1.51) = 12.78 pts
+                  lots  2.50 - CAP BINDS (uncapped 3.09). REAL risk $3,195 (3.23%)
+                  3R    3641.08 = +$9,585. Exits mechanical only: stop / 3R /
+                        close at market after 36h (= 2026-12-04 18:51 UTC).
+                  NOTE: +3R at capped lot = $9,585 < $11,152 to Phase 1.
 RESTING_ORDERS:   NONE. B and D cancelled 1 Dec 12:15 and NOT reinstated - the
                   A-E alphabet is retired, see the 14:40 LOG entry.
                   CALL-A TRADED + STOPPED (-$2,100). CALL-C TRADED + STOPPED (-$2,106).
@@ -36,7 +42,7 @@ FTMO_DAY:         2026-12-03   <-- the day the two counters below belong to.
                   set FTMO_DAY to today, and trade normally. Do not stand
                   aside on yesterday's counters - that mistake would cost a
                   whole session.
-TRADES_TODAY:     0
+TRADES_TODAY:     1
 LOSERS_TODAY:     0   <-- belongs to FTMO_DAY above, NOT to a later day.
 WEEK_PNL:         -$4,206  (-4.08%)   equity $98,848
 MAXLOSS_BUDGET:   $6,099 LEFT of the $10,305 (10%) hard floor = 1.54 losses at 4%
@@ -693,11 +699,14 @@ every hour.**
 04:15 spot 3666.0 - 03:45-04:15 range 3662.9-3675.0, no sweep; cache refreshed, PDL fixed to 3570.99; PDH 3679.94 unswept. Aside.
 05:15 spot 3651.7 - 04:45-05:05 slid 3666->3649.4 mid-range, no structural level swept; PDH 3679.94 / Asia lo 3637.82 intact. Aside.
 06:15 spot 3652.9 - 05:15-06:15 chop 3645.4-3658.3 mid-range, no structural sweep; Asia lo 3637.82 / PDH 3679.94 intact. Aside.
+06:51 spot 3679.4 - TRIPWIRE: 06:45 wick 3690.69 swept PDH 3679.94, closed 3678.74 back in. SHORT 2.50 @3679.42, SL 3692.20, 3R 3641.08.
 ```
 
 ---
 
 ## LOG
+
+- **3 Dec 06:51 · DESK - ENTRY, SHORT 2.50 lots @ 3679.42 (paper).** Woken by tripwire issue #2; its JSON was NOT used - all from one live 5m x600 pull. Bars: 06:40 wicked 3686.84 through PDH 3679.94 and closed above (3681.87); **06:45 (sweep) wicked 3690.69 and closed 3678.74 back below PDH = reclaim, bar closed 06:50.** Entry at market 3679.42, the forming 06:50 bar's price (range 3677.43-3679.62). Frame: day one-sided - PDH taken, PDL 3570.99 far off; day range 3637.82-3690.69 = 52.9 = 50% of ADR 106.69; low and high both Asia; ISM 15:00 not inside 1h. Freshness (a) reclaim 1 min old PASS; (b) stop 3692.20 = wick + 1.51 = 12.78 pts <= 26.7 PASS, >= 4.0 PASS. Room: 3R 3641.08 sits inside today's range PASS. **LOT CAP BINDS:** 3,954/(12.78x100) = 3.09 -> 2.50, so real risk is $3,195 (3.23%), real 3R is +$9,585 - which does NOT clear the $11,152 to Phase 1 alone. Counter-risk named: 15m structure was rising into the level and the 06:30 15m bar closed above PDH; the trade rests on the 5m reclaim. Tripwire also tagged a 'prior week HIGH 3689.87' - not verifiable from my bars, not relied on. tf.py not run (bars not saved to disk); levels read directly from the 5m columns.
 
 - **2 Dec 23:15 · DESK - DATA FAILURE, stood aside.** First run of FTMO day 2026-12-03 (Asia open). Counters rolled to 0/0, equity $98,848, flat. Every TradingView pull (15m, 5m, 1D) was refused with TOOL_QUOTA_EXCEEDED and a 10-min cooldown; the one permitted 15m retry was refused the same way. No bars means blind: no price, no decision. The quota has now blocked two runs in a row (21:14, 23:15) - if it is a rolling 24h window, the early-Asia runs may stay blind until it resets.
 
