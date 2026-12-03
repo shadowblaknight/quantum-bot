@@ -18,23 +18,26 @@ ACCOUNT:          >>> FRESH $100,000. ACCOUNT #2. HIS WORDS 3 Dec: "this is
                   10:15 when a +2.39R open was given back to a full stop.
                   THE EXIT RULE exists because of that. Read it before you
                   manage anything.
-LAST_RUN_UTC:     2026-12-03 21:14 (off-hour wake; aside, NO_TRADE_TODAY, no TV pull)
-SPOT_AT_LAST_RUN: 3741.5 (5m 14:15 forming). Day 3636.46-3778.11 (13:35 hi).
+LAST_RUN_UTC:     2026-12-03 23:05 (tripwire #10 wake; aside)
+SPOT_AT_LAST_RUN: 3730.7 (5m 23:05 forming). Day 12-04 just opened 3732.20.
 MARKET:           open. DESK IS LIVE on the new account.
 OPEN_POSITION:    none
 RESTING_ORDERS:   NONE, and none will ever be posted. Every entry is decided
                   in the moment, at market. The A-E alphabet is retired.
 
-FTMO_DAY:         2026-12-03   <-- rolls at 23:00 UTC (midnight CET). Compute
+FTMO_DAY:         2026-12-04   <-- rolls at 23:00 UTC (midnight CET). Compute
                   as: UTC date, +1 day if the UTC hour is >= 23. If that does
                   not match this line, TRADES_TODAY and LOSERS_TODAY are
                   STALE: treat BOTH as 0 and set this to today.
 TRADES_TODAY:     0
 LOSERS_TODAY:     0
-NO_TRADE_TODAY:   YES for 2026-12-03 - and NOT because of a counter. The day
-                  has run 139.5 pts = 130% of ADR(14) 107.26, and ISM
-                  Services lands 15:00. Both are vetoes on their own. See the
-                  3 Dec 14:10 LOG entry. This line DIES at the 23:00 roll.
+NO_TRADE_TODAY:   none for 2026-12-04. But NFP + Unemployment 13:30 UTC and
+                  UMich 15:00: no entry into the first spike, let it settle.
+DATA_CACHE (12-04, pulled 23:05 3 Dec):
+                  ADR14 112.75 (weekdays) -> MAX_STOP 28.19.
+                  PDH 3778.11 (12-03 13:35)  PDL 3637.82 (12-03 day, 23:00 roll)
+                  [STATE's old 3636.46 was a 12-02 bar.] Wk so far H 3778.11
+                  L 3570.99. Calendar USD high: NFP/UR 13:30, UMich 15:00.
 
 EQUITY:           $100,000.00     balance $100,000.00
 PHASE_1_TARGET:   $110,000  ->  +$10,000 needed = +2.50 R at 4%
@@ -58,8 +61,8 @@ LOT:              lot = min(2.50, 4000 / (stop_pts x 100)). Gold $100/pt/lot.
                       before entering, then run it on judgement per THE EXIT
                       RULE and bank when the tape turns. Holding for a target
                       that cannot win is what killed account #1.
-STOP_BAND:        13.34 to 26.82 points. Below it the target cannot pass;
-                  above it freshness (b) fails (25% of ADR 107.26).
+STOP_BAND:        13.34 to 28.19 points. Below it the target cannot pass;
+                  above it freshness (b) fails (25% of ADR 112.75, 12-04).
 DEADLINE:         FRI 11 DEC 2026, HARD. 6 full trading days left after today:
                   Dec 4, then 7, 8, 9, 10, 11. ONE +3R trade inside the stop
                   band passes outright. I do not need eight scalps and I do
@@ -804,7 +807,6 @@ which the next run reads anyway. **Do not re-derive the day's levels into prose
 every hour.**
 
 ```
-04:15 spot 3666.0 - 03:45-04:15 range 3662.9-3675.0, no sweep; cache refreshed, PDL fixed to 3570.99; PDH 3679.94 unswept. Aside.
 05:15 spot 3651.7 - 04:45-05:05 slid 3666->3649.4 mid-range, no structural level swept; PDH 3679.94 / Asia lo 3637.82 intact. Aside.
 06:15 spot 3652.9 - 05:15-06:15 chop 3645.4-3658.3 mid-range, no structural sweep; Asia lo 3637.82 / PDH 3679.94 intact. Aside.
 06:51 spot 3679.4 - TRIPWIRE: 06:45 wick 3690.69 swept PDH 3679.94, closed 3678.74 back in. SHORT 2.50 @3679.42, SL 3692.20, 3R 3641.08.
@@ -828,6 +830,7 @@ every hour.**
 20:16 spot n/a - hourly+heartbeat: NO_TRADE_TODAY holds for 12-03 (132% ADR); no TV pull, quota saved. Flat, 0/0, eq $100k. Desk reopens 23:00.
 20:20 spot n/a - tripwire #9 doorbell ignored: NO_TRADE_TODAY holds for 12-03 (132% ADR); no TV pull, quota saved. Flat, 0/0. Aside.
 21:14 spot n/a - off-hour wake: NO_TRADE_TODAY holds for 12-03 (132% ADR); no TV pull, quota saved. Flat, 0/0. Aside; desk reopens 23:00.
+23:05 spot 3730.7 - tripwire #10 FALSE: 2 bars into 12-04, range 3730.5-3732.5, PDH 3778.11 is 46 pts away, no sweep. Aside; NFP 13:30.
 ```
 
 ---
@@ -1058,3 +1061,6 @@ every hour.**
 - **2 Dec 07:15 · DESK (Frankfurt, FTMO day 2026-12-02, 0/0)** - spot **3609.7** (OANDA 15m 07:15 bar, forming). Flat, nothing to manage. Gates open: equity $98,848, budget $6,099. **STOOD ASIDE - the sweep+reclaim happened, but 3h ago and 39 pts away; chasing it is not entering on the reclaim.** Tape (Asia 23:00-07:00): 23:45 bar took the 3595.96 pool; Asia then broke the prior-day low 3587.39 (00:30 bar, low 3583.23) and ran to **3570.99 on the 03:15 bar** (weekly low 3557.69 untouched). **Reclaim: 04:00 bar closed 3594.80**, back above 3587.39; 04:30 closed 3605.73. Rally stalled at **3620.08 on the 05:30 bar** - 0.1 under the 3620.18 pool, not taken - and closed 3601.51; 05:45 wicked 3593.35 (1m 05:56) and held. Now mid-box 3593-3620. A long now needs a stop under 3570.99 (~42 pts, 0.95 lot) and a 3R target near 3735, counter to a daily of lower highs (3704.5 -> 3677.6) - not a trade at market. Asia range 3570.99-3620.08 (49 pts) is the liquidity London hunts. Calendar: no high-impact USD today. Pulled 1D/15m/5m/1m; 4h/1h not pulled (15m covers the last 30h).
 - **2 Dec 08:15 · DESK (London open, FTMO day 2026-12-02, 0/0)** - spot **3617.8** (OANDA 15m 08:15 bar, forming). Flat, nothing to manage. Gates open: equity $98,848, budget $6,099. **STOOD ASIDE - no completed sweep since 07:15; price is pressing the Asia high but has not taken it.** Tape: Frankfurt 07:00-08:00 held 3605.87-3613.81 (07:30 low, 07:45 high); 08:00 bar pushed to **3619.02 (1m 08:08)**, closed 3616.24 - 1.06 under the Asia high 3620.08 (05:30) and 1.16 under the 3620.18 pool (1 Dec 20:45). Neither taken, so no sweep exists to reclaim. Below, Asia low 3570.99 and the 05:45 low 3593.35 untouched. Frame: daily lower highs 3704.5 -> 3677.6, today 3570.99-3620.08 (49 pts) inside a 1 Dec range of 90. Calendar: no high-impact USD today (call returned empty). Pulled 1D/15m/5m/1m; 4h/1h not pulled (15m covers 30h).
 - **2 Dec 12:15 · DESK (NY killzone, FTMO day 2026-12-02, 0/0)** - spot **3635.4** (OANDA 5m 12:15 bar, forming). Flat, nothing to manage. Gates open: equity $98,848, budget $6,099. **STOOD ASIDE - London broke the Asia high and kept going; that is a breakout, not a sweep+reclaim, and nothing fresh has swept since.** Tape: 08:15 15m bar took Asia high 3620.08 and the 3620.18 pool (high 3626.32), CLOSED 3625.28 above - acceptance, no reclaim back inside. 08:30 bar retested from above (low 3618.60, 5m 08:35) and closed 3621.13 - the only sweep-like print, 3h45m old and 17 pts away, same staleness as the 07:15 call. Since then a steady grind of higher lows (3620.9 -> 3626.4 -> 3631.4) to **3637.09 (5m 12:05)**, now testing the 1 Dec London low 3636.6 / breakdown zone 3636-3645 from below. Untouched above: 3645.0 (1 Dec 14:30 bar), 3651-3654; below: 08:30 low 3618.60, Asia low 3570.99. Day range 3570.99-3637.09 = 66 pts. Frame: daily lower highs 3704.5 -> 3677.6, today an inside-to-up day. Calendar: no high-impact USD today (returned empty). Pulled 1D/15m/5m; 4h/1h/1m not pulled (15m covers 30h).
+
+### 3 Dec 23:05 - tripwire #10 misfired at the day roll (structural finding)
+Issue #10 claimed a 'prior day HIGH' sweep, lvl 3778.11, ext 3734.42, close 3732.04, bar 2026-12-03 23:00. The live 5m shows nothing of the kind: the 23:00 bar is o3732.20 h3732.55 l3731.42 c3732.04, the 23:05 bar 3730.52-3732.52, both ~46 pts BELOW PDH 3778.11. The 'ext' 3734.42 is pre-halt 21:xx tape, not a wick through any level. Likely the Pine script's day boundary mis-handles the 22:00-23:00 halt and compares across it. Doorbell ignored, nothing re-derived from it. New day 12-04: ADR14 112.75, max stop 28.19, PDH 3778.11 / PDL 3637.82, NFP 13:30. Flat, 0/0, eq $100,000. Not editing the script (not mine) - Omar should check its roll logic.
