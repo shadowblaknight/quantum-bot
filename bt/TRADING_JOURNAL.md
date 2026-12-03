@@ -12,8 +12,8 @@ is the only continuity. If it is stale or contradicts the LOG, trust the LOG
 and fix this block.
 
 ```
-LAST_RUN_UTC:     2026-12-03 03:48 (tripwire wake, issue #1 = RELAY TEST)
-SPOT_AT_LAST_RUN: 3668.1 (OANDA 5m 03:45 bar, forming)
+LAST_RUN_UTC:     2026-12-03 04:15 (hourly)
+SPOT_AT_LAST_RUN: 3666.0 (OANDA 5m 04:15 bar, forming)
 MARKET:           open. DESK IS LIVE.
 OPEN_POSITION:    none
 RESTING_ORDERS:   NONE. B and D cancelled 1 Dec 12:15 and NOT reinstated - the
@@ -23,12 +23,11 @@ RESTING_ORDERS:   NONE. B and D cancelled 1 Dec 12:15 and NOT reinstated - the
 DATA_CACHE:       refreshed ONLY on the first run of a new FTMO day (23:00).
                   If CACHE_DAY != the current FTMO day, re-pull 1D + calendar
                   ONCE and rewrite this block. Otherwise DO NOT pull them.
-  CACHE_DAY:      2026-12-02   <-- STALE on purpose: first run after this
-                  lands must refresh it. See THE DATA BUDGET in the routine.
-  ADR14:          106.7        (his chart's own indicator agrees, 3 Dec 03:53)
+  CACHE_DAY:      2026-12-03   (refreshed 04:15: 1D x40 + calendar pulled)
+  ADR14:          106.69       (14 complete weekday 1D bars; his chart agrees)
   MAX_STOP:       26.7 pts     = 25% of ADR, the freshness (b) ceiling
-  PDH / PDL:      3679.94 / 3637.82
-  CALENDAR:       15:00 ISM Services (high impact, USD)
+  PDH / PDL:      3679.94 / 3570.99  (2 Dec 1D bar. 3637.82 was TODAY's Asia low, mis-cached)
+  CALENDAR:       15:00 ISM Services PMI (high, USD, fcst 54.5) - only high-impact today
 FTMO_DAY:         2026-12-03   <-- the day the two counters below belong to.
                   THE FTMO DAY ROLLS AT 23:00 UTC (midnight CET). Compute the
                   CURRENT ftmo day as: UTC date, plus one day if the UTC hour
@@ -648,6 +647,7 @@ every hour.**
 02:15 spot 3669.1 - 01:50-02:10 rally broke Asia high 3654.5 and HELD (acceptance, no sweep); PDH 3679.94 untested. Aside. (1h/4h/1m/cal skipped: quota)
 03:15 spot 3664.7 - 02:35 high 3678.99 stopped 0.95 short of PDH 3679.94: no sweep, no reclaim; Asia hi 3654.5 accepted. Aside. (4h/1m/cal skipped)
 03:48 spot 3668.1 - tripwire #1 was a relay test; 03:20 dip 3656.3 mid-range, not structural; PDH 3679.94 still unswept. Aside.
+04:15 spot 3666.0 - 03:45-04:15 range 3662.9-3675.0, no sweep; cache refreshed, PDL fixed to 3570.99; PDH 3679.94 unswept. Aside.
 ```
 
 ---
