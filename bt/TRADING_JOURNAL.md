@@ -12,8 +12,8 @@ is the only continuity. If it is stale or contradicts the LOG, trust the LOG
 and fix this block.
 
 ```
-LAST_RUN_UTC:     2026-12-03 05:15 (hourly)
-SPOT_AT_LAST_RUN: 3651.7 (OANDA 5m 05:15 bar, forming)
+LAST_RUN_UTC:     2026-12-03 06:15 (hourly)
+SPOT_AT_LAST_RUN: 3652.9 (OANDA 5m 06:15 bar, forming)
 MARKET:           open. DESK IS LIVE.
 OPEN_POSITION:    none
 RESTING_ORDERS:   NONE. B and D cancelled 1 Dec 12:15 and NOT reinstated - the
@@ -692,6 +692,7 @@ every hour.**
 03:48 spot 3668.1 - tripwire #1 was a relay test; 03:20 dip 3656.3 mid-range, not structural; PDH 3679.94 still unswept. Aside.
 04:15 spot 3666.0 - 03:45-04:15 range 3662.9-3675.0, no sweep; cache refreshed, PDL fixed to 3570.99; PDH 3679.94 unswept. Aside.
 05:15 spot 3651.7 - 04:45-05:05 slid 3666->3649.4 mid-range, no structural level swept; PDH 3679.94 / Asia lo 3637.82 intact. Aside.
+06:15 spot 3652.9 - 05:15-06:15 chop 3645.4-3658.3 mid-range, no structural sweep; Asia lo 3637.82 / PDH 3679.94 intact. Aside.
 ```
 
 ---
