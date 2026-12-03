@@ -12,9 +12,9 @@ is the only continuity. If it is stale or contradicts the LOG, trust the LOG
 and fix this block.
 
 ```
-LAST_RUN_UTC:     2026-12-03 09:15 (hourly, manage only)
-SPOT_AT_LAST_RUN: 3658.5 (OANDA 5m 09:15 bar, forming). Open +20.93 pts = +$5,231 unrealised.
-                  Since entry: high 3689.68 (07:00) < stop, low 3647.83 (08:35) > 3R.
+LAST_RUN_UTC:     2026-12-03 09:55 (tripwire #5, manage only)
+SPOT_AT_LAST_RUN: 3686.4 (OANDA 5m 09:55 bar, forming). Open -7.02 pts = -$1,754 unrealised.
+                  Since entry: high 3691.11 (09:50) < stop 3692.20 by 1.09, low 3647.83 (08:35) > 3R.
 MARKET:           open. DESK IS LIVE.
 OPEN_POSITION:    SHORT XAUUSD (paper) opened 2026-12-03 06:51 UTC
                   entry 3679.42 (06:50 5m bar, forming, traded 3677.43-3679.62)
@@ -705,6 +705,7 @@ every hour.**
 07:15 spot 3667.7 - hourly, SHORT open: hi 3689.68 (07:00) < SL 3692.20, lo 3666.95 (07:10) > 3R 3641.08. Hold, +$2,929 open.
 08:15 spot 3658.7 - hourly, SHORT open: hi 3689.68 (07:00) < SL 3692.20, lo 3658.46 (08:15) > 3R 3641.08. Hold, +$5,170 open.
 09:15 spot 3658.5 - hourly, SHORT open: hi 3689.68 (07:00) < SL 3692.20, lo 3647.83 (08:35) > 3R 3641.08. Hold, +$5,231 open.
+09:55 spot 3686.4 - tripwire #5, SHORT open: 09:50 hi 3691.11 < SL 3692.20 (1.09 short), lo 3647.83 > 3R. Hold, -$1,754 open.
 ```
 
 ---
