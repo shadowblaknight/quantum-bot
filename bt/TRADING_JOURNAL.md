@@ -683,11 +683,23 @@ bank 1R - is DELETED. Do not reinstate a number.**
 **While a position is open the hourly cadence is not good enough** - 3 Dec
 proves it twice over. So:
 
-- **A position being open is itself a reason to be woken more often.** The
-  QB DESK TRIPWIRE wakes the desk on sweep+reclaim ENTRIES. An open position
-  needs a second signal: a **structure flip on 5m**. That alert is the
-  build that makes this rule real, and until it exists this rule is running
-  on an hourly heartbeat and you should say so in the TAPE line.
+- ✅ **BUILT 3 Dec: `api/pine/pine/qb-flip-tripwire.pine`** (QB FLIP). The
+  QB DESK TRIPWIRE wakes the desk on sweep+reclaim ENTRIES; QB FLIP wakes it
+  when **a leg ENDS** - a 5m close beyond the opposite extreme of the prior
+  6 bars, after a run of at least 3 x ATR(14). It fires on the **09:15 bar
+  of 3 Dec**, the exact flip the desk saw and overruled, where exiting was
+  **+1.65R / +$5,276**. Measured on 50 hours of real bars: **~14 fires a
+  day**, roughly one per genuine swing.
+  ⚠ It does NOT know whether a position is open, or which way. It reports
+  that a leg ended and in which direction. **Re-derive everything live.**
+
+- ★ **A FLIP WAKE WHILE FLAT MUST COST ZERO DATA CALLS.** Most of those
+  ~14 daily fires land when there is no position, and a TradingView pull is
+  the scarce thing. `OPEN_POSITION` is in STATE, which arrives free with the
+  git clone. So on a QB FLIP wake: **read STATE FIRST. If OPEN_POSITION is
+  none, write nothing, pull nothing, and exit.** Do not even log a TAPE line
+  - at 14 a day that alone would bloat the file. Only pull bars when there
+  is actually a position to judge.
 - **Every single look at an open position asks the question above**, and the
   answer goes in the TAPE line in a few words - not "hold", but *why* hold:
   what the last swing was, and what would change your mind. "Hold" with a

@@ -1,0 +1,188 @@
+//@version=6
+indicator("QB FLIP TRIPWIRE — structure turned", "QB FLIP", overlay=true,
+          max_bars_back=500, max_labels_count=200, max_lines_count=100)
+
+// ═══════════════════════════════════════════════════════════════════════
+//  QB FLIP TRIPWIRE                                   XAUUSD, 5m
+//  ─────────────────────────────────────────────────────────────────────
+//  THIS IS NOT A TRADING SIGNAL. IT DOES NOT TOUCH THE BOT. IT WAKES THE
+//  DESK WHILE A POSITION IS OPEN, AND NOTHING ELSE.
+//
+//  WHY IT EXISTS - 3 Dec 2026, in Omar's words:
+//    "exit has not to be a rule because structure can shift any time and
+//     momentume can turn out agianst you in any moment there for you need
+//     to be there while a trade is open all the time."
+//
+//  He was right, and the proof was uglier than "nobody was watching". A
+//  short was open 06:51-09:55. The desk looked at 07:10, 07:15, 08:15 and
+//  09:15. Structure flipped against it ON THE 09:15 BAR - and the desk was
+//  AWAKE for it, and held, because a rule said hold for 3R. Exiting on
+//  that read was +1.65R / +$5,276. Then nobody looked for 40 minutes and
+//  it stopped at -$3,195.
+//
+//  So two things had to change. The rule is gone - judgement governs an
+//  open position now. This script is the other half: judgement cannot
+//  operate on an hourly heartbeat, so this fires the moment a leg ends.
+//
+//  WHAT IT IS NOT:
+//    - it does not know whether a position is open, or which way. It
+//      reports that a leg ENDED and in which direction. The desk ignores
+//      it when flat and re-derives everything live when not.
+//    - it never sizes, enters, exits, or places anything.
+//    - it holds NO webhook key and must NEVER be given one. The live
+//      QB GOLD alert (id 5343008269) drives real money and is untouchable.
+//
+//  WHAT COUNTS AS A FLIP (all of it, or no alert):
+//    1. a LEG was running - price made a directional move of at least
+//       `minLegATR` x ATR(14). Without this every wiggle on a 5m chart
+//       is a "structure flip" and the desk gets woken into noise, which
+//       costs TradingView quota it cannot spare.
+//       ⚠ MEASURED, not assumed: the first draft defaulted this to 1.0
+//       and the filter was INERT - 1.0, 0.5 and 1.5 all produced exactly
+//       39 fires over 50 hours, because ATR(14) on 5m gold is ~4.4 points
+//       and the smallest leg that ends in a flip is already bigger. A
+//       gate that never binds is not a conservative gate, it is a
+//       decoration. 3.0 is set from the STOP BAND - the tightest
+//       tradeable stop is 13.3 pts, about 3 ATR, so a smaller leg holds
+//       less than one stop and there is nothing in it to protect.
+//    2. a bar CLOSES beyond the opposite extreme of the last `pivLen`
+//       bars - the move that was paying has ended.
+//    3. once per leg. A leg that ends does not get to end again.
+//
+//  Quota matters: every alert wakes a desk run that spends one data call,
+//  and the daily cap is small and shared with QB DESK TRIPWIRE. The leg
+//  filter is what keeps this to roughly one wake per real swing.
+// ═══════════════════════════════════════════════════════════════════════
+
+// ───────────────────────────────────────────────────────────── inputs
+grpF       = "Flip detection"
+pivLen     = input.int(6, "Bars defining the swing to break",
+                   minval=2, maxval=48, group=grpF,
+                   tooltip="A close beyond the highest high (or lowest " +
+                           "low) of this many prior bars is the flip. On " +
+                           "5m, 6 bars is 30 minutes - the swing that " +
+                           "ended the 3 Dec short at 09:15.")
+minLegATR  = input.float(3.0, "Minimum leg before a flip counts, in ATR(14)",
+                   minval=0.0, maxval=20.0, step=0.5, group=grpF,
+                   tooltip="Filters chop. With no leg there is nothing to " +
+                           "protect, and waking the desk costs a data call." +
+                           "  3.0 is set from the STOP BAND, not from any " +
+                           "one trade: ATR(14) on 5m gold is ~4.4 pts and " +
+                           "the tightest tradeable stop is 13.3 pts, so a " +
+                           "leg under ~3 ATR is smaller than the stop and " +
+                           "there is nothing in it worth protecting.")
+atrLen     = input.int(14, "ATR length", minval=2, maxval=100, group=grpF)
+coolBars   = input.int(3, "Minimum bars between alerts",
+                   minval=0, maxval=100, group=grpF)
+
+grpV       = "Display"
+showFlip   = input.bool(true, "Label each flip", group=grpV)
+showSwing  = input.bool(true, "Draw the swing being watched", group=grpV)
+
+// ──────────────────────────────────────────────────────────── the swing
+// Offset by one bar: the level a close must break is made by the bars
+// BEFORE this one, never by this bar's own high. Including the current
+// bar would make the test unbreakable.
+swHi = ta.highest(high[1], pivLen)
+swLo = ta.lowest(low[1],  pivLen)
+atr  = ta.atr(atrLen)
+
+flipUp   = not na(swHi) and close > swHi
+flipDown = not na(swLo) and close < swLo
+
+// ───────────────────────────────────────────────── the leg state machine
+//  dir   +1 while an up-leg runs, -1 while a down-leg runs, 0 before the
+//        first flip of the session's data
+//  ext   the extreme reached by the leg so far - this is what makes the
+//        leg's size, and the size is what decides whether a flip matters
+var int   dir     = 0
+var float ext     = na
+var float legBase = na
+var int   lastBar = -10000
+
+legPts = na(ext) or na(legBase) ? 0.0 : math.abs(ext - legBase)
+bigEnough = na(atr) or atr <= 0 ? false : legPts >= minLegATR * atr
+cooled    = bar_index - lastBar >= coolBars
+
+// a flip only ENDS a leg that was running the other way
+endsUp   = dir ==  1 and flipDown
+endsDown = dir == -1 and flipUp
+fired    = (endsUp or endsDown) and bigEnough and cooled and barstate.isconfirmed
+
+if dir == 1
+    ext := math.max(nz(ext, high), high)
+else if dir == -1
+    ext := math.min(nz(ext, low), low)
+
+if flipUp and dir != 1
+    // a new up-leg starts at the low the down-leg finished on
+    legBase := dir == -1 ? nz(ext, low) : low
+    dir     := 1
+    ext     := high
+else if flipDown and dir != -1
+    legBase := dir == 1 ? nz(ext, high) : high
+    dir     := -1
+    ext     := low
+
+// ──────────────────────────────────────────────────────── report it
+if fired
+    lastBar := bar_index
+    // Escaped double quotes, matching f_buildAlert in the live specialist.
+    // Pine takes single quotes too, but the four offline checkers only
+    // parse double - and shipping what my own tooling cannot verify is how
+    // a syntax error reaches TradingView instead of reaching me.
+    alert("{\"src\":\"qb-flip-tripwire\",\"event\":\"structure_flip\"" +
+          ",\"flip\":\"" + (endsUp ? "DOWN" : "UP") +
+          "\",\"endsLeg\":\"" + (endsUp ? "UP" : "DOWN") +
+          "\",\"hurts\":\"" + (endsUp ? "LONG" : "SHORT") +
+          "\",\"close\":" + str.tostring(close, "#.##") +
+          ",\"brokeLevel\":" + str.tostring(endsUp ? swLo : swHi, "#.##") +
+          ",\"legPts\":" + str.tostring(legPts, "#.##") +
+          ",\"legATR\":" + str.tostring(atr <= 0 ? 0 : legPts / atr, "#.##") +
+          ",\"atr\":" + str.tostring(atr, "#.##") +
+          ",\"tf\":\"" + timeframe.period +
+          "\",\"t\":\"" +
+          str.format_time(time, "yyyy-MM-dd HH:mm", "UTC") +
+          "\"}", alert.freq_once_per_bar_close)
+    if showFlip
+        label.new(bar_index, endsUp ? low : high,
+                  (endsUp ? "FLIP DOWN" : "FLIP UP") + "  leg " +
+                  str.tostring(legPts, "#.#") + "pt",
+                  style = endsUp ? label.style_label_up
+                                 : label.style_label_down,
+                  color = color.new(endsUp ? color.teal : color.red, 20),
+                  textcolor = color.white, size = size.small)
+
+plotshape(fired and endsDown, "flip UP (hurts a short)", shape.triangleup,
+          location.belowbar, color.new(color.red, 0), size=size.tiny)
+plotshape(fired and endsUp, "flip DOWN (hurts a long)", shape.triangledown,
+          location.abovebar, color.new(color.teal, 0), size=size.tiny)
+
+plot(showSwing ? swHi : na, "swing high", color.new(color.gray, 40), 1,
+     plot.style_linebr)
+plot(showSwing ? swLo : na, "swing low",  color.new(color.gray, 40), 1,
+     plot.style_linebr)
+
+// a quiet corner readout, so the state is visible without reading code
+var table tb = table.new(position.bottom_left, 2, 4,
+                         border_width=1, frame_width=1)
+if barstate.islast
+    table.cell(tb, 0, 0, "leg", text_color=color.gray, text_size=size.tiny)
+    table.cell(tb, 1, 0, dir == 0 ? "none" :
+               (dir == 1 ? "UP " : "DOWN ") + str.tostring(legPts, "#.#") + "pt",
+               text_color=color.white, text_size=size.tiny)
+    table.cell(tb, 0, 1, "needs", text_color=color.gray, text_size=size.tiny)
+    table.cell(tb, 1, 1, na(atr) ? "-" :
+               str.tostring(minLegATR * atr, "#.#") + "pt",
+               text_color = bigEnough ? color.lime : color.gray,
+               text_size=size.tiny)
+    table.cell(tb, 0, 2, "flip at", text_color=color.gray, text_size=size.tiny)
+    table.cell(tb, 1, 2, dir == 1 ? str.tostring(swLo, "#.##")
+                                  : str.tostring(swHi, "#.##"),
+               text_color=color.white, text_size=size.tiny)
+    table.cell(tb, 0, 3, "timeframe", text_color=color.gray, text_size=size.tiny)
+    table.cell(tb, 1, 3, timeframe.period +
+               (timeframe.in_seconds() > 900 ? " USE 5m" : ""),
+               text_color = timeframe.in_seconds() > 900 ? color.red
+                                                         : color.white,
+               text_size=size.tiny)
