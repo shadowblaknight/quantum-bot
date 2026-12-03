@@ -18,7 +18,7 @@ ACCOUNT:          >>> FRESH $100,000. ACCOUNT #2. HIS WORDS 3 Dec: "this is
                   10:15 when a +2.39R open was given back to a full stop.
                   THE EXIT RULE exists because of that. Read it before you
                   manage anything.
-LAST_RUN_UTC:     2026-12-03 19:15 (hourly; aside, NO_TRADE_TODAY, no TV pull)
+LAST_RUN_UTC:     2026-12-03 20:16 (hourly; aside, NO_TRADE_TODAY, no TV pull)
 SPOT_AT_LAST_RUN: 3741.5 (5m 14:15 forming). Day 3636.46-3778.11 (13:35 hi).
 MARKET:           open. DESK IS LIVE on the new account.
 OPEN_POSITION:    none
@@ -804,7 +804,6 @@ which the next run reads anyway. **Do not re-derive the day's levels into prose
 every hour.**
 
 ```
-02:15 spot 3669.1 - 01:50-02:10 rally broke Asia high 3654.5 and HELD (acceptance, no sweep); PDH 3679.94 untested. Aside. (1h/4h/1m/cal skipped: quota)
 03:15 spot 3664.7 - 02:35 high 3678.99 stopped 0.95 short of PDH 3679.94: no sweep, no reclaim; Asia hi 3654.5 accepted. Aside. (4h/1m/cal skipped)
 03:48 spot 3668.1 - tripwire #1 was a relay test; 03:20 dip 3656.3 mid-range, not structural; PDH 3679.94 still unswept. Aside.
 04:15 spot 3666.0 - 03:45-04:15 range 3662.9-3675.0, no sweep; cache refreshed, PDL fixed to 3570.99; PDH 3679.94 unswept. Aside.
@@ -828,6 +827,7 @@ every hour.**
 17:35 spot n/a - tripwire #8 doorbell ignored: NO_TRADE_TODAY holds for 12-03 (132% ADR); no TV pull, quota saved. Flat, 0/0. Aside.
 18:15 spot n/a - hourly: NO_TRADE_TODAY holds for 12-03 (132% ADR); no TV pull, quota saved. Flat, 0/0. Aside; desk reopens 23:00 roll.
 19:15 spot n/a - hourly: NO_TRADE_TODAY holds for 12-03 (132% ADR); no TV pull, quota saved. Flat, 0/0. Aside; desk reopens 23:00 roll.
+20:16 spot n/a - hourly+heartbeat: NO_TRADE_TODAY holds for 12-03 (132% ADR); no TV pull, quota saved. Flat, 0/0, eq $100k. Desk reopens 23:00.
 ```
 
 ---
