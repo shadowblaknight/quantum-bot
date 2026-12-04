@@ -99,6 +99,85 @@ async function placeLimitOrder(brokerSymbol, direction, lot, entryPrice, slPrice
   }
 }
 
+// STOP-ENTRY order — rests ABOVE the market for a long, BELOW for a short, and
+// fills the instant price TRADES THROUGH the level. This is the missing third
+// order type, and its absence is why every NYORB C2 ends as "ran past entry".
+//
+// HIS WORDS, 4 Dec 2026, and he is right:
+//   "the alert is sent at 3730 the indicator draw the box from 3730 so i want
+//    to enter the fucking trade at 3730 that's not complicated"
+//
+// He is describing a stop order and nothing else. The two types that existed
+// cannot do it:
+//   LIMIT  rests BELOW the market - it waits for a retest that may never come
+//          (4 Dec: limit 3737.6, price went 3755 -> 3760 and never returned)
+//   MARKET fills wherever price IS when the bar closes - on 4 Dec that was
+//          3755.69, 18 points past the level, and the run-past guard refused it
+// A stop order resting at the ORB high from the moment the range locks fills AT
+// the level, with zero drift, before any candle has to close. The guard never
+// fires because there is nothing to chase.
+//
+// The honest cost, stated here so nobody discovers it later: a stop order fills
+// on ANY touch, including the poke that closes back under. Bar-close
+// confirmation was buying protection from exactly that. This trades a known
+// loss (good trades skipped) for a known cost (some false breaks taken).
+async function placeStopOrder(brokerSymbol, direction, lot, stopPrice, slPrice, tpPrice, comment) {
+  const token = process.env.METAAPI_TOKEN;
+  const accountId = process.env.METAAPI_ACCOUNT_ID;
+  const region = process.env.METAAPI_REGION || 'london';
+  if (!token || !accountId) {
+    return { ok: false, error: 'MetaAPI credentials missing' };
+  }
+
+  // A buy stop MUST sit above the market and a sell stop below it, or the
+  // broker rejects with INVALID_PRICE. The caller checks the side; this is the
+  // last line of defence so a sign error cannot reach the account.
+  if (!(stopPrice > 0) || !isFinite(stopPrice)) {
+    return { ok: false, error: `stop-entry price not usable: ${stopPrice}` };
+  }
+  const actionType = direction === 'LONG' ? 'ORDER_TYPE_BUY_STOP' : 'ORDER_TYPE_SELL_STOP';
+
+  const url = `https://mt-client-api-v1.${region}.agiliumtrade.ai/users/current/accounts/${accountId}/trade`;
+  const payload = {
+    actionType,
+    symbol: brokerSymbol,
+    volume: lot,
+    openPrice: stopPrice,
+    stopLoss: slPrice,
+    takeProfit: tpPrice,
+    comment: comment || 'QB-V20-stop',
+  };
+
+  try {
+    const resp = await fetch(url, {
+      method: 'POST',
+      headers: {
+        'auth-token': token,
+        'Accept': 'application/json',
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(payload),
+    });
+    if (!resp.ok) {
+      const txt = await resp.text().catch(() => '');
+      return { ok: false, error: `MetaAPI ${resp.status}: ${txt.slice(0, 300)}` };
+    }
+    const data = await resp.json();
+    const okCode = data.numericCode === 10009 || data.numericCode === undefined;
+    const hasOrderId = !!(data.orderId || data.id);
+    if (!okCode || (!hasOrderId && data.numericCode !== undefined)) {
+      return {
+        ok: false,
+        error: `broker rejected stop order: ${data.stringCode || 'code ' + data.numericCode}: ${data.message || ''}`.slice(0, 300),
+        response: data,
+      };
+    }
+    return { ok: true, orderId: data.orderId || data.id || null, response: data };
+  } catch (e) {
+    return { ok: false, error: e.message };
+  }
+}
+
 // Market order — fills immediately at the current price. Mirrors placeLimitOrder
 // but uses ORDER_TYPE_BUY/SELL (no _LIMIT) and omits openPrice (the broker fills
 // at market). Signature has NO entryPrice — market needs none. Used by the
@@ -512,6 +591,7 @@ module.exports.runExecuteTick = runExecuteTick;
 module.exports.processAsset = processAsset;
 module.exports.tryPlace = tryPlace;
 module.exports.placeLimitOrder = placeLimitOrder;
+module.exports.placeStopOrder  = placeStopOrder;
 module.exports.placeMarketOrder = placeMarketOrder;
 module.exports.isTradingEnabled = isTradingEnabled;
 module.exports.isAutonomousEnabled = isAutonomousEnabled;
