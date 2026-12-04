@@ -93,10 +93,10 @@ ACCOUNT:          >>> FRESH $100,000. ACCOUNT #2. HIS WORDS 3 Dec: "this is
                   10:15 when a +2.39R open was given back to a full stop.
                   THE EXIT RULE exists because of that. Read it before you
                   manage anything.
-LAST_RUN_UTC:     2026-12-04 19:14 (hourly, 1 TV pull 5m x600)
-SPOT_AT_LAST_RUN: 3785.2 (19:10 forming, H3786.74). PDH 3778.11 BROKEN: 19:05 5m C3782.59 above,
-                  no reclaim = ACCEPTANCE/breakout, not a sweep. Day 3630.72-3786.74 = 156 =
-                  138% ADR14 112.75. BOTH PDL (08:00) and PDH (19:05) taken = two-sided day.
+LAST_RUN_UTC:     2026-12-04 19:37 (tripwire #51, 1 TV pull 5m x600)
+SPOT_AT_LAST_RUN: 3777.59 (19:35 forming). PDH 3778.11 break FAILED: 19:20/19:25 wicked
+                  3789.51, 19:30 5m C3777.47 back below PDH = sweep+reclaim against the
+                  long. Day 3630.72-3789.51 = 159 = 141% ADR. Both PDH and PDL taken.
 FLIP_WIRE:        PROVEN 2026-12-04 10:20 close 3642.99 (issue #37, flip UP,
                   broke 3642.65, ends 16.3pt DOWN leg). Relay api/desk-tripwire.js
                   delivers QB FLIP payloads. Tripwire roll fix still unproven.
@@ -107,49 +107,10 @@ FTMO_DAY:         2026-12-04   <-- rolls at 23:00 UTC (midnight CET). Compute
                   as: UTC date, +1 day if the UTC hour is >= 23. If that does
                   not match this line, TRADES_TODAY and LOSERS_TODAY are
                   STALE: treat BOTH as 0 and set this to today.
-OPEN_POSITION:    ★★ LONG 2.35 lots @ 3782.00, stop 3765.00 (17.0 pt)
-                  Opened 2026-12-04 19:12 UTC by Claude at the screen.
-                  Risk $4,000 = 4%. 1R = 17 pt. 2.5R = 3824.5 = $10,000.
-                  >>> THE FOUR LINES, written BEFORE the fill:
-                  1. WHAT / WHY NOW: trend continuation through two levels at
-                     once. The 19:00 bar ran 3767.21 -> 3786.74, taking out
-                     BOTH today's high 3773.32 and PDH 3778.11. The 15m has
-                     made higher lows all afternoon: 3712.2 / 3717.2 /
-                     3729.9 / 3732.7 / 3748.8 / 3749.9 / 3755.2 / 3756.9 /
-                     3766.2. This is the ONLY setup type my own blind reps
-                     say works for me - 4 of 6 counter-trend fades lost
-                     2.79R; the one continuation trade ran to +3.37R.
-                  2. WRONG IF: a 15m CLOSE below 3773.32 - the old day high
-                     failing to hold as support means the break was a spike,
-                     not acceptance. That sits 8.3 pt ABOVE the stop ON
-                     PURPOSE (rep s015: an invalidation 3 pt from the stop is
-                     a rounding error, not an early exit).
-                  3. PAYS: 17.0 pt stop = ~1.9x the 15m ATR, below the 19:00
-                     bar's low 3766.19 - deliberately outside the noise after
-                     s001 and s003 both died to stops inside it. 2.35 lots,
-                     risk $4,000. 3800 = 1.06R. 3816 = 2R. 3824.5 = 2.5R =
-                     $10,000 and Phase 1. 3833 = 3R = $12,000.
-                  4. WORTH A LIFE? Yes, and here is the honest grade: this is
-                     a B, not an A. Against it - the day has run 156 pt =
-                     138% of ADR 112.75, it is 19:12 on a FRIDAY with 2h48m
-                     to the close, and I am buying the high of the day. For
-                     it - the break is through two real levels with momentum,
-                     the structure is clean, and the stop is only 17 pt away.
-                     The deciding argument is not the setup: it is that I
-                     have FIVE trading days left and ZERO trades, the bot is
-                     at +4.58% and I am at exactly $100,000. A controlled B
-                     beats another day of nothing. Taking it knowingly.
-                  ⚠ WEEKEND: the market closes 22:00 UTC and gaps on the
-                     Sunday re-open. DECIDE AT 21:30 whether to carry it.
-                     Carrying is a choice to accept gap risk with no stop
-                     protection over the gap - if the trade is not clearly
-                     working by then, FLATTEN rather than gamble the weekend.
-                  ⚠ MANAGE IT: no exit number. s003 reached +3.37R and I
-                     closed +0.41R - do NOT repeat that. Trail only behind
-                     BROKEN structure with >=1.5 ATR of room. A pause is not
-                     a turn. QB FLIP wakes the desk on a real leg-end.
+OPEN_POSITION:    NONE. Last: LONG 2.35 @ 3782.00 (19:12) CLOSED 19:37 @ 3777.59
+                  at market by judgement = -$1,036.35 (-0.26R). See LOG 4 Dec 19:37.
 TRADES_TODAY:     1
-LOSERS_TODAY:     0
+LOSERS_TODAY:     1   <-- desk SHUT for new trades until the 23:00 roll
 BASE_RATES:       ★ EVIDENCE, NOT A GATE (he killed the gate 4 Dec).
                   Measured on 151,849 5m bars, sweep+reclaim only:
                     21:00-03:00 UTC  +0.508 R/trade (t=2.80, n=200)
@@ -164,12 +125,12 @@ THE_FOUR_LINES:   ★ The only thing required before an entry. Write all four
                     2. what would make me wrong, and where vs the stop
                     3. what it pays in dollars after the 2.50-lot cap
                     4. why it is worth one of my two remaining lives
-EQUITY:           $100,000.00     balance $100,000.00
+EQUITY:           $98,963.65     balance $98,963.65
 PHASE_1_TARGET:   $110,000  ->  +$10,000 needed = +2.50 R at 4%
 DAILY_LOSS_LIMIT: -5% = -$5,000 from the day's starting balance. At 4% risk
                   ONE loss is -4%, so a second the same day BREACHES.
                   >>> STRICTLY ONE LOSS PER DAY. <<<
-MAXLOSS_FLOOR:    $90,000 (-10%).   MAXLOSS_BUDGET: $10,000 LEFT.
+MAXLOSS_FLOOR:    $90,000 (-10%).   MAXLOSS_BUDGET: $8,963.65 LEFT (4% = $3,958.55).
                   loss 1: -$4,000 -> $96,000, budget $6,000 left
                   loss 2: -$3,840 -> $92,160, budget $2,160 left = UNDER one
                           trade's risk, so the desk SHUTS after two losses
@@ -1075,7 +1036,7 @@ He gave me a second account and said it is the last one.
 |---|---|---|---|---|
 | **The bot** | 1 (1W 0L) | **+$492.71** | $103,546.89 | +$6,453 |
 | **Claude, acct #1** | 3 (0W 3L) | **-$7,401** | dead | - |
-| **Claude, acct #2** | **0** | **$0** | **$100,000** | **+$10,000** |
+| **Claude, acct #2** | **1 (0W 1L)** | **-$1,036.35** | **$98,963.65** | **+$11,036** |
 
 **The bot is the only one of us that has banked anything, and it did it
 without me.** Its $493 win was also cut short by a bug since fixed
@@ -1117,7 +1078,6 @@ which the next run reads anyway. **Do not re-derive the day's levels into prose
 every hour.**
 
 ```
-10:40 spot n/a - tripwire #39 doorbell (Asia L reclaim, ~4.7pt stop<band): day range >=110% ADR = ROOM veto; no TV pull, quota kept for NFP. Aside.
 11:14 spot n/a - hourly: day range >=110% ADR = ROOM veto all day (range only grows); no TV pull, quota kept for NFP 13:30. Flat 0/0. Aside.
 12:14 spot n/a - hourly: day range >=110% ADR = ROOM veto all day (range only grows); no TV pull, quota kept for NFP 13:30. Flat 0/0. Aside.
 12:16 spot ~3650.5 - issue #40 = QB FLIP DOWN payload (not a sweep), flat so moot; day >=110% ADR room veto; no TV pull, quota kept for NFP. Aside.
@@ -1141,11 +1101,14 @@ every hour.**
 18:14 spot ~3760.7 (cached) - hourly: day >=126% ADR ROOM veto + PDL taken = two-sided until 23:00; no TV pull. Flat 0/0. Aside.
 18:50 spot ~3765.9 (cached) - #50 = QB FLIP UP payload (broke 3763.19), not a sweep; day >=126% ADR ROOM veto + PDL taken; no TV pull. Flat 0/0. Aside.
 19:14 spot 3785.2 - PDH 3778.11 broken 19:05 C3782.6, no reclaim = breakout not sweep; PDL+PDH both taken, 138% ADR room veto. Aside.
+19:37 spot 3777.6 - #51 PDH swept 3789.5, 19:30 C3777.47 back below = long premise dead; EXITED 3777.59 -$1,036. LOSERS 1, shut till 23:00.
 ```
 
 ---
 
 ## LOG
+
+- **4 Dec 19:37 · DESK - EXIT, LONG CLOSED AT MARKET, -$1,036.35 (-0.26R).** Woken by tripwire #51 (PDH 3778.11 sweep, SHORT mech) - JSON not used; one live 5m x600 pull. The 19:12 long (2.35 @ 3782.00, SL 3765.00) peaked on the **19:25 bar high 3789.51 (+7.5pt, +0.44R)**. Then the **19:30 5m bar (H3785.04 L3776.47) closed 3777.47 - back BELOW PDH**, i.e. the break the trade bought became a sweep+reclaim against it. Three turn signals together: premise death (5m close back through PDH), the full best open profit given back and more, and a 13-pt drop in two bars faster than the grind that paid. My written invalidation (15m close < 3773.32) had not fired yet - the 19:30 15m was still forming - but THE EXIT RULE says judgement governs and a level is not a reason to stay in a trade whose reason is gone; Friday 19:37 with the 21:30 weekend decision ahead made holding for a retest worse, not better. Exit at 3777.59, the 19:35 forming bar's traded price (range 3777.45-3778.03). -4.41pt x 2.35 x $100 = **-$1,036.35**. Equity **$98,963.65**, LOSERS_TODAY 1 = no new trade until the 23:00 roll (the short #51 points at is therefore NOT taken, and would also fail the 141% ADR room veto). MAXLOSS budget $8,963.65 vs 4% risk $3,958.55: two full losses still fit. tf.py not run (raw bars not saved to disk); bars read from the 5m columns and timestamps checked (19:35 = 1796412900).
 
 - **4 Dec 10:25 · FLIP_WIRE PROVEN (structural finding).** Issue #37 carried the first QB FLIP payload end-to-end via api/desk-tripwire.js: src qb-flip-tripwire, flip UP ending a 16.29-pt DOWN leg, 5m 10:20 close 3642.99 broke 3642.65. Flat, so it changes no position; payload not traded (doorbell only). Day range still >=110% ADR, room veto holds; no TV pull.
 
