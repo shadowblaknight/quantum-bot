@@ -93,7 +93,7 @@ ACCOUNT:          >>> FRESH $100,000. ACCOUNT #2. HIS WORDS 3 Dec: "this is
                   10:15 when a +2.39R open was given back to a full stop.
                   THE EXIT RULE exists because of that. Read it before you
                   manage anything.
-LAST_RUN_UTC:     2026-12-04 16:10 (issue #46 Asia H 3754.54 sweep doorbell; day >=110% ADR room veto; no TV pull; aside)
+LAST_RUN_UTC:     2026-12-04 16:14 (hourly; day >=110% ADR room veto stands to 23:00 roll / Fri 21:00 close; no TV pull; aside)
 SPOT_AT_LAST_RUN: 3723.0 (5m 15:10 forming). NY box 3717.3-3735.5 (H 14:40). 15m 15:00 L 3717.34 < 14:45 L 3722.10:
                   the rising-low run is BROKEN. NY L 3706.36, day H 3754.54, day L 3630.72.
 FLIP_WIRE:        PROVEN 2026-12-04 10:20 close 3642.99 (issue #37, flip UP,
@@ -1115,7 +1115,6 @@ which the next run reads anyway. **Do not re-derive the day's levels into prose
 every hour.**
 
 ```
-09:45 spot n/a - tripwire #32 doorbell: day range >=110% ADR = ROOM veto all day; no TV pull, quota kept for NFP 13:30. Flat 0/0. Aside.
 09:55 spot n/a - tripwire #33 doorbell: day range >=110% ADR = ROOM veto all day; no TV pull, quota kept for NFP 13:30. Flat 0/0. Aside.
 10:00 spot n/a - tripwire #34 doorbell (PDL reclaim, ~6pt stop<band): day range >=110% ADR = ROOM veto; no TV pull, quota kept for NFP. Aside.
 10:10 spot n/a - tripwire #35 doorbell: day range >=110% ADR = ROOM veto all day; no TV pull, quota kept for NFP 13:30. Flat 0/0. Aside.
@@ -1139,6 +1138,7 @@ every hour.**
 15:14 spot 3723.0 - no structural sweep; chop box 3717-3735, 15m rising lows broke (15:00 L3717.3); 3721 limit void (pre-set). Aside; NY H 3735.55.
 15:25 spot ~3712.6 - issue #45 = QB FLIP DOWN payload (broke NY box L 3717.3), not a sweep; flat so moot; 110% ADR room veto; no TV pull. Aside.
 16:10 spot ~3754 - issue #46 doorbell (Asia H 3754.54 short): day 3630.7-3755 = 110% ADR ROOM veto, PDL also taken = two-sided. Aside.
+16:14 spot ~3754 (cached) - hourly: day 3630.7-3755 >=110% ADR ROOM veto + PDL taken = two-sided; no TV pull. Flat 0/0. Aside.
 ```
 
 ---
