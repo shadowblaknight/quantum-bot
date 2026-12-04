@@ -93,9 +93,9 @@ ACCOUNT:          >>> FRESH $100,000. ACCOUNT #2. HIS WORDS 3 Dec: "this is
                   10:15 when a +2.39R open was given back to a full stop.
                   THE EXIT RULE exists because of that. Read it before you
                   manage anything.
-LAST_RUN_UTC:     2026-12-04 14:33 (NY-open run; 1 TV 5m pull; aside - trig B chase fails freshness, trig A not hit)
-SPOT_AT_LAST_RUN: 3725.6 (5m 14:30 forming O3716.51 H3729.34). 15m 14:15 C3716.41 L3706.95. NY H 3731.38 (14:10) L 3706.36. UMich 15:00.
-OPEN_POSITION:    none
+LAST_RUN_UTC:     2026-12-04 15:14 (hourly; 1 TV 5m pull; aside - no structural sweep, 3721 limit NOT taken: pre-written level)
+SPOT_AT_LAST_RUN: 3723.0 (5m 15:10 forming). NY box 3717.3-3735.5 (H 14:40). 15m 15:00 L 3717.34 < 14:45 L 3722.10:
+                  the rising-low run is BROKEN. NY L 3706.36, day H 3754.54, day L 3630.72.
 FLIP_WIRE:        PROVEN 2026-12-04 10:20 close 3642.99 (issue #37, flip UP,
                   broke 3642.65, ends 16.3pt DOWN leg). Relay api/desk-tripwire.js
                   delivers QB FLIP payloads. Tripwire roll fix still unproven.
@@ -106,7 +106,9 @@ FTMO_DAY:         2026-12-04   <-- rolls at 23:00 UTC (midnight CET). Compute
                   as: UTC date, +1 day if the UTC hour is >= 23. If that does
                   not match this line, TRADES_TODAY and LOSERS_TODAY are
                   STALE: treat BOTH as 0 and set this to today.
-LIVE_WATCH:       ★★ UPDATED 4 Dec 15:02 by Claude at the screen. Spot
+LIVE_WATCH:       ✗ VOID 15:14 - a limit at a level decided earlier is a pre-written plan; the
+                  routine forbids it. 3721 traded 15:00-15:10; NOT filled. History below:
+                  ★★ UPDATED 4 Dec 15:02 by Claude at the screen. Spot
                   3724.3. REPLACES the 14:30 version - trigger A DID fire
                   after the 14:33 run (14:30 bar high 3735.545 > 3731.38)
                   and no run was awake for it. QB FLIP cannot catch that
@@ -1113,7 +1115,6 @@ which the next run reads anyway. **Do not re-derive the day's levels into prose
 every hour.**
 
 ```
-09:14 spot n/a - hourly: day range >=110% ADR = ROOM veto all day (range only grows); no TV pull, quota kept for NFP 13:30. Flat 0/0. Aside.
 09:35 spot n/a - tripwire #30 doorbell: day range >=110% ADR = ROOM veto all day; no TV pull, quota kept for NFP 13:30. Flat 0/0. Aside.
 09:40 spot n/a - tripwire #31 doorbell (PDL reclaim, ~4pt stop<band): day range >=110% ADR = ROOM veto; no TV pull, quota kept for NFP. Aside.
 09:45 spot n/a - tripwire #32 doorbell: day range >=110% ADR = ROOM veto all day; no TV pull, quota kept for NFP 13:30. Flat 0/0. Aside.
@@ -1137,6 +1138,7 @@ every hour.**
 13:57 spot 3712.5 - NFP 15m C3710.1: L3638.1 held PDL 3637.8, H3713.7 far below Asia H 3754.5; neither sweep nor acceptance, mid-range, 110% ADR. Aside.
 14:14 spot n/a - hourly: day >=110% ADR = ROOM veto until 23:00 roll; no TV pull, quota kept. Flat 0/0. Aside.
 14:33 spot 3725.6 - NY open: LIVE_WATCH trig B printed (14:20 L3706.96, 14:25 C3716.41) but market now 3725.6 = 27pt stop to 3698.7 >26.82 fresh fail; trig A (5m C>3731.38+hold) not hit; no structural NY sweep; UMich 15:00. Flat 0/0. Aside.
+15:14 spot 3723.0 - no structural sweep; chop box 3717-3735, 15m rising lows broke (15:00 L3717.3); 3721 limit void (pre-set). Aside; NY H 3735.55.
 ```
 
 ---
