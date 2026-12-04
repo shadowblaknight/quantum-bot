@@ -131,6 +131,46 @@ def ema(vals, n):
     return out
 
 
+def rsi(bars, n=14):
+    """Wilder's RSI, with Wilder smoothing (not a simple average).
+
+    Using a simple mean here is the single commonest RSI bug: it makes the
+    indicator noisier and shifts every threshold, so 70/30 levels taken from
+    the literature stop meaning what the literature meant.
+    """
+    out = [None] * len(bars)
+    if len(bars) < n + 1:
+        return out
+    gains = losses = 0.0
+    for i in range(1, n + 1):
+        ch = bars[i]['c'] - bars[i - 1]['c']
+        gains += max(ch, 0.0)
+        losses += max(-ch, 0.0)
+    ag, al = gains / n, losses / n
+    out[n] = 100.0 if al == 0 else 100.0 - 100.0 / (1 + ag / al)
+    for i in range(n + 1, len(bars)):
+        ch = bars[i]['c'] - bars[i - 1]['c']
+        ag = (ag * (n - 1) + max(ch, 0.0)) / n
+        al = (al * (n - 1) + max(-ch, 0.0)) / n
+        out[i] = 100.0 if al == 0 else 100.0 - 100.0 / (1 + ag / al)
+    return out
+
+
+def pivots(vals, left=2, right=2):
+    """Indices of local lows and highs in a series, confirmed `right` bars
+    later so nothing is detected with information from the future."""
+    lo, hi = [], []
+    for i in range(left, len(vals) - right):
+        if any(v is None for v in vals[i - left:i + right + 1]):
+            continue
+        w = vals[i - left:i + right + 1]
+        if vals[i] == min(w) and w.count(vals[i]) == 1:
+            lo.append(i)
+        if vals[i] == max(w) and w.count(vals[i]) == 1:
+            hi.append(i)
+    return lo, hi
+
+
 def rolling(vals, n, f):
     out = []
     for i in range(len(vals)):
