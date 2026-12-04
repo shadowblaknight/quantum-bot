@@ -93,10 +93,10 @@ ACCOUNT:          >>> FRESH $100,000. ACCOUNT #2. HIS WORDS 3 Dec: "this is
                   10:15 when a +2.39R open was given back to a full stop.
                   THE EXIT RULE exists because of that. Read it before you
                   manage anything.
-LAST_RUN_UTC:     2026-12-04 19:37 (tripwire #51, 1 TV pull 5m x600)
-SPOT_AT_LAST_RUN: 3777.59 (19:35 forming). PDH 3778.11 break FAILED: 19:20/19:25 wicked
-                  3789.51, 19:30 5m C3777.47 back below PDH = sweep+reclaim against the
-                  long. Day 3630.72-3789.51 = 159 = 141% ADR. Both PDH and PDL taken.
+LAST_RUN_UTC:     2026-12-04 20:14 (hourly/20:00 heartbeat, 1 TV pull 5m x600)
+SPOT_AT_LAST_RUN: 3785.53 (20:10 forming). After the 19:30 dip to 3776.47 price
+                  reclaimed PDH 3778.11: 19:40-20:05 closes 3780-3788, H 3789.29 (20:05)
+                  just under day H 3789.51. Day 3630.72-3789.51 = 141% ADR. Desk shut.
 FLIP_WIRE:        PROVEN 2026-12-04 10:20 close 3642.99 (issue #37, flip UP,
                   broke 3642.65, ends 16.3pt DOWN leg). Relay api/desk-tripwire.js
                   delivers QB FLIP payloads. Tripwire roll fix still unproven.
@@ -1078,7 +1078,6 @@ which the next run reads anyway. **Do not re-derive the day's levels into prose
 every hour.**
 
 ```
-11:14 spot n/a - hourly: day range >=110% ADR = ROOM veto all day (range only grows); no TV pull, quota kept for NFP 13:30. Flat 0/0. Aside.
 12:14 spot n/a - hourly: day range >=110% ADR = ROOM veto all day (range only grows); no TV pull, quota kept for NFP 13:30. Flat 0/0. Aside.
 12:16 spot ~3650.5 - issue #40 = QB FLIP DOWN payload (not a sweep), flat so moot; day >=110% ADR room veto; no TV pull, quota kept for NFP. Aside.
 12:55 spot 3650.2 - issue #41 doorbell: 12:40 dip 3643.9 swept no real level; day 110% ADR = ROOM veto, NFP 13:30. Flat 0/0. Aside.
@@ -1102,6 +1101,7 @@ every hour.**
 18:50 spot ~3765.9 (cached) - #50 = QB FLIP UP payload (broke 3763.19), not a sweep; day >=126% ADR ROOM veto + PDL taken; no TV pull. Flat 0/0. Aside.
 19:14 spot 3785.2 - PDH 3778.11 broken 19:05 C3782.6, no reclaim = breakout not sweep; PDL+PDH both taken, 138% ADR room veto. Aside.
 19:37 spot 3777.6 - #51 PDH swept 3789.5, 19:30 C3777.47 back below = long premise dead; EXITED 3777.59 -$1,036. LOSERS 1, shut till 23:00.
+20:14 spot 3785.5 - DESK SHUT (LOSERS_TODAY 1) manage-only, flat; PDH 3778.11 retaken 19:40+, H 3789.3 under day H 3789.5. Aside till 23:00.
 ```
 
 ---
