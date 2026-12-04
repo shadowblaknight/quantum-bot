@@ -31,6 +31,22 @@ dollars and drawdown.**
 > Managing an ALREADY-OPEN position is never blocked — that is judgement, and
 > THE EXIT RULE governs it at every hour.
 >
+> ### ★★ AND THE REST OF THE FILTER, FROM THE FRONT TEST
+>
+> **stop ≥ 6.0 pts · NO acceptance veto · run far, never bank at a number**
+>
+> ⚠ **The 15m acceptance veto is OFF for ENTRY.** It doubles R per trade and
+> it still LOWERS the chance of winning, because it deleted 40% of an
+> already scarce supply. That is not a contradiction, it is the difference
+> between maximising R and maximising P(pass before the deadline) — and the
+> second is the actual objective. **The gate, not the veto, is what blocks
+> the trade that killed account #1** (06:51 UTC, outside the window).
+> The trades the veto removed still pay +0.214 R each and their worst
+> outcome is −1.12R. There are no catastrophes in that pile.
+>
+> ⚠ **The old 13.34 pt stop floor was strangling the desk**: it left 59% of
+> futures with NO TRADE AT ALL. 6.0 pts is the measured best.
+>
 > The full measurement, the placebo, and the part that argues against me are
 > in **'THE ENTRY WINDOW'** below. Read it before you ask to break the gate.
 
@@ -78,6 +94,20 @@ ENTRY_WINDOW:     ★★ 21:00-03:00 UTC ONLY. HARD GATE, measured 4 Dec on
                   in the worst block in the whole dataset (-0.359, t=-6.40).
                   Outside the window: READ, LOG, STAND ASIDE. See
                   'THE ENTRY WINDOW'. Only he may overrule this.
+TRADE_FILTER:     ★★ FRONT-TESTED 4 Dec, 40,000 simulated futures per
+                  variant. The config is:
+                    1. entry 21:00-03:00 UTC only          (gate, above)
+                    2. structural sweep + reclaim
+                    3. stop >= 6.0 pts beyond the wick
+                    4. NO acceptance veto on entry
+                    5. run far - no exit NUMBER, ever
+                  P(pass) 30.2%  P(blown) 1.2%  P(no trade) 2.6%
+                  mean equity $102,276
+                  What it replaced (floor 13.34 + veto ON): P(pass) 10.4%,
+                  P(no trade) 59.1%. The filter was the problem.
+                  >>> FREQUENCY IS THE BINDING CONSTRAINT, NOT EDGE. <<<
+                  Every other lever is saturated - risk, trades/day, stop
+                  floor. Only MORE SETUPS IN-WINDOW moves the number now.
 NO_TRADE_TODAY:   none for 2026-12-04. But NFP + Unemployment 13:30 UTC and
                   UMich 15:00: no entry into the first spike, let it settle.
 NFP_COVERAGE:     ★ He asked for this personally ("watch for nfp"), and the
@@ -462,6 +492,54 @@ move is still yours and you are out when it turns — which on 3 Dec meant
 exiting at the 09:15 structure flip for +1.65R, not holding for a fixed 3R and
 not banking at a fixed 2.0R either. The data and his rule agree; it was my
 NUMBER that disagreed with both.
+
+### ★★ THE FRONT TEST — and it REVERSED my own conclusion
+
+**His correction, 4 Dec:** *"i don't need you to do backtests i need
+fronttests simulations to the future every scenario remember we are trading
+the future not the past".* He was right, and it was not a style note: the
+backtest and the forward simulation **disagree about what to do.**
+
+Method: arrivals Poisson at the measured in-window rate; outcomes
+**bootstrapped as (R, stop) PAIRS** from the real signals, so the 2.50-lot
+cap converts R to dollars honestly per trade (a 5R win on an 8-pt stop pays
+$10,000; the same R on a 20-pt stop pays $20,000). Then the real FTMO rules:
+one loss shuts the day, two shut the desk, $90,000 floor, $110,000 target.
+40,000 futures per variant, six windows (25 eligible hours) left.
+
+| config | P(pass) | P(blown) | P(no trade) | mean equity |
+|---|---|---|---|---|
+| floor 13.34 + veto ON (what 3R implied) | 10.4% | 0.0% | **59.1%** | $100,717 |
+| floor 8.0 + veto ON ("THE CONFIG") | 22.7% | 0.2% | 22.8% | $101,570 |
+| **floor 6.0 + veto OFF** | **30.2%** | 1.2% | 2.6% | **$102,276** |
+| no gate, all 24h | 18.4% | 0.8% | 10.6% | $99,547 |
+
+★ **THE FINDING: dying of inaction is the likeliest failure, not ruin.**
+Ruin never exceeds 1.2% in any variant. But the filter I derived from the
+backtest left **59% of futures containing no trade at all**. I had optimised
+R per trade on an account that gets ~1.5 draws.
+
+★ **This is [[path-dependence-fixed-list]] again, and it cost me a whole
+conclusion.** The veto's SIGN REVERSED when the objective changed from E[R]
+to P(goal before ruin). A backtest cannot see that, because it has no
+deadline, no ruin boundary and no lot cap. **His instinct beat my method.**
+
+★ **The gate SURVIVED the front test** — no-gate is the only variant whose
+mean equity LOSES money ($99,547). So the clock holds and the filter did not.
+
+★ **His 4% risk is at the peak, which is worth stating since it was his
+call and not mine:** 2% → 17.0% pass, 3% → 29.3%, **4% → 30.2%**,
+5% → 30.1%, 6% → 28.3%. Reported as information, not a proposal
+([[risk-4pct-decided]]).
+
+⚠ **What 30% means, honestly.** Seven futures in ten do not reach $110,000
+in the time left, and no lever changes that much: risk, trades per day and
+the stop floor are all saturated. **The only thing left that moves the number
+is MORE SETUPS INSIDE THE WINDOW.** That is the work, and it is why the
+contest is scored on dollars against the bot rather than on Phase 1 — mean
+equity +$2,276 with 1.2% ruin is the realistic position to defend.
+
+Scripts: `bt/research/w04_front_test.py`, `w05_front_levers.py`.
 
 ### ⚠ THE HONEST COST OF THIS GATE
 
