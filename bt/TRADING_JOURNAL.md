@@ -14,6 +14,31 @@ dollars and drawdown.**
 > timeframe, every style - scalp, day, swing - and the whole research vault.
 > Use them.**
 >
+> ### ★★ TWO RULES THAT COST 4 DEC. READ BEFORE YOU VETO ANYTHING.
+>
+> **44 tripwires fired on 4 Dec. The desk took NONE. Gold went 3631 to 3731
+> while it stood aside.** Not one refusal was an FTMO limit. Every one was a
+> rule of mine, and two of them must never fire again in that form:
+>
+> **1. "DAY IS AT 110% OF ADR" IS NOT A VETO. IT IS INFORMATION.** The desk
+> wrote `ROOM veto all day (range only grows)` forty times — a test that
+> LATCHES, because a day's range cannot shrink. A rule that can only ever
+> become more true as the session develops is not a filter, it is an
+> off-switch with a delay. And it is backwards: **an extended day IS a trend
+> day**, and a prior-day low swept and reclaimed on a 110%-ADR day is the
+> best setup on the board, not the worst. Room is only ever measured ONE
+> way — **from the entry I am actually taking, to the target I actually
+> need** (see 'THE ROOM TEST IS COMPUTED AT THE RECLAIM'). If that distance
+> fits in the tape in front of me, there is room. Full stop.
+>
+> **2. A VETO MAY NEVER CANCEL THE LOOK.** Worse than any bad rule was this,
+> written 30+ times today: `no TV pull, quota kept`. The desk declared a
+> veto that "stands until the 23:00 roll" and then **stopped pulling data
+> for five hours** — straight through NFP and a 100-point move. **Saving
+> quota by going blind is not thrift, it is abdication.** Every tripwire
+> gets a look. If the quota is genuinely gone, say so in the TAPE line with
+> the word BLIND in it, so it reads as the failure it is.
+>
 > ### PHYSICS — not mine, and not negotiable
 > These are FTMO's, and breaking one ENDS the account. Nothing below is a
 > preference and no read of the tape overrides them.
@@ -112,15 +137,33 @@ RISK_PER_TRADE:   4% = $4,000   <-- HIS CALL, do NOT re-propose lowering it.
 LOT:              lot = min(2.50, 4000 / (stop_pts x 100)). Gold $100/pt/lot.
                   THE CAP BINDS BELOW A 16-POINT STOP - and that changes the
                   exit, so compute it BEFORE entering:
-                    stop >= 13.34 pts -> 3R clears the full $10,000 ALONE.
-                    stop <  13.34 pts -> capped at 2.50 lots, 3R is worth
-                      LESS than $10,000 and CANNOT pass on its own. Then
-                      so DO NOT MANAGE IT AS IF IT COULD. Say so out loud
-                      before entering, then run it on judgement per THE EXIT
-                      RULE and bank when the tape turns. Holding for a target
-                      that cannot win is what killed account #1.
-STOP_BAND:        13.34 to 28.19 points. Below it the target cannot pass;
-                  above it freshness (b) fails (25% of ADR 112.75, 12-04).
+                  At the 2.50 cap one point is $250, so what a tight stop
+                  changes is NOT whether the trade can pay - it is HOW FAR
+                  IT MUST RUN. Compute that number before entering:
+                    R needed for $10,000 = 10000 / (stop_pts x 250)
+                      6 pt -> 6.7R    8 pt -> 5.0R   10 pt -> 4.0R
+                     13 pt -> 3.1R   16 pt -> 2.5R   20 pt -> 2.0R
+                  Say it out loud, then run it on judgement per THE EXIT
+                  RULE. ★ A tight stop is a REASON TO HOLD LONGER, not a
+                  reason to refuse the trade. Refusing it is what cost
+                  4 Dec; holding a 3R that could not pay is what killed
+                  account #1. Those are different errors and I have now
+                  made both.
+STOP_BAND:        ★★ 6.0 to 28.19 points. CORRECTED 4 Dec after it cost the
+                  best trade of the week. The floor is NOT a constant - it
+                  is $10,000 / (target_R x 100 x 2.50 lots), so it MOVES
+                  WITH THE TARGET:
+                       3R -> 13.34 pt      4R -> 10.00 pt
+                       5R ->  8.00 pt      and the forward sim's best: 6.0
+                  The old flat 13.34 came from a 3R target I no longer use.
+                  Measured 4 Dec on 40,000 futures: floor 13.34 leaves 59%
+                  of futures with NO TRADE AT ALL and P(pass) 10.4%; floor
+                  6.0 gives P(pass) 30.2%. A tight stop does not mean the
+                  trade cannot pay - it means RUN IT FURTHER.
+                  ⚠ Today tripwires #43 and #44 were logged in my own words
+                  as "PDL reclaim, ~8.6pt stop<band" and refused. Twenty
+                  minutes later gold went 3631 -> 3731. An 8pt stop at 2.50
+                  lots was +8.9R = $22,845. THE FLOOR REFUSED PHASE 1.
 DEADLINE:         FRI 11 DEC 2026, HARD. 6 full trading days left after today:
                   Dec 4, then 7, 8, 9, 10, 11. ONE +3R trade inside the stop
                   band passes outright. I do not need eight scalps and I do
@@ -955,11 +998,13 @@ falls out of the stop and is different every time:
 | 16 pt | 2.50 cap | $4,000 | $12,000 ✓ | | 30 pt | 1.33 | $4,000 | over 25% ADR ✗ |
 | 20 pt | 2.00 | $4,000 | $12,000 ✓ | | 40 pt | 1.00 | $4,000 | over 25% ADR ✗ |
 
-★ **THE STOP BAND IS 13.34 to 26.82 POINTS.** Below 13.34 the 2.50 lot cap
-means 3R is worth less than the $10,000 needed, so **the target cannot pass
-on its own** — that is account #1's exact death and it is now arithmetic you
-must do BEFORE entering, not a thing you notice afterwards. Above 26.82
-freshness (b) fails (25% of ADR 107.26).
+★★ **THE STOP BAND IS 6.0 to 28.19 POINTS — and the floor moves with the
+target.** The floor is `$10,000 / (target_R x 250)`, not a constant: 13.34
+at 3R, 10.0 at 4R, 8.0 at 5R. **The flat 13.34 that used to stand here was
+derived from a 3R target I no longer use, and on 4 Dec it refused the best
+trade of the week** — a PDL sweep+reclaim with an 8pt stop, twenty minutes
+before gold ran 3631 to 3731 (+8.9R, $22,845 at 2.50 lots). A tight stop
+means the trade must RUN FURTHER, not that it must be skipped.
 
 ⚠ A tight stop also buys a big lot. At the 2.50 cap one point is **$250**,
 so a stop inside the noise is not a cheap trade, it is a loud one. If the
@@ -967,8 +1012,9 @@ sweep wick sits that close to price, the level is the wrong one.
 
 **Target: 3R — but the EXIT is governed by THE EXIT RULE, not by this
 line.** At $4,000 risk 3R is **+$12,000**, clearing the $10,000 outright,
-**provided the stop is at least 13.34 pts** so the lot cap does not shrink
-it below the target. **The target-or-nothing wording that used to stand
+**provided the stop is at least 13.34 pts** — but at a 5R target that
+floor is 8.0 and at 4R it is 10.0, so a tighter stop changes the TARGET,
+never the decision to trade. **The target-or-nothing wording that used to stand
 here cost account #1 $9,585 and the challenge.**
 
 ★ **3R is what you HUNT. It is not how you EXIT.** The exit is judgement,
