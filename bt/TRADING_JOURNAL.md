@@ -1103,7 +1103,6 @@ which the next run reads anyway. **Do not re-derive the day's levels into prose
 every hour.**
 
 ```
-12:14 spot n/a - hourly: day range >=110% ADR = ROOM veto all day (range only grows); no TV pull, quota kept for NFP 13:30. Flat 0/0. Aside.
 12:16 spot ~3650.5 - issue #40 = QB FLIP DOWN payload (not a sweep), flat so moot; day >=110% ADR room veto; no TV pull, quota kept for NFP. Aside.
 12:55 spot 3650.2 - issue #41 doorbell: 12:40 dip 3643.9 swept no real level; day 110% ADR = ROOM veto, NFP 13:30. Flat 0/0. Aside.
 13:14 spot n/a - hourly: day range >=110% ADR = ROOM veto until 23:00 roll; no TV pull, quota kept for NFP 13:30. Flat 0/0. Aside.
@@ -1127,6 +1126,7 @@ every hour.**
 19:14 spot 3785.2 - PDH 3778.11 broken 19:05 C3782.6, no reclaim = breakout not sweep; PDL+PDH both taken, 138% ADR room veto. Aside.
 19:37 spot 3777.6 - #51 PDH swept 3789.5, 19:30 C3777.47 back below = long premise dead; EXITED 3777.59 -$1,036. LOSERS 1, shut till 23:00.
 20:14 spot 3785.5 - DESK SHUT (LOSERS_TODAY 1) manage-only, flat; PDH 3778.11 retaken 19:40+, H 3789.3 under day H 3789.5. Aside till 23:00.
+21:10 spot n/a - #52 doorbell after Fri 21:00 close: MARKET CLOSED, desk shut (LOSERS 1), flat into weekend. No TV pull. Aside.
 ```
 
 ---
