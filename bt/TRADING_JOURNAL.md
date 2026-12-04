@@ -49,7 +49,7 @@ ACCOUNT:          >>> FRESH $100,000. ACCOUNT #2. HIS WORDS 3 Dec: "this is
                   10:15 when a +2.39R open was given back to a full stop.
                   THE EXIT RULE exists because of that. Read it before you
                   manage anything.
-LAST_RUN_UTC:     2026-12-04 04:10 (tripwire #14; aside, outside entry window)
+LAST_RUN_UTC:     2026-12-04 04:14 (hourly; aside, outside entry window, no TV pull)
 SPOT_AT_LAST_RUN: 3688.9 (5m 04:10 forming). Day 12-04 range so far 3688.21-3754.54 (66.3 = 59% ADR).
 MARKET:           open. DESK IS LIVE on the new account.
 OPEN_POSITION:    none
@@ -993,7 +993,6 @@ which the next run reads anyway. **Do not re-derive the day's levels into prose
 every hour.**
 
 ```
-11:15 spot n/a - CHALLENGE OVER (budget $2,904 < $3,826 risk) + 1 loss today; no TV pull, quota saved. Flat. Aside.
 12:15 spot n/a - CHALLENGE OVER (budget $2,904 < $3,826 risk) + 1 loss today; no TV pull, quota saved. Flat. Aside.
 13:15 spot n/a - CHALLENGE OVER (budget $2,904 < $3,826 risk) + 1 loss today; no TV pull, quota saved. Flat. Aside.
 14:15 spot 3741.5 - NO_TRADE_TODAY (day 141.6 pts =132% ADR, ISM 15:00); 13:35 hi 3778.1 fading to 3735, no sweep. Acct #2 flat. Aside.
@@ -1017,6 +1016,7 @@ every hour.**
 03:14 spot 3701.3 - hourly: one-way 15m/1h selloff 3754->3694 (02:55), Asia L 3726 & NY L 3730 accepted below; no level swept+reclaimed. Aside; PDL 3637.82.
 03:50 spot 3688.7 - tripwire #13: prior-wk H 3689.87 is SUPPORT broken from above, not a high swept; new day lo 3688.30 (03:45). Aside; PDL 3637.82.
 04:10 spot 3688.9 - tripwire #14: OUTSIDE 21-03 entry gate; 5m grinding flat at day lo 3688.21 (04:00), no reclaim of any level. Aside; PDL 3637.82.
+04:14 spot n/a - hourly: OUTSIDE 21-03 entry gate, 04:10 read 4 min old; no TV pull, quota kept for NFP. Flat 0/0. Aside; PDL 3637.82.
 ```
 
 ---
