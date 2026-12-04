@@ -93,8 +93,8 @@ ACCOUNT:          >>> FRESH $100,000. ACCOUNT #2. HIS WORDS 3 Dec: "this is
                   10:15 when a +2.39R open was given back to a full stop.
                   THE EXIT RULE exists because of that. Read it before you
                   manage anything.
-LAST_RUN_UTC:     2026-12-04 14:14 (hourly; no TV pull - day >=110% ADR room veto stands to 23:00 roll; aside)
-SPOT_AT_LAST_RUN: 3712.5 (5m 13:55 forming). NFP 15m 13:30 O3639.20 H3713.72 L3638.13 C3710.06. Day 12-04 range 3630.72-3754.54 (123.8 = 110% ADR).
+LAST_RUN_UTC:     2026-12-04 14:33 (NY-open run; 1 TV 5m pull; aside - trig B chase fails freshness, trig A not hit)
+SPOT_AT_LAST_RUN: 3725.6 (5m 14:30 forming O3716.51 H3729.34). 15m 14:15 C3716.41 L3706.95. NY H 3731.38 (14:10) L 3706.36. UMich 15:00.
 OPEN_POSITION:    none
 FLIP_WIRE:        PROVEN 2026-12-04 10:20 close 3642.99 (issue #37, flip UP,
                   broke 3642.65, ends 16.3pt DOWN leg). Relay api/desk-tripwire.js
@@ -1104,7 +1104,6 @@ which the next run reads anyway. **Do not re-derive the day's levels into prose
 every hour.**
 
 ```
-09:05 spot n/a - tripwire #29 doorbell (Asia L reclaim): day range 110% ADR = ROOM veto; stop ~10<band. No TV pull, quota kept for NFP. Aside.
 09:14 spot n/a - hourly: day range >=110% ADR = ROOM veto all day (range only grows); no TV pull, quota kept for NFP 13:30. Flat 0/0. Aside.
 09:35 spot n/a - tripwire #30 doorbell: day range >=110% ADR = ROOM veto all day; no TV pull, quota kept for NFP 13:30. Flat 0/0. Aside.
 09:40 spot n/a - tripwire #31 doorbell (PDL reclaim, ~4pt stop<band): day range >=110% ADR = ROOM veto; no TV pull, quota kept for NFP. Aside.
@@ -1128,6 +1127,7 @@ every hour.**
 13:42 spot 3713.4 - NFP +66 spike to 3713.7 mid-range (<day H 3754.5, PDH 3778.1), no structural sweep; 1st 15m unclosed; 110% ADR. Aside.
 13:57 spot 3712.5 - NFP 15m C3710.1: L3638.1 held PDL 3637.8, H3713.7 far below Asia H 3754.5; neither sweep nor acceptance, mid-range, 110% ADR. Aside.
 14:14 spot n/a - hourly: day >=110% ADR = ROOM veto until 23:00 roll; no TV pull, quota kept. Flat 0/0. Aside.
+14:33 spot 3725.6 - NY open: LIVE_WATCH trig B printed (14:20 L3706.96, 14:25 C3716.41) but market now 3725.6 = 27pt stop to 3698.7 >26.82 fresh fail; trig A (5m C>3731.38+hold) not hit; no structural NY sweep; UMich 15:00. Flat 0/0. Aside.
 ```
 
 ---
