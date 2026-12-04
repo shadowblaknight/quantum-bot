@@ -79,7 +79,22 @@ def load_ctx(name):
 
 def resample(bars, minutes):
     """Aggregate from 5m. UTC-midnight anchored - see bt/tf.py's docstring
-    for why this must NOT be 'fixed' to the 23:00 broker roll."""
+    for why this must NOT be 'fixed' to the 23:00 broker roll.
+
+    ⚠ THE CALLER MUST SET b['_i'] = i ON EVERY 5m BAR FIRST. i5 is derived
+    from it, and i5 is how a signal from this timeframe lands back on a 5m
+    bar. This used to default to 0 when _i was missing: every aggregated
+    bar then claimed to close on 5m bar 0, so any policy or signal keyed on
+    i5 simply never fired and reported a clean, believable ZERO. It cost a
+    whole exit study on 4 Dec 2026 - the same silent-zero that hid
+    clock_long. It now raises instead. A harness that cannot fire must say
+    so, not return a number.
+    """
+    if bars and '_i' not in bars[0]:
+        raise ValueError(
+            "resample(): bars have no '_i'. Set b['_i'] = i on every 5m bar "
+            "before resampling, or i5 is meaningless and anything keyed on "
+            "it silently never fires.")
     width = minutes * 60
     out = []
     cur = None

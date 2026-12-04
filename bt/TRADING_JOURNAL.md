@@ -144,6 +144,73 @@ WEEKEND_GAP:      ★★ MEASURED 4 Dec on the 22-yr vault, 1,197 breaks.
                   trade 0.51% below the prior close at some point. That is
                   ordinary stop risk, bounded at 1R. The 2.1% tail is the
                   only part that is not bounded.
+EXIT_RULE:        ★★ ARM 1.5R. MEASURED 4 Dec, bt/lab/override_cost.py:
+                  506 prior-day-level breaks, 563 weekdays, BOTH
+                  directions, stop 1.5xATR14(15m), 24h horizon, costs in.
+                  >>> BELOW +1.5R OF OPEN PROFIT THERE IS NO EXIT BUT THE
+                  STOP AND THE TARGET. No structure read, no premise
+                  death, no level, nothing. At or above +1.5R, judgement
+                  governs exactly as he said on 3 Dec, and it is nearly
+                  free. That boundary is the whole rule.
+                  >>> UNARMED, A PREMISE EXIT IS THE MOST EXPENSIVE THING
+                  I HAVE MEASURED MYSELF DOING (target 2.5R):
+                    policy                R/tr   P(pass)   paired vs HOLD
+                    A hold              +0.0486   16.7%       baseline
+                    B 5m < LEVEL @ 0.0  -0.0158    7.6%    -0.0644 *DESK*
+                    C 15m < LEVEL @ 0.0 -0.0205    9.2%    -0.0691
+                    E 15m < MINE @ 0.0  +0.0144   12.7%    -0.0343
+                    B 5m < LEVEL @ 1.0  +0.0690   14.6%    +0.0204
+                    B 5m < LEVEL @ 1.5  +0.0605   16.1%    +0.0119
+                    G 1h bias @ 1.5     +0.0538   16.8%    +0.0052
+                  Arming 0 -> 1.5R recovers 8.5 of the 9.1 points of
+                  P(pass) the desk's unarmed rule threw away.
+                  >>> ★★ DOSE-RESPONSE, which is why it is believable:
+                  unarmed, P(pass) falls monotonically with the frequency
+                  the exit reads at - 5m 7.6% < 15m 9.2% < 1h 12.0% <
+                  never 16.7% - at BOTH 2.5R and 3.0R. Every one of the
+                  six unarmed premise exits is negative paired against
+                  HOLD in BOTH eras at 2.5R. No single t clears 2: the
+                  ORDERING is the evidence, not any one cell.
+                  >>> ★★★ AND HERE IS THE DEEPEST ONE. B armed at 1.0R has
+                  the BEST R/trade in the entire study (+0.0690 against
+                  hold's +0.0486, paired +0.0204) AND STILL LOSES 2.1
+                  POINTS OF P(pass). Smaller losses, higher mean, lower
+                  P(pass). Why: P(pass) needs +2.5R inside ~5 trades, so
+                  it needs a TAIL, not a good average. Cutting converts
+                  full targets into +1R exits - win rate 34.6% -> 31.6%.
+                  ★ AT 4% RISK ON A DEADLINE I AM NOT MAXIMISING AVERAGE
+                  R, I AM MAXIMISING THE CHANCE OF A TAIL. Any rule that
+                  trades tail for average LOSES even when its R/trade is
+                  the best on the board. This also kills the metric
+                  [[bias-flip-exit]] left me: the policy with the SMALLEST
+                  average loss (B@0.0, -0.65 vs -1.14, 24% full stops vs
+                  100%) has the LOWEST P(pass) of all. Judge an exit on
+                  the FUTURETEST. Not R/trade, not avg loss, not win rate.
+                  >>> HIS 3 DEC RULE IS INTACT AND THIS IS WHY. The trade
+                  that taught it to him had reached **+2.39R** - deep in
+                  the armed zone, where banking on a structure flip costs
+                  0 to 1 point and he was right to demand it. The desk's
+                  19:37 override fired on a trade whose best open profit
+                  was **+0.44R** - the unarmed zone, where the same read
+                  halves P(pass). Same rule, opposite answers, and the
+                  thing that separates them is ARMING, which neither of us
+                  had measured. Not a compromise - a boundary in the data.
+                  >>> THE ONE FREE EARLY EXIT: a 1h-or-slower bias flip
+                  armed at 1.5R (+0.0052, t+1.26, P(pass) 16.8% vs 16.7%).
+                  Fires 4 times in 506. Plus physics: daily limit, weekend
+                  gap [[WEEKEND_GAP]], session close.
+                  >>> ★ THE NULL REPRODUCES [[invalidation-exit-dead]] ON A
+                  NEW SETUP: for 15m < LEVEL the hash-DISPLACED level pays
+                  BETTER than the real one (+0.0004 vs -0.0205). No level
+                  policy beats its null by more than 1.0 sd. The level
+                  carries no structural information here either - so what
+                  the arming fixes is not a better level read, it is
+                  simply NOT CUTTING TRADES THAT HAVE NOTHING TO PROTECT.
+                  >>> EVIDENCE, NOT A GATE: hold pays LONG +0.1255 (t+1.25)
+                  / SHORT -0.0474, and every unarmed premise exit makes the
+                  SHORT side worse (B short -0.1725, t-2.29). The cost
+                  concentrates in trend: 2026 cells -0.15 vs -0.01 in
+                  2024-25.
 THE_FOUR_LINES:   ★ The only thing required before an entry. Write all four
                   in the entry note or do not take the trade:
                     1. what the trade is, and why NOW
@@ -891,6 +958,42 @@ stop. A bank level set near the high-water mark of the trade you already saw
 is hindsight, not a rule. **+2.0R fires with room to spare.**
 
 ### THE RULE IS: THERE IS NO EXIT NUMBER. YOU WATCH, AND YOU DECIDE.
+
+> ## ★★ AMENDED 4 Dec, AFTER IT COST $1,036: **ARM 1.5R FIRST.**
+>
+> **His rule above is intact and it was never the problem. The missing
+> variable was WHEN judgement is allowed to speak.** The trade that taught
+> him this rule had reached **+2.39R**. On 4 Dec the 19:37 run invoked this
+> same rule to close a trade whose best open profit was **+0.44R**, on a 5m
+> close back under PDH, 25 minutes after entry — and my written invalidation
+> had not fired. Price then printed 3789.81 and closed the week at 3784.18.
+>
+> `bt/lab/override_cost.py`, 506 prior-day-level breaks over 563 weekdays,
+> both directions, stop-before-target, costs charged, displaced-level nulls:
+>
+> | when judgement may close | R/trade | **P(pass)** |
+> |---|---|---|
+> | never (stop/target only) | +0.0486 | **16.7%** |
+> | on a 1h close, unarmed | +0.0084 | 12.0% |
+> | on a 15m close, unarmed | −0.0205 | 9.2% |
+> | **on a 5m close, unarmed — what the desk did** | −0.0158 | **7.6%** |
+> | on a 5m close, **armed at +1.5R** | +0.0605 | 16.1% |
+> | 1h bias flip, **armed at +1.5R** | +0.0538 | **16.8%** |
+>
+> **BELOW +1.5R OF OPEN PROFIT THERE IS NO EXIT BUT THE STOP AND THE
+> TARGET.** No structure read, no premise death, no level, no "three turn
+> signals together". At or above +1.5R, you watch and you decide, exactly as
+> he wrote it — there it costs between nothing and one point of P(pass).
+> Unarmed it costs **nine**.
+>
+> ★ **And the trap inside it:** the 5m rule armed at **1.0R** has the best
+> R/trade in the whole study (+0.0690, better than holding) and *still*
+> loses 2.1 points of P(pass). At 4% risk on a deadline I am not maximising
+> average R — I am maximising the chance of a **tail**. Cutting trades
+> converts full targets into +1R exits (win rate 34.6% → 31.6%). **Judge
+> every exit on the futuretest, never on R/trade, average loss or win rate.**
+>
+> See `EXIT_RULE` in STATE for the full table, the era split and the nulls.
 
 **His correction, 3 Dec, and it overrides the +2.0R version I wrote this
 morning:** *"exit has not to be a rule because structure can shift any time
