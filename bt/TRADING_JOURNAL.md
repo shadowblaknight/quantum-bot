@@ -68,9 +68,8 @@ ACCOUNT:          >>> FRESH $100,000. ACCOUNT #2. HIS WORDS 3 Dec: "this is
                   10:15 when a +2.39R open was given back to a full stop.
                   THE EXIT RULE exists because of that. Read it before you
                   manage anything.
-LAST_RUN_UTC:     2026-12-04 13:31 (tripwire #44; no TV pull; aside - 110% ADR room veto, NFP bar)
-SPOT_AT_LAST_RUN: 3638.2 (5m 13:20 forming). Day 12-04 range so far 3630.72-3754.54 (123.8 = 110% ADR).
-MARKET:           open. DESK IS LIVE on the new account.
+LAST_RUN_UTC:     2026-12-04 13:42 (NFP watch run; 1 TV pull 5m x600 + tf.py; aside - spike mid-range, no structural sweep, 110% ADR)
+SPOT_AT_LAST_RUN: 3713.4 (5m 13:40 forming). NFP 13:30 bar 3639.2->3705.5 (+66). Day 12-04 range 3630.72-3754.54 (123.8 = 110% ADR).
 OPEN_POSITION:    none
 FLIP_WIRE:        PROVEN 2026-12-04 10:20 close 3642.99 (issue #37, flip UP,
                   broke 3642.65, ends 16.3pt DOWN leg). Relay api/desk-tripwire.js
@@ -1030,7 +1029,6 @@ which the next run reads anyway. **Do not re-derive the day's levels into prose
 every hour.**
 
 ```
-08:25 spot n/a - tripwire #26 doorbell: day range 110% ADR = ROOM veto all day; no TV pull, quota kept for NFP 13:30. Flat 0/0. Aside.
 08:55 spot n/a - tripwire #27 doorbell: day range 110% ADR = ROOM veto all day; no TV pull, quota kept for NFP 13:30. Flat 0/0. Aside.
 08:56 spot n/a - tripwire #28 doorbell: day range 110% ADR = ROOM veto all day; no TV pull, quota kept for NFP 13:30. Flat 0/0. Aside.
 09:05 spot n/a - tripwire #29 doorbell (Asia L reclaim): day range 110% ADR = ROOM veto; stop ~10<band. No TV pull, quota kept for NFP. Aside.
@@ -1054,6 +1052,7 @@ every hour.**
 13:20 spot 3638.2 - tripwire #42: 13:10 low 3631.12 held above day L 3630.72, no real sweep; 110% ADR room veto. Flat 0/0. Aside.
 13:25 spot n/a - tripwire #43 doorbell (PDL reclaim, ~8.6pt stop<band): day >=110% ADR = ROOM veto; NFP 13:30; no TV pull. Flat 0/0. Aside.
 13:31 spot n/a - tripwire #44 doorbell (PDL reclaim, ~7.9pt stop<band): day >=110% ADR = ROOM veto; NFP bar; no TV pull. Flat 0/0. Aside.
+13:42 spot 3713.4 - NFP +66 spike to 3713.7 mid-range (<day H 3754.5, PDH 3778.1), no structural sweep; 1st 15m unclosed; 110% ADR. Aside.
 ```
 
 ---
