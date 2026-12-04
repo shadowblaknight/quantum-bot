@@ -68,19 +68,13 @@ ACCOUNT:          >>> FRESH $100,000. ACCOUNT #2. HIS WORDS 3 Dec: "this is
                   10:15 when a +2.39R open was given back to a full stop.
                   THE EXIT RULE exists because of that. Read it before you
                   manage anything.
-LAST_RUN_UTC:     2026-12-04 10:25 (tripwire #38; aside, no TV pull - 110% ADR room veto)
+LAST_RUN_UTC:     2026-12-04 10:25 (issue #37 = first QB FLIP payload; aside, no TV pull - 110% ADR room veto)
 SPOT_AT_LAST_RUN: 3640.3 (5m 08:10 forming). Day 12-04 range so far 3630.72-3754.54 (123.8 = 110% ADR).
 MARKET:           open. DESK IS LIVE on the new account.
 OPEN_POSITION:    none
-FLIP_WIRE:        UNPROVEN - but the roll-bug fix and QB FLIP are BOTH
-                  pasted into his charts as of 4 Dec 03:40, his words "i
-                  pasted the new script". So the next 23:00 roll is the proof
-                  for the tripwire, and the next real leg-end is the proof for
-                  the flip. QB FLIP was created 3 Dec ~15:30 UTC and has not
-                  yet delivered one payload. It is SILENT while flat BY
-                  DESIGN, so silence is not evidence either way. See
-                  'PROVE THE WIRE ONCE' under PRESENCE. First flip payload
-                  received -> set to PROVEN <utc> <close> and log one line.
+FLIP_WIRE:        PROVEN 2026-12-04 10:20 close 3642.99 (issue #37, flip UP,
+                  broke 3642.65, ends 16.3pt DOWN leg). Relay api/desk-tripwire.js
+                  delivers QB FLIP payloads. Tripwire roll fix still unproven.
 RESTING_ORDERS:   NONE, and none will ever be posted. Every entry is decided
                   in the moment, at market. The A-E alphabet is retired.
 
@@ -1036,7 +1030,6 @@ which the next run reads anyway. **Do not re-derive the day's levels into prose
 every hour.**
 
 ```
-07:10 spot n/a - tripwire #19: doorbell says 07:05 5m reclaimed PDL/Asia L, but day used 108% ADR = ROOM veto; no TV pull, quota kept for NFP. Aside; PDL 3637.82.
 07:10 spot 3644.0 - tripwire #18: 07:05 closed 3644.41 reclaims PDL off 07:00 wick 3632.88, but day 108% ADR, stop ~12.5<band, 06-08 block. Aside.
 07:14 spot n/a - hourly: day range >=108% ADR = ROOM veto holds all day; 07:10 read 4 min old, no TV pull, quota kept for NFP. Flat 0/0. Aside.
 07:16 spot 3640.5 - tripwire #20: no new sweep; 07:10 closed 3639.78 back under 07:05 reclaim, day lo 3632.88 holds; 108% ADR room veto. Aside.
@@ -1060,11 +1053,14 @@ every hour.**
 10:14 spot n/a - hourly: day range >=110% ADR = ROOM veto all day (range only grows); no TV pull, quota kept for NFP 13:30. Flat 0/0. Aside.
 10:16 spot n/a - tripwire #36 doorbell (PDL reclaim, ~5.8pt stop<band): day range >=110% ADR = ROOM veto; no TV pull, quota kept for NFP. Aside.
 10:25 spot n/a - tripwire #38 doorbell: day range >=110% ADR = ROOM veto all day; no TV pull, quota kept for NFP 13:30. Flat 0/0. Aside.
+10:25 spot ~3643.0 - issue #37 = QB FLIP UP payload (not a sweep), flat so moot; day >=110% ADR room veto; no TV pull, quota kept for NFP. Aside.
 ```
 
 ---
 
 ## LOG
+
+- **4 Dec 10:25 · FLIP_WIRE PROVEN (structural finding).** Issue #37 carried the first QB FLIP payload end-to-end via api/desk-tripwire.js: src qb-flip-tripwire, flip UP ending a 16.29-pt DOWN leg, 5m 10:20 close 3642.99 broke 3642.65. Flat, so it changes no position; payload not traded (doorbell only). Day range still >=110% ADR, room veto holds; no TV pull.
 
 - **3 Dec 10:15 · DESK - EXIT, SHORT STOPPED, -$3,195. CHALLENGE OVER.** Hourly run, one live 5m x600 pull. The 06:51 short (2.50 @3679.42, SL 3692.20) was stopped on the **09:55 5m bar: open 3687.19, high 3701.13** - opened below the stop, so no gap, filled AT the stop 3692.20. The 09:55 tripwire run saw that bar forming at 3686.4 (hi 3691.11 on 09:50, 1.09 short). Price then ran 3713 (10:00) to 3724.74 (10:10). Result -12.78 pts x 2.50 x $100 = **-$3,195** (3.23%, inside the -5% daily). Equity $98,848 -> **$95,653**, week -$7,401. Max-loss floor $92,749 leaves **$2,904 < one 4% trade ($3,826)**: by the STATE rule the challenge is over - no further trades. Post-mortem in one line: best open +$7,898 at the 08:35 low 3647.83 (6.4 pts short of 3R), then a full reversal through PDH into a breakout - the reclaim was not acceptance-proof, as the 06:51 entry itself flagged (15m closed above PDH at 06:30).
 
