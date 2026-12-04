@@ -22,7 +22,11 @@ LAST_RUN_UTC:     2026-12-04 03:14 (hourly; aside)
 SPOT_AT_LAST_RUN: 3701.3 (5m 03:10 forming). Day 12-04 range so far 3694.12-3754.54 (60.4 = 54% ADR).
 MARKET:           open. DESK IS LIVE on the new account.
 OPEN_POSITION:    none
-FLIP_WIRE:        UNPROVEN - QB FLIP was created 3 Dec ~15:30 UTC and has not
+FLIP_WIRE:        UNPROVEN - but the roll-bug fix and QB FLIP are BOTH
+                  pasted into his charts as of 4 Dec 03:40, his words "i
+                  pasted the new script". So the next 23:00 roll is the proof
+                  for the tripwire, and the next real leg-end is the proof for
+                  the flip. QB FLIP was created 3 Dec ~15:30 UTC and has not
                   yet delivered one payload. It is SILENT while flat BY
                   DESIGN, so silence is not evidence either way. See
                   'PROVE THE WIRE ONCE' under PRESENCE. First flip payload
@@ -38,6 +42,29 @@ TRADES_TODAY:     0
 LOSERS_TODAY:     0
 NO_TRADE_TODAY:   none for 2026-12-04. But NFP + Unemployment 13:30 UTC and
                   UMich 15:00: no entry into the first spike, let it settle.
+NFP_COVERAGE:     ★ He asked for this personally ("watch for nfp"), and the
+                  hourly schedule left 13:25 -> 14:14 UNCOVERED - 49 minutes
+                  across the whole spike. THREE one-shot runs were armed at
+                  03:40 to close it. Today's looks, in order:
+                    13:14  hourly        16 min before the print
+                    13:25  pre-data      5 min before (this one fires on time)
+                    13:30  *** NFP + UNEMPLOYMENT ***
+                    13:42  one-shot      13:30+13:35 5m bars CLOSED
+                    13:57  one-shot      first 15m bar after the print CLOSED
+                                         <- THE structural read: sweep or
+                                         acceptance. The 15m decides, not the 5m.
+                    14:14  hourly
+                    14:30  NY cash open
+                    14:33  one-shot      NY open, UMich 27 min out
+                    15:00  UMich    15:14 hourly
+                  ⚠ EACH of those runs reads STATE FIRST. If OPEN_POSITION is
+                  not none, the job is to MANAGE it, not to hunt a second one.
+                  If LOSERS_TODAY >= 1 the day is over - at 4% a second loss
+                  breaches the -5% daily limit. No revenge trade.
+                  ⚠ Standing aside is the EXPECTED output of most of these.
+                  A run that stands aside with a reason did its job. The runs
+                  exist so that a 15-minute trade CAN be seen, not so that one
+                  gets manufactured.
 DATA_CACHE (12-04, pulled 23:05 3 Dec):
                   ADR14 112.75 (weekdays) -> MAX_STOP 28.19.
                   PDH 3778.11 (12-03 13:35)  PDL 3637.82 (12-03 day, 23:00 roll)
