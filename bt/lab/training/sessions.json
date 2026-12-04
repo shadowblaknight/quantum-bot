@@ -150,30 +150,76 @@
  },
  "s009": {
   "id": "s009",
-  "state": "open",
+  "state": "passed",
   "offset": -638.44,
   "created": "2026-12-04T05:11:03.558903Z",
   "steps": 0,
-  "decision": null,
+  "decision": {
+   "side": 0,
+   "why": "Mid-range chop with no level in play. Day used 85% of ADR 37.55 (range 32.02), price sat at the round 2000.00 after a 10-hour balance between 1993.89 and 2007.06, 15m ranges compressing to 0.81-1.15 against ATR15 2.94. The only mechanical trade is a stop-entry above today's high 2007.06, and the GEOMETRY kills it: nearest real target is PDH 2017.02 = +1.1R, while 2.5R needs 2028.5 - more range than the day has left. Not a 'no setup' pass: a measured 'the setup cannot pay' pass.",
+   "at": "2026-12-04T21:31:03.877739Z"
+  },
   "events": []
  },
  "s010": {
   "id": "s010",
-  "state": "open",
+  "state": "expired",
   "offset": -2350.2,
   "created": "2026-12-04T05:11:03.558903Z",
-  "steps": 0,
-  "decision": null,
-  "events": []
+  "steps": 1,
+  "decision": {
+   "side": -1,
+   "entry": 4343.1,
+   "stop": 4354.2,
+   "stop_pts": 11.099999999999454,
+   "lots": 2.5,
+   "risk_usd": 2775.0,
+   "trigger": "stop",
+   "expire": 3,
+   "why": "Trend-day continuation, the one setup type my blind reps say works for me. Today ran 2099.39 -> 1993.20 (106 pt) with LOWER HIGHS on every 4h bar: 2099/2056/2046/2051/2023/2001. Price has coiled 1999-2001 for an hour directly above today's low and the bounce off that low is FADING (2003.83, 2001.12, 2000.18, 2001.01) - no reclaim anywhere. Resting stop-entry below 1993.20 so I take the break and nothing else.",
+   "wrong": "A reclaim above 2004.00 - the high of the post-low bounce. If price takes the low and then trades back over the bounce high, the break failed and I am in a range, not a trend.",
+   "pays": "Risk 11.1 pt = 1.76x ATR15 6.31, so the stop sits OUTSIDE the noise that killed s001 and s003. 1R 1981.80, 2R 1970.70, 2.5R 1965.15. Hourly ranges have run 12-15 pt, so 1-2R is the realistic read and 2.5R needs acceleration.",
+   "worth": "Yes but graded B-: 117% of ADR 90.89 is already used and it is 20:15 UTC with maybe 1.5-2h of liquid tape left. Against that - a one-way distribution day coiling at its low is the cleanest continuation shape on offer, the stop is tight and structural, and the stop-entry means I pay nothing if the break never comes. I am NOT fading anything here, which is what cost me 2.79R across 4 reps.",
+   "at": "2026-12-04T21:32:00.592750Z"
+  },
+  "events": [],
+  "live_stop": 4354.2,
+  "filled": false,
+  "result_R": 0.0,
+  "result_usd": 0.0
  },
  "s011": {
   "id": "s011",
-  "state": "open",
+  "state": "cancelled",
   "offset": -1318.48,
   "created": "2026-12-04T05:11:03.558903Z",
-  "steps": 0,
-  "decision": null,
-  "events": []
+  "steps": 4,
+  "decision": {
+   "side": 1,
+   "entry": 3321.58,
+   "stop": 3312.38,
+   "stop_pts": 9.199999999999818,
+   "lots": 2.5,
+   "risk_usd": 2300.0,
+   "trigger": "stop",
+   "expire": 24,
+   "why": "Continuation, through a level, with room. D-1 ran 1964.24 -> 2002.62 and closed 1999.07. Today swept its own low to 1991.52 at 14:00 and BOUGHT it, then printed six consecutive higher lows into the prior-day high: 1994.66 / 1994.41 / 1995.77 / 1996.09 / 1999.29 / 2000.28 / 2000.11 / 1999.66. Resting stop-entry above PDH 2002.62 and today's 15:15 poke 2002.97. This is the prior-day-level break I measured 506 times in override_cost.py, and LONG is the side that pays on it (+0.1255 R/tr at 2.5R, +0.1825 at 3R).",
+   "wrong": "A 15m CLOSE back below 1999.29 - the lowest of the six higher lows. That breaks the sequence that is the whole reason for the trade, and it sits 5.4 pt ABOVE the stop on purpose so judgement gets to act before price does.",
+   "pays": "Risk 9.2 pt = 1.70x ATR15 5.40, OUTSIDE the noise. Stop 1993.90 goes under the 14:30 swing low 1994.41 that began the sequence. 1R 2012.30, 2R 2021.50, 2.5R 2026.10 - which would make the day 1991.52 -> 2026.10 = 34.6 pt = 76% of ADR 45.39, well inside normal when only 45% is used so far. I rejected the tighter 4.6 pt version precisely because it is INSIDE the 15m ATR, which is how s001 and s003 died.",
+   "worth": "Yes, and the honest flag is that LONG is my WORST side on record: 0-for-3, -1.088 R/trade. I am taking it anyway because the read and the measurement both point the same way, not despite them - and I am naming the bias so it is a choice, not a blind spot. ARM 1.5R: below +1.5R of open profit the only exit is 1993.90 or the target. No premise reads, no 5m closes, nothing - that override cost ,036 yesterday. The one caveat: 1R sits at today's high 2011.76, so there is resistance between entry and 1R.",
+   "at": "2026-12-04T21:34:03.755560Z"
+  },
+  "events": [
+   {
+    "t": "2026-12-04T21:34:56.603081Z",
+    "exit": 3317.41,
+    "why": "PULLING the resting order: its written premise is dead. The trade was six consecutive higher lows into PDH 2002.62; price broke that sequence at 16:40 (low 1993.59, under the 1999.29 line I wrote) and came within 0.31 pt of my stop. The order is still 60 min from expiry and price is recovering 1994.43 -> 1998.93, so it COULD still fill at 2003.10 - but that would be a V-reclaim-through-PDH setup, which is NOT the trade I wrote down, and sweep-then-buy is a family I have already measured as negative. Pre-commitment cuts both ways: I do not tighten an exit in flight, and I do not let an order fill on a reason that no longer exists."
+   }
+  ],
+  "live_stop": 3312.38,
+  "filled": false,
+  "result_R": 0.0,
+  "result_usd": 0.0
  },
  "s012": {
   "id": "s012",

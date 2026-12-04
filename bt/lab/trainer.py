@@ -264,7 +264,10 @@ def cmd_decide(args):
         'side': side, 'entry': args.entry, 'stop': args.stop,
         'stop_pts': stop_pts, 'lots': round(lots, 2),
         'risk_usd': round(lots * stop_pts * PT, 2),
-        'trigger': trig, 'expire': getattr(args, 'expire', 24) or 24,
+        'trigger': trig,
+        # stored in 5m BARS; the flag is in MINUTES so the unit is
+        # stated at the call site and cannot be guessed wrong again.
+        'expire': max(1, (getattr(args, 'expire_min', 120) or 120) // 5),
         'why': args.why, 'wrong': args.wrong, 'pays': args.pays,
         'worth': args.worth,
         'at': dt.datetime.utcnow().isoformat() + 'Z'}
@@ -281,6 +284,12 @@ def cmd_decide(args):
     print('  3R would pay $%s   5R $%s'
           % (format(int(3 * dd['risk_usd']), ','),
              format(int(5 * dd['risk_usd']), ',')))
+    if not s['filled']:
+        # STATE THE ORDER'S LIFE BACK. A resting order that quietly dies is
+        # indistinguishable from a setup that never came - 4 Dec 2026 I gave
+        # one 15 minutes by accident and could not tell which had happened.
+        print('  %s-entry RESTING for %d min (%d bars) then it dies'
+              % (trig.upper(), dd['expire'] * 5, dd['expire']))
     print('  committed. now: trainer.py step %s' % args.id)
     return 0
 
@@ -419,6 +428,22 @@ def cmd_exit(args):
     book, truth = _load(BOOK, {}), _load(TRUTH, {})
     s, t = book[args.id], truth[args.id]
     d = s['decision']
+    # ⚠ AN UNFILLED ORDER IS NOT A POSITION. This used to book a P&L from
+    # the entry price against the current price on a trade that never
+    # existed - 4 Dec 2026 it charged me -0.56 R / -$1,292 for pulling a
+    # resting stop-entry that had never triggered. Pulling a live order is
+    # a legitimate decision (its written premise died), and its honest
+    # outcome is the same as an expiry: ZERO. Scored, logged, no P&L.
+    if not s.get('filled'):
+        s['state'] = 'cancelled'
+        s['result_R'] = 0.0
+        s['result_usd'] = 0.0
+        s['events'].append({'t': dt.datetime.utcnow().isoformat() + 'Z',
+                            'cancel': True, 'why': args.why})
+        _save(BOOK, book)
+        print('%s ORDER PULLED while unfilled -> 0.00 R. Never a position, '
+              'so no P&L. Logged as a decision.' % args.id)
+        return 0
     i = t['i'] + s['steps'] * STEP_BARS
     px = bars[min(i, len(bars) - 1)]['c']
     risk = d['stop_pts']
@@ -441,6 +466,9 @@ def cmd_score(args):
     done = [s for s in book.values()
             if s['state'] in ('stopped', 'exited')]
     expired = [s for s in book.values() if s['state'] == 'expired']
+    # pulled while still unfilled: a real decision, zero P&L
+    cancelled = [s for s in book.values()
+                 if s['state'] == 'cancelled']
     pending = [s for s in book.values() if s['state'] == 'pending']
     passed = [s for s in book.values() if s['state'] == 'passed']
     live = [s for s in book.values() if s['state'] == 'open' and s['decision']]
@@ -450,9 +478,9 @@ def cmd_score(args):
     print('=' * 60)
     print('MY TRACK RECORD - decisions I made blind, not a backtest')
     print('=' * 60)
-    print('  traded %d   passed %d   expired unfilled %d   pending %d   '
+    print('  traded %d   passed %d   pulled %d   expired %d   pending %d   '
           'live %d   unseen %d'
-          % (len(done), len(passed), len(expired), len(pending), len(live),
+          % (len(done), len(passed), len(cancelled), len(expired), len(pending), len(live),
              len(undec)))
     if rs:
         print('  total   %+.2f R' % st['tot'])
@@ -490,7 +518,8 @@ def main(argv):
     dd.add_argument('--stop', type=float, required=True)
     dd.add_argument('--trigger', choices=['market', 'limit', 'stop'],
                     default='market')
-    dd.add_argument('--expire', type=int, default=24)
+    dd.add_argument('--expire-min', dest='expire_min', type=int,
+                    default=120, help='minutes the resting order lives (default 120). MINUTES, not bars and not hours - 4 Dec 2026 I passed 3 meaning hours, got a 15-minute order, and lost the rep.')
     for f in ('why', 'wrong', 'pays', 'worth'):
         dd.add_argument('--' + f, default='')
     pp = sub.add_parser('pass'); pp.add_argument('id')
