@@ -18,8 +18,8 @@ ACCOUNT:          >>> FRESH $100,000. ACCOUNT #2. HIS WORDS 3 Dec: "this is
                   10:15 when a +2.39R open was given back to a full stop.
                   THE EXIT RULE exists because of that. Read it before you
                   manage anything.
-LAST_RUN_UTC:     2026-12-04 03:14 (hourly; aside)
-SPOT_AT_LAST_RUN: 3701.3 (5m 03:10 forming). Day 12-04 range so far 3694.12-3754.54 (60.4 = 54% ADR).
+LAST_RUN_UTC:     2026-12-04 03:50 (tripwire #13; aside)
+SPOT_AT_LAST_RUN: 3688.7 (5m 03:50 forming). Day 12-04 range so far 3688.30-3754.54 (66.2 = 59% ADR).
 MARKET:           open. DESK IS LIVE on the new account.
 OPEN_POSITION:    none
 FLIP_WIRE:        UNPROVEN - but the roll-bug fix and QB FLIP are BOTH
@@ -861,7 +861,6 @@ which the next run reads anyway. **Do not re-derive the day's levels into prose
 every hour.**
 
 ```
-09:55 spot 3686.4 - tripwire #5, SHORT open: 09:50 hi 3691.11 < SL 3692.20 (1.09 short), lo 3647.83 > 3R. Hold, -$1,754 open.
 10:15 spot 3716.0 - SHORT STOPPED: 09:55 bar hi 3701.13 > SL 3692.20, -$3,195. Budget $2,904 < 1 trade: CHALLENGE OVER. Desk shut.
 11:15 spot n/a - CHALLENGE OVER (budget $2,904 < $3,826 risk) + 1 loss today; no TV pull, quota saved. Flat. Aside.
 12:15 spot n/a - CHALLENGE OVER (budget $2,904 < $3,826 risk) + 1 loss today; no TV pull, quota saved. Flat. Aside.
@@ -885,6 +884,7 @@ every hour.**
 02:12 spot 3726.1 - tripwire #12: 02:05 wick 3723.51 under Asia L 3726.48 but closed 3726.45, below; no reclaim, 02:10 below. Aside.
 02:14 spot 3726.0 - hourly: 02:10 forming lo 3722.38 extends under Asia L 3726.48; no close back above, no reclaim. Aside; Asia L 3726.48.
 03:14 spot 3701.3 - hourly: one-way 15m/1h selloff 3754->3694 (02:55), Asia L 3726 & NY L 3730 accepted below; no level swept+reclaimed. Aside; PDL 3637.82.
+03:50 spot 3688.7 - tripwire #13: prior-wk H 3689.87 is SUPPORT broken from above, not a high swept; new day lo 3688.30 (03:45). Aside; PDL 3637.82.
 ```
 
 ---
