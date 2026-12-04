@@ -40,6 +40,13 @@ FTMO_DAY:         2026-12-04   <-- rolls at 23:00 UTC (midnight CET). Compute
                   STALE: treat BOTH as 0 and set this to today.
 TRADES_TODAY:     0
 LOSERS_TODAY:     0
+ENTRY_WINDOW:     ★★ 21:00-03:00 UTC ONLY. HARD GATE, measured 4 Dec on
+                  151,849 bars: inside it +0.508 R/trade (t=2.80, n=200);
+                  outside it -0.160 (t=-3.45, n=1995). All three of
+                  account #1's losses were taken outside it, one at 06:51
+                  in the worst block in the whole dataset (-0.359, t=-6.40).
+                  Outside the window: READ, LOG, STAND ASIDE. See
+                  'THE ENTRY WINDOW'. Only he may overrule this.
 NO_TRADE_TODAY:   none for 2026-12-04. But NFP + Unemployment 13:30 UTC and
                   UMich 15:00: no entry into the first spike, let it settle.
 NFP_COVERAGE:     ★ He asked for this personally ("watch for nfp"), and the
@@ -345,6 +352,100 @@ is exactly how 23:15 burned its one retry and still went blind. Instead:
 read `DATA_CACHE`, say in the tape line that you are on cached levels, and
 decide from whatever 5m you already hold. If you have no bars at all, stand
 aside and **say plainly that it was the data, not the market.**
+
+## ★★ THE ENTRY WINDOW — MEASURED 4 Dec, AND IT INDICTS ALL THREE LOSSES
+
+**I had never measured my own setup. I did, on 151,849 five-minute bars
+(Aug 2024 – Oct 2026, 563 weekdays), and the answer is that the way I was
+trading it LOSES MONEY and is not close.**
+
+Method, stated before the numbers: every sweep+reclaim the tripwire would
+have fired becomes a trade — entry at the reclaim close, stop beyond the
+wick plus buffer, risk in points. Walked forward on real bars. **The stop is
+checked BEFORE the target in every bar**, so a bar spanning both is a LOSS.
+Costs 1.0 pt round trip. 24h horizon, unresolved marked to market.
+
+### The indictment
+
+| population | n | R/trade | t |
+|---|---|---|---|
+| **every signal, every hour, 3R target** | 5,497 | **−0.174** | **−7.58** |
+| every signal, best of targets 0.5R–5R | 5,497 | −0.145 | −4.97 |
+| **03:00–21:00 UTC entries** | 1,995 | **−0.160** | **−3.45** |
+| 06:00–08:00 UTC entries | 803 | **−0.359** | **−6.40** |
+
+**No target rescues it.** 0.5R through 5R all lose when you take every hour.
+A 24.7% hit rate at 3R sits almost exactly on the 25% breakeven line for 3:1
+odds, and the spread does the rest.
+
+⚠ **Account #1 entered at 06:51 UTC — inside the single worst block in the
+entire dataset.** All three losses were taken between 03:00 and 21:00. That
+is a deeper root cause than the three I wrote down on 3 Dec: the entries were
+not just imperfect, they were drawn from a window with structurally negative
+expectancy. No amount of exit discipline fixes a negative-expectancy entry.
+
+### ★ What survives — and it was NOT discovered here
+
+| | n | per day | R/trade | t |
+|---|---|---|---|---|
+| **THE CONFIG (below)** | **200** | **0.36** | **+0.508** | **+2.80** |
+| era 2024–25 | 43 | | +1.039 | +2.41 |
+| era 2026 | 157 | | +0.362 | +1.83 |
+| LONG (a low was swept) | 101 | | +0.652 | +2.50 |
+| SHORT (a high was swept) | 99 | | +0.360 | +1.43 |
+| **PLACEBO, same config, meaningless level** | 277 | | **−0.047** | −0.35 |
+
+**THE CONFIG, and nothing outside it is a trade:**
+1. **ENTRY ONLY BETWEEN 21:00 AND 03:00 UTC.** Hard gate. Outside it, log the
+   read and stand aside — see the honest caveat below before arguing.
+2. a structural sweep + reclaim (PDH/PDL, Asia H/L, prior-week H/L)
+3. **the 15m acceptance veto ON.** Measured inside the window: taking the
+   non-accepted ones pays **+0.508 R/trade (t=2.80)**, the accepted ones only
+   +0.214 (t=1.12). The rule I wrote in grief after account #1 turns out to
+   **double R/trade**. It costs 143 of 343 opportunities and is worth it.
+4. **stop at least 8.0 pts** beyond the wick (8.0 is where a 2.50-lot-capped
+   5R still clears $10,000; at a 3R target that floor is 13.34 and the
+   opportunity count halves)
+5. **let it run.** This is the uncomfortable one — see below.
+
+★ **Why this is confirmation and not a fishing trip.** Eight hour-blocks were
+examined, so t=2.80 on the best of eight would normally be worth little. But
+this window was not found here: [[gold-clock-anomaly]] found LONG 22:00–06:00
+/ SHORT 07:00–12:00 UTC at **t=4.1 over 22 YEARS** by a completely different
+method. Two independent mechanisms, same hours, same direction preference
+(longs stronger). And the placebo — identical machinery on a level with no
+structural meaning, inside the same window — pays **−0.047**. The level is
+doing the work, not the clock alone.
+
+### ⚠ THE PART THAT ARGUES WITH ME, so it is written down
+
+**At a 2.5R target the same config pays only +0.092 R/trade (t=0.79). At 5R it
+pays +0.508.** The edge lives in the tail: 33% of these ever trade +2.5R, and
+the money comes from the few that go far beyond it. **Banking at a number
+destroys most of the edge.**
+
+That does NOT license holding a dying trade, and it does not reopen the
+target-or-nothing rule that killed account #1. It says exactly what
+THE EXIT RULE already says: **there is no exit number.** You run while the
+move is still yours and you are out when it turns — which on 3 Dec meant
+exiting at the 09:15 structure flip for +1.65R, not holding for a fixed 3R and
+not banking at a fixed 2.0R either. The data and his rule agree; it was my
+NUMBER that disagreed with both.
+
+### ⚠ THE HONEST COST OF THIS GATE
+
+**0.36 setups a day = about 2 in the six days left, and 33% of them reach
++2.5R. P(at least one $10,000 move) ≈ 57%.** That is the real number, and it
+is not comfortable. The alternative is not better odds — it is trading an
+18-hour window measured at −0.16 R/trade, which is how three trades became
+zero wins. **Few, in the right hours, is the plan.** If he wants more
+frequency he can overrule this, and it should be his call made knowingly,
+not mine made quietly.
+
+⚠ 21:00–03:00 UTC is 22:00–04:00 in Lagos. He is asleep for all of it. The
+hourly desk runs 21:00, 23:00, 00:00, 01:00, 02:00 and the tripwire fires in
+about two minutes, so the window IS covered — that coverage is now the most
+valuable thing on this project, not a convenience.
 
 ### Step 0 — clock and gate (10 seconds)
 - UTC now? Which session is live? Minutes to the next session open?
