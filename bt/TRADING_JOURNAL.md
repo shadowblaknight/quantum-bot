@@ -93,7 +93,7 @@ ACCOUNT:          >>> FRESH $100,000. ACCOUNT #2. HIS WORDS 3 Dec: "this is
                   10:15 when a +2.39R open was given back to a full stop.
                   THE EXIT RULE exists because of that. Read it before you
                   manage anything.
-LAST_RUN_UTC:     2026-12-04 17:45 (tripwire #49, 1 TV pull; aside - QB FLIP DOWN, no sweep; day 126% ADR room veto)
+LAST_RUN_UTC:     2026-12-04 18:14 (hourly, 0 TV pulls, cached; aside. Prior: 17:45 tripwire #49, 1 TV pull; aside - QB FLIP DOWN, no sweep; day 126% ADR room veto)
 SPOT_AT_LAST_RUN: 3760.7 (17:40 forming). NY H 3773.32 @17:20 - PDH 3778.11 still UNTAKEN (no sweep).
                   17:35 C3760.35 broke 3762.85 = 5m flip down off the NY high. Day 3630.72-3773.32
                   = 142.6 = 126% ADR14 112.75. PDL taken 08:00. 1h 16:00 bull impulse C3766.59.
@@ -1116,7 +1116,6 @@ which the next run reads anyway. **Do not re-derive the day's levels into prose
 every hour.**
 
 ```
-10:16 spot n/a - tripwire #36 doorbell (PDL reclaim, ~5.8pt stop<band): day range >=110% ADR = ROOM veto; no TV pull, quota kept for NFP. Aside.
 10:25 spot n/a - tripwire #38 doorbell: day range >=110% ADR = ROOM veto all day; no TV pull, quota kept for NFP 13:30. Flat 0/0. Aside.
 10:25 spot ~3643.0 - issue #37 = QB FLIP UP payload (not a sweep), flat so moot; day >=110% ADR room veto; no TV pull, quota kept for NFP. Aside.
 10:40 spot n/a - tripwire #39 doorbell (Asia L reclaim, ~4.7pt stop<band): day range >=110% ADR = ROOM veto; no TV pull, quota kept for NFP. Aside.
@@ -1140,6 +1139,7 @@ every hour.**
 16:36 spot ~3750.1 (cached) - #48 = same Asia H 3754.54 sweep as #47; day 115% ADR ROOM veto + PDL taken; no TV pull. Flat 0/0. Aside.
 17:14 spot n/a (cached) - hourly: day 3630.7-3760.6 = 115% ADR ROOM veto + PDL taken = two-sided until 23:00; no TV pull. Flat 0/0. Aside.
 17:45 spot 3760.7 - #49 = QB FLIP DOWN off NY H 3773.3 (17:35 C3760.35), not a sweep; PDH 3778.11 untaken; 126% ADR room veto. Aside.
+18:14 spot ~3760.7 (cached) - hourly: day >=126% ADR ROOM veto + PDL taken = two-sided until 23:00; no TV pull. Flat 0/0. Aside.
 ```
 
 ---
