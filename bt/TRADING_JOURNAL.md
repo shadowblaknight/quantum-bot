@@ -68,7 +68,7 @@ ACCOUNT:          >>> FRESH $100,000. ACCOUNT #2. HIS WORDS 3 Dec: "this is
                   10:15 when a +2.39R open was given back to a full stop.
                   THE EXIT RULE exists because of that. Read it before you
                   manage anything.
-LAST_RUN_UTC:     2026-12-04 13:20 (tripwire #42; 1 TV pull 5m x600; aside - 110% ADR room veto)
+LAST_RUN_UTC:     2026-12-04 13:25 (tripwire #43; no TV pull; aside - 110% ADR room veto, NFP 13:30)
 SPOT_AT_LAST_RUN: 3638.2 (5m 13:20 forming). Day 12-04 range so far 3630.72-3754.54 (123.8 = 110% ADR).
 MARKET:           open. DESK IS LIVE on the new account.
 OPEN_POSITION:    none
@@ -1030,7 +1030,6 @@ which the next run reads anyway. **Do not re-derive the day's levels into prose
 every hour.**
 
 ```
-08:14 spot n/a - hourly: day range 110% ADR = ROOM veto all day; 08:10 read 4 min old, no TV pull, quota kept for NFP 13:30. Flat 0/0. Aside.
 08:20 spot n/a - tripwire #25 doorbell: day range 110% ADR = ROOM veto all day; no TV pull, quota kept for NFP 13:30. Flat 0/0. Aside.
 08:25 spot n/a - tripwire #26 doorbell: day range 110% ADR = ROOM veto all day; no TV pull, quota kept for NFP 13:30. Flat 0/0. Aside.
 08:55 spot n/a - tripwire #27 doorbell: day range 110% ADR = ROOM veto all day; no TV pull, quota kept for NFP 13:30. Flat 0/0. Aside.
@@ -1054,6 +1053,7 @@ every hour.**
 12:55 spot 3650.2 - issue #41 doorbell: 12:40 dip 3643.9 swept no real level; day 110% ADR = ROOM veto, NFP 13:30. Flat 0/0. Aside.
 13:14 spot n/a - hourly: day range >=110% ADR = ROOM veto until 23:00 roll; no TV pull, quota kept for NFP 13:30. Flat 0/0. Aside.
 13:20 spot 3638.2 - tripwire #42: 13:10 low 3631.12 held above day L 3630.72, no real sweep; 110% ADR room veto. Flat 0/0. Aside.
+13:25 spot n/a - tripwire #43 doorbell (PDL reclaim, ~8.6pt stop<band): day >=110% ADR = ROOM veto; NFP 13:30; no TV pull. Flat 0/0. Aside.
 ```
 
 ---
