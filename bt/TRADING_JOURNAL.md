@@ -68,8 +68,8 @@ ACCOUNT:          >>> FRESH $100,000. ACCOUNT #2. HIS WORDS 3 Dec: "this is
                   10:15 when a +2.39R open was given back to a full stop.
                   THE EXIT RULE exists because of that. Read it before you
                   manage anything.
-LAST_RUN_UTC:     2026-12-04 07:14 (hourly; aside, day >=108% ADR room veto, no TV pull)
-SPOT_AT_LAST_RUN: 3644.0 (5m 07:10 forming). Day 12-04 range so far 3632.88-3754.54 (121.7 = 108% ADR).
+LAST_RUN_UTC:     2026-12-04 07:16 (tripwire #20; aside, day 108% ADR room veto, 1 TV pull)
+SPOT_AT_LAST_RUN: 3640.5 (5m 07:15 forming). Day 12-04 range so far 3632.88-3754.54 (121.7 = 108% ADR).
 MARKET:           open. DESK IS LIVE on the new account.
 OPEN_POSITION:    none
 FLIP_WIRE:        UNPROVEN - but the roll-bug fix and QB FLIP are BOTH
@@ -1036,7 +1036,6 @@ which the next run reads anyway. **Do not re-derive the day's levels into prose
 every hour.**
 
 ```
-18:15 spot n/a - hourly: NO_TRADE_TODAY holds for 12-03 (132% ADR); no TV pull, quota saved. Flat, 0/0. Aside; desk reopens 23:00 roll.
 19:15 spot n/a - hourly: NO_TRADE_TODAY holds for 12-03 (132% ADR); no TV pull, quota saved. Flat, 0/0. Aside; desk reopens 23:00 roll.
 20:16 spot n/a - hourly+heartbeat: NO_TRADE_TODAY holds for 12-03 (132% ADR); no TV pull, quota saved. Flat, 0/0, eq $100k. Desk reopens 23:00.
 20:20 spot n/a - tripwire #9 doorbell ignored: NO_TRADE_TODAY holds for 12-03 (132% ADR); no TV pull, quota saved. Flat, 0/0. Aside.
@@ -1060,6 +1059,7 @@ every hour.**
 07:10 spot n/a - tripwire #19: doorbell says 07:05 5m reclaimed PDL/Asia L, but day used 108% ADR = ROOM veto; no TV pull, quota kept for NFP. Aside; PDL 3637.82.
 07:10 spot 3644.0 - tripwire #18: 07:05 closed 3644.41 reclaims PDL off 07:00 wick 3632.88, but day 108% ADR, stop ~12.5<band, 06-08 block. Aside.
 07:14 spot n/a - hourly: day range >=108% ADR = ROOM veto holds all day; 07:10 read 4 min old, no TV pull, quota kept for NFP. Flat 0/0. Aside.
+07:16 spot 3640.5 - tripwire #20: no new sweep; 07:10 closed 3639.78 back under 07:05 reclaim, day lo 3632.88 holds; 108% ADR room veto. Aside.
 ```
 
 ---
