@@ -68,8 +68,8 @@ ACCOUNT:          >>> FRESH $100,000. ACCOUNT #2. HIS WORDS 3 Dec: "this is
                   10:15 when a +2.39R open was given back to a full stop.
                   THE EXIT RULE exists because of that. Read it before you
                   manage anything.
-LAST_RUN_UTC:     2026-12-04 05:14 (hourly; aside, one-way selloff, no reclaim)
-SPOT_AT_LAST_RUN: 3670.0 (5m 05:10 forming). Day 12-04 range so far 3668.81-3754.54 (85.7 = 76% ADR).
+LAST_RUN_UTC:     2026-12-04 06:14 (hourly; aside, day range ~100% ADR, PDL unswept)
+SPOT_AT_LAST_RUN: 3649.9 (5m 06:10 forming). Day 12-04 range so far 3641.99-3754.54 (112.6 = 100% ADR).
 MARKET:           open. DESK IS LIVE on the new account.
 OPEN_POSITION:    none
 FLIP_WIRE:        UNPROVEN - but the roll-bug fix and QB FLIP are BOTH
@@ -1036,7 +1036,6 @@ which the next run reads anyway. **Do not re-derive the day's levels into prose
 every hour.**
 
 ```
-15:15 spot n/a - NO_TRADE_TODAY holds for 12-03 (132% ADR, ISM 15:00 print); no TV pull, quota saved. Acct #2 flat, 0/0. Aside.
 15:55 spot n/a - tripwire #7 doorbell ignored: NO_TRADE_TODAY holds for 12-03 (132% ADR); no TV pull, quota saved. Flat, 0/0. Aside.
 16:15 spot n/a - hourly: NO_TRADE_TODAY holds for 12-03 (132% ADR); no TV pull, quota saved. Flat, 0/0. Aside; desk reopens 23:00 roll.
 17:15 spot n/a - hourly: NO_TRADE_TODAY holds for 12-03 (132% ADR); no TV pull, quota saved. Flat, 0/0. Aside; desk reopens 23:00 roll.
@@ -1060,6 +1059,7 @@ every hour.**
 04:20 spot 3687.8 - tripwire #15: OUTSIDE 21-03 entry gate; new day lo 3687.37 (04:15), no level swept+reclaimed. Aside; PDL 3637.82.
 04:35 spot n/a - tripwire #16 doorbell: OUTSIDE 21-03 entry gate, flat, nothing to manage; no TV pull, quota kept for NFP. Aside; PDL 3637.82.
 05:14 spot 3670.0 - hourly: selloff extends, new day lo 3668.81 (05:05), lower lows each 5m, nothing swept+reclaimed. Aside; PDL 3637.82.
+06:14 spot 3649.9 - hourly: selloff to 3641.99 (06:10 forming), day=100% ADR, PDL 3637.82 not yet swept, no reclaim. Aside; PDL 3637.82.
 ```
 
 ---
