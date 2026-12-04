@@ -141,7 +141,31 @@ f_trip(float lv, bool isHigh, bool valid) =>
     var int   st  = 0
     var float ext = na
     var int   age = 0
+    var float wlv = na
     bool fired = false
+    // ★ A STATE ARMED AGAINST ONE LEVEL MUST NEVER COMPLETE AGAINST
+    //   ANOTHER. This cost a false alert on 3 Dec at 23:05: through 12-03
+    //   the machine armed on a sweep of 12-02's high with ext climbing to
+    //   3734.42; at the 23:00 roll `pdH := dH` swapped the level to
+    //   3778.11, but st was still 1, so the very next bar satisfied
+    //   `close < lv` and fired - reporting an excursion 46 points away
+    //   from the level it claimed to have swept. The `not valid` reset
+    //   below could not catch it, because pdValid stays true across a
+    //   roll: the LEVEL changed, not its validity. So track the level the
+    //   state was armed against and reset whenever it moves.
+    levelMoved = not na(wlv) and not na(lv) and wlv != lv
+    if levelMoved
+        // Clear the carried state, then FALL THROUGH and evaluate arming
+        // against the NEW level on this same bar. Skipping the bar outright
+        // was the first version of this fix and it was measurably worse:
+        // replayed over 151,849 5m bars it also deleted 7 genuine
+        // single-bar sweeps that armed and fired ON the roll bar, where the
+        // bar's own high against yesterday's COMPLETED high involves no
+        // stale state at all. Clearing and re-arming keeps those and still
+        // leaves zero cross-level alerts.
+        st  := 0
+        ext := na
+        age := 0
     if not valid or na(lv)
         st  := 0
         ext := na
@@ -165,6 +189,8 @@ f_trip(float lv, bool isHigh, bool valid) =>
             st  := 0      // accepted on the far side. Disarm, do NOT fire.
             ext := na
             age := 0
+    // remember which level this state belongs to (every bar, valid or not)
+    wlv := lv
     [fired, ext]
 
 // ──────────────────────────────────────────────────── score and report

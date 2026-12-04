@@ -22,6 +22,11 @@ LAST_RUN_UTC:     2026-12-04 02:14 (hourly; aside)
 SPOT_AT_LAST_RUN: 3726.0 (5m 02:10 forming). Day 12-04 range so far 3722.38-3754.54.
 MARKET:           open. DESK IS LIVE on the new account.
 OPEN_POSITION:    none
+FLIP_WIRE:        UNPROVEN - QB FLIP was created 3 Dec ~15:30 UTC and has not
+                  yet delivered one payload. It is SILENT while flat BY
+                  DESIGN, so silence is not evidence either way. See
+                  'PROVE THE WIRE ONCE' under PRESENCE. First flip payload
+                  received -> set to PROVEN <utc> <close> and log one line.
 RESTING_ORDERS:   NONE, and none will ever be posted. Every entry is decided
                   in the moment, at market. The A-E alphabet is retired.
 
@@ -703,6 +708,28 @@ proves it twice over. So:
   none, write nothing, pull nothing, and exit.** Do not even log a TAPE line
   - at 14 a day that alone would bloat the file. Only pull bars when there
   is actually a position to judge.
+
+- ⚠⚠ **ONE EXCEPTION, AND IT IS NOT OPTIONAL: PROVE THE WIRE ONCE.**
+  Silence-when-flat means **a dead QB FLIP alert and a working one look
+  exactly the same** until a position is open - and the moment a position is
+  open is the worst possible time to discover which one you have. So:
+
+  `FLIP_WIRE: UNPROVEN` sits in STATE. On the **first** `structure_flip`
+  payload the desk ever receives, even while flat, it does exactly two
+  things and nothing else: set `FLIP_WIRE: PROVEN <utc> <close>` in STATE,
+  and append one TAPE line naming the payload's `flip`, `close` and
+  `legATR`. No data call, no analysis, no decision. Then it is silent again
+  forever, per the rule above.
+
+  **Read the other way round, this is a DEADLINE, not a formality.** While
+  that line still says UNPROVEN, the exit half of this desk is unverified,
+  and a position managed on an unverified exit wire is a position managed on
+  an hourly heartbeat - which is what account #1 was. So if a flip has not
+  proved the wire by the time a setup appears: **the trade is still allowed,
+  but it is managed as if there were no flip alert at all** - which means
+  being honest in the entry note that the next look may be an hour away, and
+  sizing and banking accordingly. Do not assume a wire you have never seen
+  carry a single message.
 - **Every single look at an open position asks the question above**, and the
   answer goes in the TAPE line in a few words - not "hold", but *why* hold:
   what the last swing was, and what would change your mind. "Hold" with a
@@ -1063,4 +1090,39 @@ every hour.**
 - **2 Dec 12:15 · DESK (NY killzone, FTMO day 2026-12-02, 0/0)** - spot **3635.4** (OANDA 5m 12:15 bar, forming). Flat, nothing to manage. Gates open: equity $98,848, budget $6,099. **STOOD ASIDE - London broke the Asia high and kept going; that is a breakout, not a sweep+reclaim, and nothing fresh has swept since.** Tape: 08:15 15m bar took Asia high 3620.08 and the 3620.18 pool (high 3626.32), CLOSED 3625.28 above - acceptance, no reclaim back inside. 08:30 bar retested from above (low 3618.60, 5m 08:35) and closed 3621.13 - the only sweep-like print, 3h45m old and 17 pts away, same staleness as the 07:15 call. Since then a steady grind of higher lows (3620.9 -> 3626.4 -> 3631.4) to **3637.09 (5m 12:05)**, now testing the 1 Dec London low 3636.6 / breakdown zone 3636-3645 from below. Untouched above: 3645.0 (1 Dec 14:30 bar), 3651-3654; below: 08:30 low 3618.60, Asia low 3570.99. Day range 3570.99-3637.09 = 66 pts. Frame: daily lower highs 3704.5 -> 3677.6, today an inside-to-up day. Calendar: no high-impact USD today (returned empty). Pulled 1D/15m/5m; 4h/1h/1m not pulled (15m covers 30h).
 
 ### 3 Dec 23:05 - tripwire #10 misfired at the day roll (structural finding)
-Issue #10 claimed a 'prior day HIGH' sweep, lvl 3778.11, ext 3734.42, close 3732.04, bar 2026-12-03 23:00. The live 5m shows nothing of the kind: the 23:00 bar is o3732.20 h3732.55 l3731.42 c3732.04, the 23:05 bar 3730.52-3732.52, both ~46 pts BELOW PDH 3778.11. The 'ext' 3734.42 is pre-halt 21:xx tape, not a wick through any level. Likely the Pine script's day boundary mis-handles the 22:00-23:00 halt and compares across it. Doorbell ignored, nothing re-derived from it. New day 12-04: ADR14 112.75, max stop 28.19, PDH 3778.11 / PDL 3637.82, NFP 13:30. Flat, 0/0, eq $100,000. Not editing the script (not mine) - Omar should check its roll logic.
+Issue #10 claimed a 'prior day HIGH' sweep, lvl 3778.11, ext 3734.42, close 3732.04, bar 2026-12-03 23:00. The live 5m shows nothing of the kind: the 23:00 bar is o3732.20 h3732.55 l3731.42 c3732.04, the 23:05 bar 3730.52-3732.52, both ~46 pts BELOW PDH 3778.11. The 'ext' 3734.42 is pre-halt 21:xx tape, not a wick through any level. ★ **FOUND AND FIXED 4 Dec 03:30 - and the guess above was wrong.** The halt and the day boundary are both handled correctly; `newDay` fires exactly once at 23:00 and `pdH` was the right number. The defect is in **`f_trip`'s state surviving a level change**: Pine gives each call site its own `var st`/`var ext`, and nothing reset them when the level being watched was reassigned. Through 12-03 the machine had armed on a sweep of **12-02's** high with `ext` climbing to 3734.42; at the roll `pdH := dH` swapped the level to 3778.11 while `st` was still 1, so the very next bar satisfied `close < lv` and fired. The existing `not valid` reset could never catch it, because `pdValid` stays true across a roll - **the level changed, not its validity.** Doorbell ignored, nothing re-derived from it. New day 12-04: ADR14 112.75, max stop 28.19, PDH 3778.11 / PDL 3637.82, NFP 13:30. Flat, 0/0, eq $100,000. **Fix: `f_trip` now remembers which level it armed
+against (`wlv`) and clears `st`/`ext`/`age` whenever that level moves.**
+
+★ **Measured on the 22yr vault before shipping, not asserted** - 151,849
+5m bars, Aug 2024 - Oct 2026, both versions replayed bar by bar. A false
+alert is identifiable WITHOUT reference to the fix, by two independent tests:
+`ext` on the wrong side of the level it claims (an impossible sweep), and
+`ext` armed against a level different from the one reported (a cross-level
+sweep).
+
+| | alerts | impossible | cross-level |
+|---|---|---|---|
+| as shipped | 4,568 | 101 | 106 |
+| variant A - skip the bar | 4,457 | **0** | **0** |
+| **variant B - clear, then re-arm** | **4,466** | **0** | **0** |
+
+The cross-level alerts were armed a **median 58 points** from the level they
+reported, worst case **413 points**. That is roughly one invented doorbell a
+week, every week, for two years.
+
+⚠ **Variant A was my first fix and it was worse, which is why the vault
+run happened before the commit.** Skipping the bar entirely also deleted
+**7 genuine single-bar sweeps** that armed and fired ON the roll bar - where
+the bar's own high against yesterday's COMPLETED high involves no stale
+state. Variant B clears the carried state and then still evaluates arming
+against the new level on that same bar. **Cost of variant B, stated
+honestly: of 4,462 clean alerts in 2.2 years exactly ONE disappears**
+(2026-01-22 23:25, PDH, 7.9 pt risk), two re-fire with a slightly different
+stop, and three NEW alerts appear that stale state had been blocking.
+Trading 106 false bells for 1 real one is the whole of the argument.
+
+⚠ **NOT LIVE YET.** The file is fixed and all four checkers pass, but
+TradingView runs the copy pasted into his chart. Until he updates it,
+**expect one false doorbell at ~23:00 every night** and check `ext` against
+`lvl` before believing any tripwire: if they are on the wrong side, or tens
+of points apart, it is this bug and not a sweep.
