@@ -68,7 +68,7 @@ ACCOUNT:          >>> FRESH $100,000. ACCOUNT #2. HIS WORDS 3 Dec: "this is
                   10:15 when a +2.39R open was given back to a full stop.
                   THE EXIT RULE exists because of that. Read it before you
                   manage anything.
-LAST_RUN_UTC:     2026-12-04 10:40 (tripwire #39 Asia L reclaim; aside, no TV pull - 110% ADR room veto)
+LAST_RUN_UTC:     2026-12-04 11:14 (hourly; aside, no TV pull - 110% ADR room veto)
 SPOT_AT_LAST_RUN: 3640.3 (5m 08:10 forming). Day 12-04 range so far 3630.72-3754.54 (123.8 = 110% ADR).
 MARKET:           open. DESK IS LIVE on the new account.
 OPEN_POSITION:    none
@@ -1030,7 +1030,6 @@ which the next run reads anyway. **Do not re-derive the day's levels into prose
 every hour.**
 
 ```
-07:14 spot n/a - hourly: day range >=108% ADR = ROOM veto holds all day; 07:10 read 4 min old, no TV pull, quota kept for NFP. Flat 0/0. Aside.
 07:16 spot 3640.5 - tripwire #20: no new sweep; 07:10 closed 3639.78 back under 07:05 reclaim, day lo 3632.88 holds; 108% ADR room veto. Aside.
 07:25 spot n/a - tripwire #21 doorbell: day range >=108% ADR = ROOM veto all day; 07:16 read 9 min old, no TV pull, quota kept for NFP. Aside.
 07:35 spot n/a - tripwire #22 doorbell: day range >=108% ADR = ROOM veto all day; no TV pull, quota kept for NFP 13:30. Flat 0/0. Aside.
@@ -1054,6 +1053,7 @@ every hour.**
 10:25 spot n/a - tripwire #38 doorbell: day range >=110% ADR = ROOM veto all day; no TV pull, quota kept for NFP 13:30. Flat 0/0. Aside.
 10:25 spot ~3643.0 - issue #37 = QB FLIP UP payload (not a sweep), flat so moot; day >=110% ADR room veto; no TV pull, quota kept for NFP. Aside.
 10:40 spot n/a - tripwire #39 doorbell (Asia L reclaim, ~4.7pt stop<band): day range >=110% ADR = ROOM veto; no TV pull, quota kept for NFP. Aside.
+11:14 spot n/a - hourly: day range >=110% ADR = ROOM veto all day (range only grows); no TV pull, quota kept for NFP 13:30. Flat 0/0. Aside.
 ```
 
 ---
