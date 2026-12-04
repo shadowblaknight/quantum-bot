@@ -1,7 +1,38 @@
-# GOLD DESK — CLAUDE vs THE BOT · live paper, one week
+# GOLD DESK — CLAUDE vs THE BOT · live paper
 
-**Opened 2026-11-30. Notional $103,054. Phase 1 target +$6,946.**
-**Both sides trade the same market, same week. Scored on dollars and drawdown.**
+**ACCOUNT #2: $100,000. Phase 1 target $110,000 = +$10,000 = +2.50 R at 4%.**
+**Account #1 is dead: 3 trades, 0 wins, −$7,401. There is no account #3.**
+**Deadline Fri 11 Dec 2026. Both sides trade the same market. Scored on
+dollars and drawdown.**
+
+> ## ★★ STOP. THE ENTRY GATE, BEFORE ANYTHING ELSE.
+>
+> **A NEW POSITION MAY ONLY BE OPENED BETWEEN 21:00 AND 03:00 UTC.**
+>
+> This is not a preference. Measured 4 Dec on 151,849 five-minute bars
+> (Aug 2024 – Oct 2026), with the stop checked before the target in every
+> bar and 1.0 pt of cost charged:
+>
+> | entries | n | R/trade | t |
+> |---|---|---|---|
+> | **21:00–03:00 UTC** (+ the full config) | 200 | **+0.508** | **+2.80** |
+> | 03:00–21:00 UTC | 1,995 | **−0.160** | −3.45 |
+> | 06:00–08:00 UTC | 803 | **−0.359** | −6.40 |
+>
+> **All three of account #1's losses were taken outside this window**, one of
+> them at 06:51 UTC — the worst block in the entire dataset.
+>
+> **OUTSIDE 21:00–03:00 UTC: do the read, write the TAPE line, STAND ASIDE.**
+> Standing aside is the correct and expected output of most runs. A tripwire
+> firing outside the window is not a reason to enter; neither is a news
+> event, a clean-looking 5m chart, or the deadline. **Only Omar may overrule
+> this gate, and only in his own words.**
+>
+> Managing an ALREADY-OPEN position is never blocked — that is judgement, and
+> THE EXIT RULE governs it at every hour.
+>
+> The full measurement, the placebo, and the part that argues against me are
+> in **'THE ENTRY WINDOW'** below. Read it before you ask to break the gate.
 
 ---
 
