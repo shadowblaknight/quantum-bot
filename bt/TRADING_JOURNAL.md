@@ -18,8 +18,8 @@ ACCOUNT:          >>> FRESH $100,000. ACCOUNT #2. HIS WORDS 3 Dec: "this is
                   10:15 when a +2.39R open was given back to a full stop.
                   THE EXIT RULE exists because of that. Read it before you
                   manage anything.
-LAST_RUN_UTC:     2026-12-04 00:14 (hourly; aside)
-SPOT_AT_LAST_RUN: 3738.3 (5m 00:10 forming). Day 12-04 range so far 3726.48-3739.55.
+LAST_RUN_UTC:     2026-12-04 01:14 (hourly; aside)
+SPOT_AT_LAST_RUN: 3742.1 (5m 01:10 forming). Day 12-04 range so far 3726.48-3754.54.
 MARKET:           open. DESK IS LIVE on the new account.
 OPEN_POSITION:    none
 RESTING_ORDERS:   NONE, and none will ever be posted. Every entry is decided
@@ -807,7 +807,6 @@ which the next run reads anyway. **Do not re-derive the day's levels into prose
 every hour.**
 
 ```
-07:10 spot 3670.9 - tripwire #4, SHORT open: hi 3689.68 (07:00) < SL 3692.20, lo 3670.58 > 3R 3641.08. Hold, no new trade.
 07:15 spot 3667.7 - hourly, SHORT open: hi 3689.68 (07:00) < SL 3692.20, lo 3666.95 (07:10) > 3R 3641.08. Hold, +$2,929 open.
 08:15 spot 3658.7 - hourly, SHORT open: hi 3689.68 (07:00) < SL 3692.20, lo 3658.46 (08:15) > 3R 3641.08. Hold, +$5,170 open.
 09:15 spot 3658.5 - hourly, SHORT open: hi 3689.68 (07:00) < SL 3692.20, lo 3647.83 (08:35) > 3R 3641.08. Hold, +$5,231 open.
@@ -831,6 +830,7 @@ every hour.**
 23:14 spot 3730.7 - hourly: 3 bars into 12-04, 3728.0-3733.4, no level within 45 pts, no sweep (tf.py skipped, trivial). Aside; PDH 3778.11.
 00:10 spot 3737.0 - tripwire #11: 23:30-40 wick 3726.48 < 12-03 lo 3729.89, 5m reclaim 23:45 but 15m 23:30/23:45 closed below = acceptance. Aside.
 00:14 spot 3738.3 - hourly: 15m 23:30+23:45 closed below 3729.89 = acceptance; 00:00 15m reclaim unclosed, stop ~12.8 < band. Aside; PDH 3778.11.
+01:14 spot 3742.1 - hourly: 01:05 spike to 3754.54 rejected, but no structural level there; 23:40 sweep stale. Aside; PDH 3778.11, Asia L 3726.48.
 ```
 
 ---
