@@ -24,3 +24,7 @@ yarn-error.log*
 
 .vercel
 .env*.local
+
+# compiled python - got committed by a careless `git add bt/lab/`
+__pycache__/
+*.pyc
