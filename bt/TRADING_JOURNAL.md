@@ -119,6 +119,31 @@ BASE_RATES:       ★ EVIDENCE, NOT A GATE (he killed the gate 4 Dec).
                   Use it to break a tie, not to refuse a read. The
                   measurement covers ONE setup; it says nothing about a
                   setup it never tested.
+WEEKEND_GAP:      ★★ MEASURED 4 Dec on the 22-yr vault, 1,197 breaks.
+                  A STOP DOES NOT SURVIVE A GAP - it fills at the gap price,
+                  not at the stop, so stop placement cannot bound this risk
+                  and moving to breakeven buys NOTHING against it. Gap risk
+                  therefore gets its own decision before every Friday close.
+                    mean +0.064%  median +0.026%  sd 0.364%
+                    p05 -0.351%   p01 -0.982%   worst -2.756%
+                    (10 Nov 2010 1412.00 -> 1373.08 = -$24,511 at 2.35 lots)
+                  AT 2.35 LOTS ($235/pt) a -0.562% gap books -$5,000 and
+                  BREACHES MONDAY'S DAILY LIMIT before the desk can act:
+                  that is 25/1197 = 2.1% of weekends. -$10,000 = 0.7%.
+                  >>> THE ARITHMETIC: carrying full size risks 2.1% of
+                  ENDING THE CHALLENGE to buy +0.064% = ~2.4 pt of expected
+                  drift, when the MEDIAN gap is +0.026% = ~1 point. Monday's
+                  open hands that point back for free, with a fresh stop and
+                  a fresh daily limit. Paying 2.1% of ruin for 1 point is
+                  the worst price on the board.
+                  >>> RULE: at 4% risk, FLAT BY 21:45 UTC FRIDAY. To carry,
+                  size so the p01 gap (-0.982%) stays inside the daily
+                  limit: at $5,000 that is max 1.35 lots. Not a preference -
+                  FTMO physics, the same kind as the floor.
+                  >>> SEPARATELY, and fine: 47.5% of post-break sessions
+                  trade 0.51% below the prior close at some point. That is
+                  ordinary stop risk, bounded at 1R. The 2.1% tail is the
+                  only part that is not bounded.
 THE_FOUR_LINES:   ★ The only thing required before an entry. Write all four
                   in the entry note or do not take the trade:
                     1. what the trade is, and why NOW
