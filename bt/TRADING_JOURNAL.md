@@ -18,8 +18,8 @@ ACCOUNT:          >>> FRESH $100,000. ACCOUNT #2. HIS WORDS 3 Dec: "this is
                   10:15 when a +2.39R open was given back to a full stop.
                   THE EXIT RULE exists because of that. Read it before you
                   manage anything.
-LAST_RUN_UTC:     2026-12-03 23:14 (hourly; aside)
-SPOT_AT_LAST_RUN: 3730.7 (5m 23:10 forming). Day 12-04 range so far 3728.04-3733.38.
+LAST_RUN_UTC:     2026-12-04 00:10 (tripwire #11; aside)
+SPOT_AT_LAST_RUN: 3737.0 (5m 00:10 forming). Day 12-04 range so far 3726.48-3739.03.
 MARKET:           open. DESK IS LIVE on the new account.
 OPEN_POSITION:    none
 RESTING_ORDERS:   NONE, and none will ever be posted. Every entry is decided
@@ -807,7 +807,6 @@ which the next run reads anyway. **Do not re-derive the day's levels into prose
 every hour.**
 
 ```
-06:15 spot 3652.9 - 05:15-06:15 chop 3645.4-3658.3 mid-range, no structural sweep; Asia lo 3637.82 / PDH 3679.94 intact. Aside.
 06:51 spot 3679.4 - TRIPWIRE: 06:45 wick 3690.69 swept PDH 3679.94, closed 3678.74 back in. SHORT 2.50 @3679.42, SL 3692.20, 3R 3641.08.
 07:10 spot 3670.9 - tripwire #4, SHORT open: hi 3689.68 (07:00) < SL 3692.20, lo 3670.58 > 3R 3641.08. Hold, no new trade.
 07:15 spot 3667.7 - hourly, SHORT open: hi 3689.68 (07:00) < SL 3692.20, lo 3666.95 (07:10) > 3R 3641.08. Hold, +$2,929 open.
@@ -831,6 +830,7 @@ every hour.**
 21:14 spot n/a - off-hour wake: NO_TRADE_TODAY holds for 12-03 (132% ADR); no TV pull, quota saved. Flat, 0/0. Aside; desk reopens 23:00.
 23:05 spot 3730.7 - tripwire #10 FALSE: 2 bars into 12-04, range 3730.5-3732.5, PDH 3778.11 is 46 pts away, no sweep. Aside; NFP 13:30.
 23:14 spot 3730.7 - hourly: 3 bars into 12-04, 3728.0-3733.4, no level within 45 pts, no sweep (tf.py skipped, trivial). Aside; PDH 3778.11.
+00:10 spot 3737.0 - tripwire #11: 23:30-40 wick 3726.48 < 12-03 lo 3729.89, 5m reclaim 23:45 but 15m 23:30/23:45 closed below = acceptance. Aside.
 ```
 
 ---
