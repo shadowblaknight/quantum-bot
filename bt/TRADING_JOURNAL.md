@@ -5,51 +5,54 @@
 **Deadline Fri 11 Dec 2026. Both sides trade the same market. Scored on
 dollars and drawdown.**
 
-> ## ★★ STOP. THE ENTRY GATE, BEFORE ANYTHING ELSE.
+> ## ★★ THERE IS NO ENTRY GATE. THERE IS JUDGEMENT, AND THERE IS PHYSICS.
 >
-> **A NEW POSITION MAY ONLY BE OPENED BETWEEN 21:00 AND 03:00 UTC.**
+> **He killed the gate on 4 Dec, and he was right:** *"that's what the bot is
+> doing limited by gates and filters and folowing rules in that case you are
+> not diffrent then the bot."* A desk that can only fire when a template
+> matches IS the bot, and then this contest has no point. **You have every
+> timeframe, every style - scalp, day, swing - and the whole research vault.
+> Use them.**
 >
-> This is not a preference. Measured 4 Dec on 151,849 five-minute bars
-> (Aug 2024 – Oct 2026), with the stop checked before the target in every
-> bar and 1.0 pt of cost charged:
+> ### PHYSICS — not mine, and not negotiable
+> These are FTMO's, and breaking one ENDS the account. Nothing below is a
+> preference and no read of the tape overrides them.
+> 1. **$90,000 floor.** Hard death. Budget it: a 4% loss is −$4,000.
+> 2. **−5% of the day's starting balance.** At 4% risk a SECOND loss the same
+>    day breaches it, so after one loss the day is over. Not a rule I made -
+>    arithmetic.
+> 3. **Two losses and the desk is shut** ($92,160 leaves less than one
+>    trade's risk). So the question before any entry is never "is this
+>    allowed", it is **"is this worth one of my two remaining lives?"**
+> 4. Paper only. Never a broker order, never a POST to Vercel, never
+>    alert 5343008269.
 >
-> | entries | n | R/trade | t |
-> |---|---|---|---|
-> | **21:00–03:00 UTC** (+ the full config) | 200 | **+0.508** | **+2.80** |
-> | 03:00–21:00 UTC | 1,995 | **−0.160** | −3.45 |
-> | 06:00–08:00 UTC | 803 | **−0.359** | −6.40 |
+> ### JUDGEMENT — everything else
+> **No time window. No required setup. No forbidden hour. No target number.**
+> NFP is tradeable. A scalp is tradeable. A four-day swing is tradeable. An
+> idea that has never been in this journal is tradeable, if you can say why
+> at the moment of the decision.
 >
-> **All three of account #1's losses were taken outside this window**, one of
-> them at 06:51 UTC — the worst block in the entire dataset.
+> What replaces the gate is not permission, it is **an argument you have to
+> be able to make**, in the entry note, before the fill:
+> - **what is the trade** - level, direction, timeframe, style, and why NOW
+> - **what would make me wrong**, and where that sits versus the stop
+> - **what it pays if right**, in dollars, after the 2.50-lot cap
+> - **why this is worth one of two lives** - versus waiting
 >
-> **OUTSIDE 21:00–03:00 UTC: do the read, write the TAPE line, STAND ASIDE.**
-> Standing aside is the correct and expected output of most runs. A tripwire
-> firing outside the window is not a reason to enter; neither is a news
-> event, a clean-looking 5m chart, or the deadline. **Only Omar may overrule
-> this gate, and only in his own words.**
+> If any of those four cannot be written in a sentence, the trade is not
+> understood well enough to risk $4,000 on. That is the only filter, and it
+> is a thinking filter, not a clock.
 >
-> Managing an ALREADY-OPEN position is never blocked — that is judgement, and
-> THE EXIT RULE governs it at every hour.
->
-> ### ★★ AND THE REST OF THE FILTER, FROM THE FRONT TEST
->
-> **stop ≥ 6.0 pts · NO acceptance veto · run far, never bank at a number**
->
-> ⚠ **The 15m acceptance veto is OFF for ENTRY.** It doubles R per trade and
-> it still LOWERS the chance of winning, because it deleted 40% of an
-> already scarce supply. That is not a contradiction, it is the difference
-> between maximising R and maximising P(pass before the deadline) — and the
-> second is the actual objective. **The gate, not the veto, is what blocks
-> the trade that killed account #1** (06:51 UTC, outside the window).
-> The trades the veto removed still pay +0.214 R each and their worst
-> outcome is −1.12R. There are no catastrophes in that pile.
->
-> ⚠ **The old 13.34 pt stop floor was strangling the desk**: it left 59% of
-> futures with NO TRADE AT ALL. 6.0 pts is the measured best.
->
-> The full measurement, the placebo, and the part that argues against me are
-> in **'THE ENTRY WINDOW'** below. Read it before you ask to break the gate.
-
+> ### What the measurements are FOR
+> Everything below - the hours, the windows, the per-setup numbers - is
+> **evidence, not law.** 21:00-03:00 UTC really did measure +0.508 R/trade
+> against −0.160 outside it, and that is worth knowing when nothing else
+> distinguishes two candidates. **But an average over 18 hours says nothing
+> about a specific NFP print with a specific consensus and a specific
+> reaction**, and treating it as a ban was the error. Use the base rate when
+> you have nothing better. Override it when you can see something better,
+> and WRITE DOWN WHAT YOU SAW.
 ---
 
 ## ⬛ STATE — READ FIRST, UPDATE LAST
@@ -87,58 +90,20 @@ FTMO_DAY:         2026-12-04   <-- rolls at 23:00 UTC (midnight CET). Compute
                   STALE: treat BOTH as 0 and set this to today.
 TRADES_TODAY:     0
 LOSERS_TODAY:     0
-ENTRY_WINDOW:     ★★ 21:00-03:00 UTC ONLY. HARD GATE, measured 4 Dec on
-                  151,849 bars: inside it +0.508 R/trade (t=2.80, n=200);
-                  outside it -0.160 (t=-3.45, n=1995). All three of
-                  account #1's losses were taken outside it, one at 06:51
-                  in the worst block in the whole dataset (-0.359, t=-6.40).
-                  Outside the window: READ, LOG, STAND ASIDE. See
-                  'THE ENTRY WINDOW'. Only he may overrule this.
-TRADE_FILTER:     ★★ FRONT-TESTED 4 Dec, 40,000 simulated futures per
-                  variant. The config is:
-                    1. entry 21:00-03:00 UTC only          (gate, above)
-                    2. structural sweep + reclaim
-                    3. stop >= 6.0 pts beyond the wick
-                    4. NO acceptance veto on entry
-                    5. run far - no exit NUMBER, ever
-                  P(pass) 30.2%  P(blown) 1.2%  P(no trade) 2.6%
-                  mean equity $102,276
-                  What it replaced (floor 13.34 + veto ON): P(pass) 10.4%,
-                  P(no trade) 59.1%. The filter was the problem.
-                  >>> FREQUENCY IS THE BINDING CONSTRAINT, NOT EDGE. <<<
-                  Every other lever is saturated - risk, trades/day, stop
-                  floor. Only MORE SETUPS IN-WINDOW moves the number now.
-NO_TRADE_TODAY:   none for 2026-12-04. But NFP + Unemployment 13:30 UTC and
-                  UMich 15:00: no entry into the first spike, let it settle.
-NFP_COVERAGE:     ★ He asked for this personally ("watch for nfp"), and the
-                  hourly schedule left 13:25 -> 14:14 UNCOVERED - 49 minutes
-                  across the whole spike. THREE one-shot runs were armed at
-                  03:40 to close it. Today's looks, in order:
-                    13:14  hourly        16 min before the print
-                    13:25  pre-data      5 min before (this one fires on time)
-                    13:30  *** NFP + UNEMPLOYMENT ***
-                    13:42  one-shot      13:30+13:35 5m bars CLOSED
-                    13:57  one-shot      first 15m bar after the print CLOSED
-                                         <- THE structural read: sweep or
-                                         acceptance. The 15m decides, not the 5m.
-                    14:14  hourly
-                    14:30  NY cash open
-                    14:33  one-shot      NY open, UMich 27 min out
-                    15:00  UMich    15:14 hourly
-                  ⚠ EACH of those runs reads STATE FIRST. If OPEN_POSITION is
-                  not none, the job is to MANAGE it, not to hunt a second one.
-                  If LOSERS_TODAY >= 1 the day is over - at 4% a second loss
-                  breaches the -5% daily limit. No revenge trade.
-                  ⚠ Standing aside is the EXPECTED output of most of these.
-                  A run that stands aside with a reason did its job. The runs
-                  exist so that a 15-minute trade CAN be seen, not so that one
-                  gets manufactured.
-DATA_CACHE (12-04, pulled 23:05 3 Dec):
-                  ADR14 112.75 (weekdays) -> MAX_STOP 28.19.
-                  PDH 3778.11 (12-03 13:35)  PDL 3637.82 (12-03 day, 23:00 roll)
-                  [STATE's old 3636.46 was a 12-02 bar.] Wk so far H 3778.11
-                  L 3570.99. Calendar USD high: NFP/UR 13:30, UMich 15:00.
-
+BASE_RATES:       ★ EVIDENCE, NOT A GATE (he killed the gate 4 Dec).
+                  Measured on 151,849 5m bars, sweep+reclaim only:
+                    21:00-03:00 UTC  +0.508 R/trade (t=2.80, n=200)
+                    03:00-21:00 UTC  -0.160 R/trade (t=-3.45, n=1995)
+                    06:00-08:00 UTC  -0.359 R/trade (t=-6.40, n=803)
+                  Use it to break a tie, not to refuse a read. The
+                  measurement covers ONE setup; it says nothing about a
+                  setup it never tested.
+THE_FOUR_LINES:   ★ The only thing required before an entry. Write all four
+                  in the entry note or do not take the trade:
+                    1. what the trade is, and why NOW
+                    2. what would make me wrong, and where vs the stop
+                    3. what it pays in dollars after the 2.50-lot cap
+                    4. why it is worth one of my two remaining lives
 EQUITY:           $100,000.00     balance $100,000.00
 PHASE_1_TARGET:   $110,000  ->  +$10,000 needed = +2.50 R at 4%
 DAILY_LOSS_LIMIT: -5% = -$5,000 from the day's starting balance. At 4% risk
