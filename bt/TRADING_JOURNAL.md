@@ -93,7 +93,7 @@ ACCOUNT:          >>> FRESH $100,000. ACCOUNT #2. HIS WORDS 3 Dec: "this is
                   10:15 when a +2.39R open was given back to a full stop.
                   THE EXIT RULE exists because of that. Read it before you
                   manage anything.
-LAST_RUN_UTC:     2026-12-04 16:36 (tripwire #48, cached; aside - day 3630.7-3760.6 = 115% ADR room veto + PDL taken)
+LAST_RUN_UTC:     2026-12-04 17:14 (hourly, cached; aside - day 3630.7-3760.6 = 115% ADR room veto + PDL taken)
 SPOT_AT_LAST_RUN: ~3750.1 (tripwire 16:30 close, not re-pulled). 16:20 swept Asia H 3754.54 to 3760.57 (new day H);
                   15m 16:00 CLOSED above the level = HTF acceptance. 1h 16:00 bull impulse off NY L 3706.36.
                   Day L 3630.72 (PDL taken). PDH 3778.11 untaken. ADR14 112.75.
@@ -1116,7 +1116,6 @@ which the next run reads anyway. **Do not re-derive the day's levels into prose
 every hour.**
 
 ```
-10:10 spot n/a - tripwire #35 doorbell: day range >=110% ADR = ROOM veto all day; no TV pull, quota kept for NFP 13:30. Flat 0/0. Aside.
 10:14 spot n/a - hourly: day range >=110% ADR = ROOM veto all day (range only grows); no TV pull, quota kept for NFP 13:30. Flat 0/0. Aside.
 10:16 spot n/a - tripwire #36 doorbell (PDL reclaim, ~5.8pt stop<band): day range >=110% ADR = ROOM veto; no TV pull, quota kept for NFP. Aside.
 10:25 spot n/a - tripwire #38 doorbell: day range >=110% ADR = ROOM veto all day; no TV pull, quota kept for NFP 13:30. Flat 0/0. Aside.
@@ -1140,6 +1139,7 @@ every hour.**
 16:14 spot ~3754 (cached) - hourly: day 3630.7-3755 >=110% ADR ROOM veto + PDL taken = two-sided; no TV pull. Flat 0/0. Aside.
 16:30 spot 3753.1 - #47 Asia H 3754.54 swept 16:20 (3760.6), 16:25 C3752.8 back in; but 15m 16:00 closed above + 1h bull impulse = HTF up. Aside.
 16:36 spot ~3750.1 (cached) - #48 = same Asia H 3754.54 sweep as #47; day 115% ADR ROOM veto + PDL taken; no TV pull. Flat 0/0. Aside.
+17:14 spot n/a (cached) - hourly: day 3630.7-3760.6 = 115% ADR ROOM veto + PDL taken = two-sided until 23:00; no TV pull. Flat 0/0. Aside.
 ```
 
 ---
