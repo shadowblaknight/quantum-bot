@@ -68,8 +68,8 @@ ACCOUNT:          >>> FRESH $100,000. ACCOUNT #2. HIS WORDS 3 Dec: "this is
                   10:15 when a +2.39R open was given back to a full stop.
                   THE EXIT RULE exists because of that. Read it before you
                   manage anything.
-LAST_RUN_UTC:     2026-12-04 07:40 (tripwire #23; aside, day >=108% ADR room veto, no TV pull)
-SPOT_AT_LAST_RUN: 3640.5 (5m 07:15 forming). Day 12-04 range so far 3632.88-3754.54 (121.7 = 108% ADR).
+LAST_RUN_UTC:     2026-12-04 08:10 (tripwire #24; aside, 08:00 swept day lo but 110% ADR room veto)
+SPOT_AT_LAST_RUN: 3640.3 (5m 08:10 forming). Day 12-04 range so far 3630.72-3754.54 (123.8 = 110% ADR).
 MARKET:           open. DESK IS LIVE on the new account.
 OPEN_POSITION:    none
 FLIP_WIRE:        UNPROVEN - but the roll-bug fix and QB FLIP are BOTH
@@ -1036,7 +1036,6 @@ which the next run reads anyway. **Do not re-derive the day's levels into prose
 every hour.**
 
 ```
-21:14 spot n/a - off-hour wake: NO_TRADE_TODAY holds for 12-03 (132% ADR); no TV pull, quota saved. Flat, 0/0. Aside; desk reopens 23:00.
 23:05 spot 3730.7 - tripwire #10 FALSE: 2 bars into 12-04, range 3730.5-3732.5, PDH 3778.11 is 46 pts away, no sweep. Aside; NFP 13:30.
 23:14 spot 3730.7 - hourly: 3 bars into 12-04, 3728.0-3733.4, no level within 45 pts, no sweep (tf.py skipped, trivial). Aside; PDH 3778.11.
 00:10 spot 3737.0 - tripwire #11: 23:30-40 wick 3726.48 < 12-03 lo 3729.89, 5m reclaim 23:45 but 15m 23:30/23:45 closed below = acceptance. Aside.
@@ -1060,6 +1059,7 @@ every hour.**
 07:25 spot n/a - tripwire #21 doorbell: day range >=108% ADR = ROOM veto all day; 07:16 read 9 min old, no TV pull, quota kept for NFP. Aside.
 07:35 spot n/a - tripwire #22 doorbell: day range >=108% ADR = ROOM veto all day; no TV pull, quota kept for NFP 13:30. Flat 0/0. Aside.
 07:40 spot n/a - tripwire #23 doorbell: day range >=108% ADR = ROOM veto all day; no TV pull, quota kept for NFP 13:30. Flat 0/0. Aside.
+08:10 spot 3640.3 - tripwire #24: 08:00 wick 3630.72 under 07:00 lo 3632.88, closed 3637.15; day 110% ADR room veto, stop ~11<band. Aside.
 ```
 
 ---
