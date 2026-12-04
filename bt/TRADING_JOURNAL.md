@@ -106,6 +106,35 @@ FTMO_DAY:         2026-12-04   <-- rolls at 23:00 UTC (midnight CET). Compute
                   as: UTC date, +1 day if the UTC hour is >= 23. If that does
                   not match this line, TRADES_TODAY and LOSERS_TODAY are
                   STALE: treat BOTH as 0 and set this to today.
+LIVE_WATCH:       ★★ SET 4 Dec 14:30 BY CLAUDE AT THE SCREEN, not by a rule.
+                  NOT a veto - a trade with a trigger. Read the live tape
+                  first; if it has moved on, re-derive and say so.
+                  TAPE: Asia sold the day high 3754.54 down to 3630.72
+                  (124 pt = 110% ADR - that is a TREND DAY, which is why
+                  the room veto was backwards). NFP 13:30 ripped +100 to
+                  3731.38 by 14:05, pulled back to 3706.955 (14:15), now
+                  ~3719. PDL 3637.82 was swept AND reclaimed at 13:25 -
+                  tripwires #43/#44 called it and the stop-band floor
+                  refused it. That trade was +8.9R.
+                  WHY NOT AT 3719: price is mid-way inside its own pullback
+                  box 3706.955-3731.38, and UMich prints 15:00. A 12pt stop
+                  through a high-impact print is a coin flip on the spike.
+                  This is a timing judgement, NOT a prohibition.
+                  >>> TRIGGER A (continuation): a 5m CLOSE above 3731.38
+                      that HOLDS on the next bar. Entry at that close, stop
+                      under the pullback low 3706.95 (~25pt) or under the
+                      breakout bar's low if tighter but >= 6.0 pt. Target
+                      day H 3754.54 then 3778.11 (PDH).
+                  >>> TRIGGER B (deeper pullback): a 5m close back above
+                      3710 after tagging 3700-3707, stop under 3698.74
+                      (the 13:35 low). ~12pt stop, 2.50 lots, $3,000 risk.
+                      Day H 3754.54 = 3.7R = $11,100 - clears Phase 1.
+                  >>> INVALID: a 15m close below 3698.74 kills both. The
+                      NFP leg would then be fully retraced and the day
+                      reverts to the Asia downtrend.
+                  >>> At 5R a 6.0pt stop pays $7,500 and a 12pt stop pays
+                      $15,000 - compute it, say it, then run it on
+                      judgement. A tight stop is a reason to HOLD LONGER.
 TRADES_TODAY:     0
 LOSERS_TODAY:     0
 BASE_RATES:       ★ EVIDENCE, NOT A GATE (he killed the gate 4 Dec).
