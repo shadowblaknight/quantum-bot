@@ -93,9 +93,10 @@ ACCOUNT:          >>> FRESH $100,000. ACCOUNT #2. HIS WORDS 3 Dec: "this is
                   10:15 when a +2.39R open was given back to a full stop.
                   THE EXIT RULE exists because of that. Read it before you
                   manage anything.
-LAST_RUN_UTC:     2026-12-04 16:14 (hourly; day >=110% ADR room veto stands to 23:00 roll / Fri 21:00 close; no TV pull; aside)
-SPOT_AT_LAST_RUN: 3723.0 (5m 15:10 forming). NY box 3717.3-3735.5 (H 14:40). 15m 15:00 L 3717.34 < 14:45 L 3722.10:
-                  the rising-low run is BROKEN. NY L 3706.36, day H 3754.54, day L 3630.72.
+LAST_RUN_UTC:     2026-12-04 16:30 (tripwire #47, live 5m pull; aside - counter-trend fade into a 54pt impulse hour)
+SPOT_AT_LAST_RUN: 3753.1 (5m 16:30 forming). 16:20 swept Asia H 3754.54 to 3760.57 (new day H); 16:25 C 3752.82
+                  back below. 15m 16:00 CLOSED 3754.97 above the level, 15m 16:15 C 3752.82 below. 1h 16:00
+                  o3732.9 h3760.6 = bull impulse off NY L 3706.36. Day L 3630.72. PDH 3778.11 untaken.
 FLIP_WIRE:        PROVEN 2026-12-04 10:20 close 3642.99 (issue #37, flip UP,
                   broke 3642.65, ends 16.3pt DOWN leg). Relay api/desk-tripwire.js
                   delivers QB FLIP payloads. Tripwire roll fix still unproven.
@@ -1115,7 +1116,6 @@ which the next run reads anyway. **Do not re-derive the day's levels into prose
 every hour.**
 
 ```
-09:55 spot n/a - tripwire #33 doorbell: day range >=110% ADR = ROOM veto all day; no TV pull, quota kept for NFP 13:30. Flat 0/0. Aside.
 10:00 spot n/a - tripwire #34 doorbell (PDL reclaim, ~6pt stop<band): day range >=110% ADR = ROOM veto; no TV pull, quota kept for NFP. Aside.
 10:10 spot n/a - tripwire #35 doorbell: day range >=110% ADR = ROOM veto all day; no TV pull, quota kept for NFP 13:30. Flat 0/0. Aside.
 10:14 spot n/a - hourly: day range >=110% ADR = ROOM veto all day (range only grows); no TV pull, quota kept for NFP 13:30. Flat 0/0. Aside.
@@ -1139,6 +1139,7 @@ every hour.**
 15:25 spot ~3712.6 - issue #45 = QB FLIP DOWN payload (broke NY box L 3717.3), not a sweep; flat so moot; 110% ADR room veto; no TV pull. Aside.
 16:10 spot ~3754 - issue #46 doorbell (Asia H 3754.54 short): day 3630.7-3755 = 110% ADR ROOM veto, PDL also taken = two-sided. Aside.
 16:14 spot ~3754 (cached) - hourly: day 3630.7-3755 >=110% ADR ROOM veto + PDL taken = two-sided; no TV pull. Flat 0/0. Aside.
+16:30 spot 3753.1 - #47 Asia H 3754.54 swept 16:20 (3760.6), 16:25 C3752.8 back in; but 15m 16:00 closed above + 1h bull impulse = HTF up. Aside.
 ```
 
 ---
