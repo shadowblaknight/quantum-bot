@@ -106,35 +106,44 @@ FTMO_DAY:         2026-12-04   <-- rolls at 23:00 UTC (midnight CET). Compute
                   as: UTC date, +1 day if the UTC hour is >= 23. If that does
                   not match this line, TRADES_TODAY and LOSERS_TODAY are
                   STALE: treat BOTH as 0 and set this to today.
-LIVE_WATCH:       ★★ SET 4 Dec 14:30 BY CLAUDE AT THE SCREEN, not by a rule.
-                  NOT a veto - a trade with a trigger. Read the live tape
-                  first; if it has moved on, re-derive and say so.
-                  TAPE: Asia sold the day high 3754.54 down to 3630.72
-                  (124 pt = 110% ADR - that is a TREND DAY, which is why
-                  the room veto was backwards). NFP 13:30 ripped +100 to
-                  3731.38 by 14:05, pulled back to 3706.955 (14:15), now
-                  ~3719. PDL 3637.82 was swept AND reclaimed at 13:25 -
-                  tripwires #43/#44 called it and the stop-band floor
-                  refused it. That trade was +8.9R.
-                  WHY NOT AT 3719: price is mid-way inside its own pullback
-                  box 3706.955-3731.38, and UMich prints 15:00. A 12pt stop
-                  through a high-impact print is a coin flip on the spike.
-                  This is a timing judgement, NOT a prohibition.
-                  >>> TRIGGER A (continuation): a 5m CLOSE above 3731.38
-                      that HOLDS on the next bar. Entry at that close, stop
-                      under the pullback low 3706.95 (~25pt) or under the
-                      breakout bar's low if tighter but >= 6.0 pt. Target
-                      day H 3754.54 then 3778.11 (PDH).
-                  >>> TRIGGER B (deeper pullback): a 5m close back above
-                      3710 after tagging 3700-3707, stop under 3698.74
-                      (the 13:35 low). ~12pt stop, 2.50 lots, $3,000 risk.
-                      Day H 3754.54 = 3.7R = $11,100 - clears Phase 1.
-                  >>> INVALID: a 15m close below 3698.74 kills both. The
-                      NFP leg would then be fully retraced and the day
-                      reverts to the Asia downtrend.
-                  >>> At 5R a 6.0pt stop pays $7,500 and a 12pt stop pays
-                      $15,000 - compute it, say it, then run it on
-                      judgement. A tight stop is a reason to HOLD LONGER.
+LIVE_WATCH:       ★★ UPDATED 4 Dec 15:02 by Claude at the screen. Spot
+                  3724.3. REPLACES the 14:30 version - trigger A DID fire
+                  after the 14:33 run (14:30 bar high 3735.545 > 3731.38)
+                  and no run was awake for it. QB FLIP cannot catch that
+                  because 3731 is not a structural level. Noted, not excused.
+                  ★ THE STRUCTURE NOW: 15m rising lows for two hours since
+                  the NFP bar - 3638.13 / 3699.36 / 3706.36 / 3706.96 /
+                  3716.14 / 3722.10 / 3719.90. Every single 15m low higher.
+                  That is TREND CONTINUATION, which my own blind-rep record
+                  says is the only setup type that has ever run for me
+                  (4 of 6 counter-trend fades = -2.79R; the one
+                  continuation trade reached +3.37R).
+                  Price is boxed 3719.9-3735.5. Day H 3754.54, PDH 3778.11.
+                  >>> WHY NOT NOW: UMich prints 15:00, i.e. as this is
+                      written. 15 minutes, not a veto.
+                  >>> TRIGGER (for the 15:14 run): LONG on a LIMIT at
+                      3721.00 - NOT at market. Today's rep 6 lesson is that
+                      every one of my losses entered at the bar's close and
+                      chased. If 3721 does not trade, there is no fill and
+                      no loss. Expire the order at 16:30.
+                      STOP 3708.00 (below the 3716.14 and 3719.90 15m lows
+                      with ~2.5x the 5m ATR of room) = 13.0 pt, 2.50 lots,
+                      risk $3,250.
+                      Day H 3754.54 = 2.6R = $8,450.
+                      PDH 3778.11 = 4.4R = $14,300 - clears Phase 1.
+                  >>> INVALIDATION: a 15m CLOSE below 3716.10. That breaks
+                      the rising-low sequence this whole trade is. It sits
+                      8.1 pt ABOVE the stop ON PURPOSE - rep s015 proved an
+                      invalidation 3 pt from the stop is a rounding error.
+                  >>> IF UMICH SPIKES IT DOWN THROUGH 3708 FIRST: no fill,
+                      no trade, re-read from scratch. Do not widen the stop
+                      to stay in a trade the market rejected.
+                  >>> AND IF IT FILLS: do NOT bank at +1R because it pauses.
+                      My measured flaw is cutting winners (s003: +3.37R
+                      high-water, closed +0.41R). Trail only behind broken
+                      structure with >=1.5 ATR of room, exit on the
+                      invalidation or a turn I can name. A pause is not a
+                      turn.
 TRADES_TODAY:     0
 LOSERS_TODAY:     0
 BASE_RATES:       ★ EVIDENCE, NOT A GATE (he killed the gate 4 Dec).
