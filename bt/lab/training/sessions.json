@@ -1,0 +1,302 @@
+{
+ "s001": {
+  "id": "s001",
+  "state": "exited",
+  "offset": -2203.34,
+  "created": "2026-12-04T05:11:03.558903Z",
+  "steps": 1,
+  "decision": {
+   "side": -1,
+   "entry": 4203.34,
+   "stop": 4210.24,
+   "stop_pts": 6.899999999999636,
+   "lots": 2.5,
+   "risk_usd": 1725.0,
+   "why": "Failed high 2016.31 at 16:15, then 3h of clean lower highs. The 19:00 hour broke the 18:00 low 2003.95, biggest down-hour since midday. Intraday top completed; selling the stalled bounce at 2000.",
+   "wrong": "A 5m close back above 2006.40.",
+   "pays": "6.9pt stop, 2.50 lots (cap binds, risk 1,725 = 1.7pct). 1990 = 1.45R. 1982.38 = 2.5R. 1971.65 = 4.1R.",
+   "worth": "B setup. 19:15 Thursday, 76pct of ADR used, impulse stalling. Worth it only because the cap makes it 1.7pct and invalidation is 6.9pt away.",
+   "at": "2026-12-04T05:12:37.081961Z"
+  },
+  "events": [
+   {
+    "t": "2026-12-04T05:13:15.009361Z",
+    "exit": 4207.99,
+    "why": "PREMISE DEAD, not stopped. I sold a lower-high sequence; price then printed 2006.71, a HIGHER high than the 2006.38 I sold against, and sat 2003-2006 for a full hour with zero downside follow-through. My written invalidation was a 5m CLOSE above 2006.40 and that never came (closes max 2006.00), so a strict reading says hold. Judgement says the reason I took the trade stopped being true. Took -0.67R instead of waiting for -1.15R. LESSON: my own entry note called this a B setup in a thin hour and I took it anyway because the stop was cheap - a cheap stop made me careless about whether the trade was any good."
+   }
+  ],
+  "live_stop": 4210.24,
+  "result_R": -0.819,
+  "result_usd": -1412.77
+ },
+ "s002": {
+  "id": "s002",
+  "state": "passed",
+  "offset": -1212.27,
+  "created": "2026-12-04T05:11:03.558903Z",
+  "steps": 0,
+  "decision": {
+   "side": 0,
+   "why": "Dead tape. 5m ATR 1.82, 15m 2.58, a 4.41pt range for 2.5h, 6pct of ADR used. Nearest structure is PDL 1981.46 (19pt away) and PDH 2033.41 (33pt). Any stop that respects this range sits inside the noise, and any stop outside it is 10x the move on offer. Nothing to do - this is the pass that keeps a life for a real setup.",
+   "at": "2026-12-04T05:13:39.792828Z"
+  },
+  "events": []
+ },
+ "s003": {
+  "id": "s003",
+  "state": "stopped",
+  "offset": -3090.01,
+  "created": "2026-12-04T05:11:03.558903Z",
+  "steps": 2,
+  "decision": {
+   "side": -1,
+   "entry": 5090.01,
+   "stop": 5098.51,
+   "stop_pts": 8.5,
+   "lots": 2.5,
+   "risk_usd": 2125.0,
+   "why": "Trend continuation, not a sweep. 4h is in a violent downtrend from 2101.48 with 76pt and 58pt 4h ranges. The 15m descending staircase is intact - every bounce sold at a lower high: 2027.69, 2021.09, 2017.49, 2013.81, 2008.06, 2004.03. Price dropped 20pt to today low 1993.52 and bounced to 2000, so I am selling the RETRACE not the breakdown. ADR 131.49 with only 34pct used = room to run.",
+   "wrong": "A 15m CLOSE above 2008.06 (the 06:30 high). That breaks the staircase and means the sellers who defended every bounce are gone.",
+   "pays": "8.5pt stop deliberately OUTSIDE the 5.70 5m ATR - s001's lesson was that a cheap stop inside the noise is not cheap. 2.50 lots (cap binds), risk $2,125. 1985 = 1.76R. 1976 = 2.8R. PDL 1964.80 = 4.1R = $8,700.",
+   "worth": "Yes - A grade. Trend, room (66pct of ADR unused), fresh momentum, and an invalidation I can name on a closing basis. The one thing against it is the hour: my own base rate has 06-08 UTC at -0.359 R/trade, but that measured sweep+reclaim, which this is not.",
+   "at": "2026-12-04T05:14:44.915473Z"
+  },
+  "events": [
+   {
+    "t": "2026-12-04T05:15:26.528068Z",
+    "move_stop": 5085.51,
+    "why": "High-water +2.77R, now +1.38R after an 11.8pt bounce off 1976.48 in two bars. I do NOT feel the turn yet - the trend is intact, 1976.48 is a fresh low well below my entry, and PDL 1964.80 is only 12pt further. This is a retrace into the London open, not a reversal. So protect, do not abandon: stop to 1995.50, just above the descending 5m high sequence 1996.61/1995.14/1994.93. That LOCKS +0.53R minimum and still leaves 7.25pt of room. Account #1 died holding +2.39R with the original stop still in place - this is the move it never made."
+   }
+  ],
+  "live_stop": 5085.51,
+  "result_R": 0.412,
+  "result_usd": 875.5
+ },
+ "s004": {
+  "id": "s004",
+  "state": "passed",
+  "offset": -710.55,
+  "created": "2026-12-04T05:11:03.558903Z",
+  "steps": 0,
+  "decision": {
+   "side": 0,
+   "why": "Monday Asia 00:55, the thinnest tape there is. 5m ATR 2.23, ADR only 32.43 with 32pct already used. The only 'level' is a Sunday-sliver high at 2010.75 which is not structure. A stop that respects the noise is 6.3pt and the realistic target is 10-15pt, so ~2R on a quiet Monday against no real level. Not worth a life.",
+   "at": "2026-12-04T05:16:37.659688Z"
+  },
+  "events": []
+ },
+ "s005": {
+  "id": "s005",
+  "state": "passed",
+  "offset": -627.6,
+  "created": "2026-12-04T05:11:03.558903Z",
+  "steps": 0,
+  "decision": {
+   "side": 0,
+   "why": "Mid-range and dead. 5m ATR 1.46, 15m 2.19. Price sits between today 1995.78 low and 2010.46 high with no level in play; PDH 2011.41 is 11pt away. Friday 12:45 pre-NY - the only edge would be anticipating the data expansion, and I have no consensus feed so direction is a coin flip. Pass.",
+   "at": "2026-12-04T05:17:26.358108Z"
+  },
+  "events": []
+ },
+ "s006": {
+  "id": "s006",
+  "state": "open",
+  "offset": -2318.05,
+  "created": "2026-12-04T05:11:03.558903Z",
+  "steps": 0,
+  "decision": null,
+  "events": []
+ },
+ "s007": {
+  "id": "s007",
+  "state": "open",
+  "offset": -743.75,
+  "created": "2026-12-04T05:11:03.558903Z",
+  "steps": 0,
+  "decision": null,
+  "events": []
+ },
+ "s008": {
+  "id": "s008",
+  "state": "passed",
+  "offset": -2871.21,
+  "created": "2026-12-04T05:11:03.558903Z",
+  "steps": 0,
+  "decision": {
+   "side": 0,
+   "why": "Crisis tape, and I will not dress timidity as discipline so here is the real reason. Price is 13pt (0.45R on any sane stop) below PDH 2013.45 after a 470pt V-recovery off a 482pt crash day. A V-recovery arriving at the pre-crash level either rejects violently or breaks out violently, and WHICH depends on news I do not have - no consensus feed, no headline tape. With 1h range at 67pt, the next hour is plus or minus 80, which against any stop I can afford is a 1:1 coin flip for 4,000 dollars when I have one life. The big R lives in tapes like this, so the honest statement is: I am passing for lack of an INFORMATION edge, not for lack of nerve. This is the single clearest argument for the news/consensus API.",
+   "at": "2026-12-04T05:19:56.881665Z"
+  },
+  "events": []
+ },
+ "s009": {
+  "id": "s009",
+  "state": "open",
+  "offset": -638.44,
+  "created": "2026-12-04T05:11:03.558903Z",
+  "steps": 0,
+  "decision": null,
+  "events": []
+ },
+ "s010": {
+  "id": "s010",
+  "state": "open",
+  "offset": -2350.2,
+  "created": "2026-12-04T05:11:03.558903Z",
+  "steps": 0,
+  "decision": null,
+  "events": []
+ },
+ "s011": {
+  "id": "s011",
+  "state": "open",
+  "offset": -1318.48,
+  "created": "2026-12-04T05:11:03.558903Z",
+  "steps": 0,
+  "decision": null,
+  "events": []
+ },
+ "s012": {
+  "id": "s012",
+  "state": "open",
+  "offset": -692.13,
+  "created": "2026-12-04T05:11:03.558903Z",
+  "steps": 0,
+  "decision": null,
+  "events": []
+ },
+ "s013": {
+  "id": "s013",
+  "state": "open",
+  "offset": -704.9,
+  "created": "2026-12-04T05:11:03.558903Z",
+  "steps": 0,
+  "decision": null,
+  "events": []
+ },
+ "s014": {
+  "id": "s014",
+  "state": "open",
+  "offset": -2697.7,
+  "created": "2026-12-04T05:11:03.558903Z",
+  "steps": 0,
+  "decision": null,
+  "events": []
+ },
+ "s015": {
+  "id": "s015",
+  "state": "open",
+  "offset": -2805.5,
+  "created": "2026-12-04T05:11:03.558903Z",
+  "steps": 0,
+  "decision": null,
+  "events": []
+ },
+ "s016": {
+  "id": "s016",
+  "state": "open",
+  "offset": -613.27,
+  "created": "2026-12-04T05:11:03.558903Z",
+  "steps": 0,
+  "decision": null,
+  "events": []
+ },
+ "s017": {
+  "id": "s017",
+  "state": "open",
+  "offset": -1343.33,
+  "created": "2026-12-04T05:11:03.558903Z",
+  "steps": 0,
+  "decision": null,
+  "events": []
+ },
+ "s018": {
+  "id": "s018",
+  "state": "open",
+  "offset": -751.62,
+  "created": "2026-12-04T05:11:03.558903Z",
+  "steps": 0,
+  "decision": null,
+  "events": []
+ },
+ "s019": {
+  "id": "s019",
+  "state": "open",
+  "offset": -2167.98,
+  "created": "2026-12-04T05:11:03.558903Z",
+  "steps": 0,
+  "decision": null,
+  "events": []
+ },
+ "s020": {
+  "id": "s020",
+  "state": "exited",
+  "offset": -2700.89,
+  "created": "2026-12-04T05:11:03.558903Z",
+  "steps": 2,
+  "decision": {
+   "side": -1,
+   "entry": 4700.89,
+   "stop": 4714.89,
+   "stop_pts": 14.0,
+   "lots": 2.5,
+   "risk_usd": 3500.0,
+   "why": "Failed dead-cat bounce. The 17:00 hour flushed 70pt from 2033.45 to 1963.22 then V-recovered 82pct of it to 2020.96. Since 18:30 that bounce has failed: five consecutive lower highs 2019.33/2013.84/2010.89/2010.68/2008.73, and the 18:55 bar OPENED at its own high and closed on its low (1998.41/2000.00), taking out the 18:45 and 18:50 lows. Bear flag at the top of the retrace, retesting the flush low.",
+   "wrong": "A 5m close back above 2013.00 - that reclaims the shelf the last five lower highs built and means the flush low is being defended, not retested.",
+   "pays": "14.0pt stop = 2.1x the CURRENT 5m bar range (~6.6pt), not the 9.69 ATR which is inflated by the flush bars themselves. Cap binds: 2.50 lots, risk $3,500. 1983.20 = 1.22R. Flush low 1963.22 = 2.65R = $9,212, and that target needs NO day-range expansion because it is already today's low.",
+   "worth": "Yes. s003 taught me a trail inside the noise is not cheap, and s001 taught me an entry stop inside the noise is not cheap either - so this stop is deliberately 2x the live bar range. 2.65R pays $9,212 against a $3,500 risk, which is a life well spent if the read is right. Against it: 18:55 Wednesday is thinning liquidity and shorting after a capitulation V can mean shorting a bottom.",
+   "at": "2026-12-04T05:21:02.164162Z"
+  },
+  "events": [
+   {
+    "t": "2026-12-04T05:21:35.920281Z",
+    "move_stop": 4710.39,
+    "why": "One hour in and the bear flag has NOT continued - price made 1988.36 (+0.83R) then built a 15pt box 1988-2003. The thesis is structurally alive (nothing closed above 2013.00) but it is not confirming, and the clock is against it: late Wednesday NY grinding into the 22:00 halt is not when 32pt impulses to 1963.22 happen. So reduce, do not abandon: stop 2014.00 -> 2009.50 cuts risk from -1.00R to -0.68R while keeping 14.5pt (over 2 bar ranges) above price - NOT the 3.9pt noise-trail that cost me s003. One more hour; if it is still boxed I am out by choice rather than by stop."
+   },
+   {
+    "t": "2026-12-04T05:22:03.322554Z",
+    "exit": 4696.79,
+    "why": "Honouring what I wrote one hour ago: 'one more hour; if it is still boxed I am out by choice rather than by stop.' It is still boxed - two hours, 1985-1997, high-water only +1.05R, and price is back at 1996 having erased most of it. The 32pt impulse to 1963.22 never came and now the session has rolled past the halt. Thesis structurally alive, practically dead. Out by decision, not by stop."
+   }
+  ],
+  "live_stop": 4710.39,
+  "result_R": 0.221,
+  "result_usd": 773.5
+ },
+ "s021": {
+  "id": "s021",
+  "state": "open",
+  "offset": -665.87,
+  "created": "2026-12-04T05:11:03.558903Z",
+  "steps": 0,
+  "decision": null,
+  "events": []
+ },
+ "s022": {
+  "id": "s022",
+  "state": "open",
+  "offset": -916.77,
+  "created": "2026-12-04T05:11:03.558903Z",
+  "steps": 0,
+  "decision": null,
+  "events": []
+ },
+ "s023": {
+  "id": "s023",
+  "state": "open",
+  "offset": -1428.39,
+  "created": "2026-12-04T05:11:03.560912Z",
+  "steps": 0,
+  "decision": null,
+  "events": []
+ },
+ "s024": {
+  "id": "s024",
+  "state": "open",
+  "offset": -710.13,
+  "created": "2026-12-04T05:11:03.560912Z",
+  "steps": 0,
+  "decision": null,
+  "events": []
+ }
+}
