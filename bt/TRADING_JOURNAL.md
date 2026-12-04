@@ -68,8 +68,8 @@ ACCOUNT:          >>> FRESH $100,000. ACCOUNT #2. HIS WORDS 3 Dec: "this is
                   10:15 when a +2.39R open was given back to a full stop.
                   THE EXIT RULE exists because of that. Read it before you
                   manage anything.
-LAST_RUN_UTC:     2026-12-04 12:16 (issue #40 flip-DOWN wake; aside, no TV pull - 110% ADR room veto)
-SPOT_AT_LAST_RUN: 3640.3 (5m 08:10 forming). Day 12-04 range so far 3630.72-3754.54 (123.8 = 110% ADR).
+LAST_RUN_UTC:     2026-12-04 12:55 (issue #41 wake; 1 TV pull 5m/600; aside - 110% ADR room veto, NFP 13:30)
+SPOT_AT_LAST_RUN: 3650.2 (5m 12:55 forming). Day 12-04 range so far 3630.72-3754.54 (123.8 = 110% ADR).
 MARKET:           open. DESK IS LIVE on the new account.
 OPEN_POSITION:    none
 FLIP_WIRE:        PROVEN 2026-12-04 10:20 close 3642.99 (issue #37, flip UP,
@@ -1030,7 +1030,6 @@ which the next run reads anyway. **Do not re-derive the day's levels into prose
 every hour.**
 
 ```
-07:35 spot n/a - tripwire #22 doorbell: day range >=108% ADR = ROOM veto all day; no TV pull, quota kept for NFP 13:30. Flat 0/0. Aside.
 07:40 spot n/a - tripwire #23 doorbell: day range >=108% ADR = ROOM veto all day; no TV pull, quota kept for NFP 13:30. Flat 0/0. Aside.
 08:10 spot 3640.3 - tripwire #24: 08:00 wick 3630.72 under 07:00 lo 3632.88, closed 3637.15; day 110% ADR room veto, stop ~11<band. Aside.
 08:14 spot n/a - hourly: day range 110% ADR = ROOM veto all day; 08:10 read 4 min old, no TV pull, quota kept for NFP 13:30. Flat 0/0. Aside.
@@ -1054,6 +1053,7 @@ every hour.**
 11:14 spot n/a - hourly: day range >=110% ADR = ROOM veto all day (range only grows); no TV pull, quota kept for NFP 13:30. Flat 0/0. Aside.
 12:14 spot n/a - hourly: day range >=110% ADR = ROOM veto all day (range only grows); no TV pull, quota kept for NFP 13:30. Flat 0/0. Aside.
 12:16 spot ~3650.5 - issue #40 = QB FLIP DOWN payload (not a sweep), flat so moot; day >=110% ADR room veto; no TV pull, quota kept for NFP. Aside.
+12:55 spot 3650.2 - issue #41 doorbell: 12:40 dip 3643.9 swept no real level; day 110% ADR = ROOM veto, NFP 13:30. Flat 0/0. Aside.
 ```
 
 ---
