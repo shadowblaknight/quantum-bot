@@ -66,7 +66,16 @@ LOOKBACK_5M = 4320       # 15 days of 5m, so ADR(14) and the 4h/1d frame
                          # are real. 40h was my first value and it was too
                          # little: ADR could not be computed at all and the
                          # 'prior day' came from a partial window.
-STEP_BARS = 12           # one hour per reveal
+STEP_BARS = 3            # 15 MINUTES per reveal, not an hour.
+                         # FOUND 4 Dec, rep 6: `step` revealed a full hour
+                         # at a time, so when s014's written invalidation
+                         # triggered on the 15:45 bar the stop had already
+                         # hit at 16:05 before I could act. A harness that
+                         # only lets judgement speak once an hour cannot
+                         # train the one skill that killed account #1 -
+                         # being THERE when a position turns. 3 bars is one
+                         # closed 15m candle, which is the resolution the
+                         # real decisions are actually made at.
 MAX_STEPS = 96           # four days
 RISK_PCT, LOT_CAP, PT = 0.04, 2.50, 100.0
 COST_PTS = 1.0
@@ -206,6 +215,14 @@ def cmd_view(args):
 
 
 # ───────────────────────────────────────────────────────────── decisions
+def _last_close(s, sid):
+    """The decision bar's close, RAW. Used only to validate that a pending
+    order sits on the correct side of the market."""
+    bars = L.load('XAUUSD', '5m')
+    truth = _load(TRUTH, {})
+    return bars[truth[sid]['i']]['c']
+
+
 def _lots(stop_pts, equity=100000.0):
     return min(RISK_PCT * equity / (stop_pts * PT), LOT_CAP)
 
@@ -229,14 +246,32 @@ def cmd_decide(args):
     if (args.stop >= args.entry) if side > 0 else (args.stop <= args.entry):
         print('stop is on the wrong side of the market'); return 1
     lots = _lots(stop_pts)
+    trig = getattr(args, 'trigger', 'market') or 'market'
+    # A limit must sit on the side price would have to COME BACK to, and a
+    # stop-entry on the side it must break THROUGH. Getting this backwards
+    # silently fills at a price the market never offered.
+    if trig == 'limit' and ((args.entry > _last_close(s, args.id))
+                            if side > 0 else
+                            (args.entry < _last_close(s, args.id))):
+        print('a %s limit must be BELOW the last close for a long / ABOVE '
+              'for a short' % args.side); return 1
+    if trig == 'stop' and ((args.entry < _last_close(s, args.id))
+                           if side > 0 else
+                           (args.entry > _last_close(s, args.id))):
+        print('a %s stop-entry must be ABOVE the last close for a long / '
+              'BELOW for a short' % args.side); return 1
     s['decision'] = {
         'side': side, 'entry': args.entry, 'stop': args.stop,
         'stop_pts': stop_pts, 'lots': round(lots, 2),
         'risk_usd': round(lots * stop_pts * PT, 2),
+        'trigger': trig, 'expire': getattr(args, 'expire', 24) or 24,
         'why': args.why, 'wrong': args.wrong, 'pays': args.pays,
         'worth': args.worth,
         'at': dt.datetime.utcnow().isoformat() + 'Z'}
     s['live_stop'] = args.stop
+    s['filled'] = (trig == 'market')
+    if not s['filled']:
+        s['state'] = 'pending'
     _save(BOOK, book)
     dd = s['decision']
     print('%s  %s %.2f lots @ %.2f  stop %.2f (%.2f pt)  risk $%s'
@@ -268,7 +303,7 @@ def cmd_step(args):
     s, t = book[args.id], truth[args.id]
     if not s['decision'] or s['decision']['side'] == 0:
         print('no live position'); return 1
-    if s['state'] != 'open':
+    if s['state'] not in ('open', 'pending'):
         print('session already %s' % s['state']); return 1
     i, off = t['i'], t['offset']
     d = s['decision']
@@ -277,9 +312,48 @@ def cmd_step(args):
     chunk = bars[a:min(b, len(bars))]
     if not chunk:
         print('out of data'); return 1
+    # PENDING ENTRY: the order only becomes a position when the market
+    # reaches my price. Until then there is no risk and no R.
+    if not s.get('filled', True):
+        for n, bb in enumerate(chunk):
+            got = ((bb['l'] <= entry) if side > 0 else (bb['h'] >= entry)) \
+                if d.get('trigger') == 'limit' else \
+                ((bb['h'] >= entry) if side > 0 else (bb['l'] <= entry))
+            if got:
+                s['filled'] = True
+                s['state'] = 'open'
+                s['fill_bar'] = s['steps'] * STEP_BARS + n
+                s['events'].append({'fill': entry + off,
+                                    't': bb['t'].strftime('%H:%M')})
+                print('  *** %s FILLED at %.2f (%s)'
+                      % (d.get('trigger', 'market').upper(), entry + off,
+                         bb['t'].strftime('%H:%M')))
+                break
+        if not s.get('filled'):
+            s['steps'] += 1
+            waited = s['steps'] * STEP_BARS
+            print('SESSION %s  step %d - order STILL UNFILLED after %d min'
+                  % (args.id, s['steps'], waited * 5))
+            print('  %-6s %9s %9s %9s %9s'
+                  % ('bar', 'open', 'high', 'low', 'close'))
+            for bb in chunk:
+                print('  %-6s %9s %9s %9s %9s'
+                      % (bb['t'].strftime('%H:%M'), _fmt(bb['o'], off),
+                         _fmt(bb['h'], off), _fmt(bb['l'], off),
+                         _fmt(bb['c'], off)))
+            if waited >= d.get('expire', 24):
+                s['state'] = 'expired'
+                s['result_R'] = 0.0
+                s['result_usd'] = 0.0
+                print('  *** EXPIRED unfilled after %d min. Scored as a real'
+                      % (waited * 5))
+                print('      outcome: the price I wanted never came.')
+            _save(BOOK, book)
+            return 0
     stop = s['live_stop']
-    print('SESSION %s  hour %d  (stop %.2f)'
-          % (args.id, s['steps'] + 1, stop + off))
+    print('SESSION %s  step %d = minutes %d-%d after entry  (stop %.2f)'
+          % (args.id, s['steps'] + 1, s['steps'] * STEP_BARS * 5,
+             (s['steps'] + 1) * STEP_BARS * 5, stop + off))
     print('  %-6s %9s %9s %9s %9s %8s'
           % ('bar', 'open', 'high', 'low', 'close', 'openR'))
     hit = None
@@ -308,7 +382,7 @@ def cmd_step(args):
     if s['state'] == 'open':
         mfe = max((((entry - x['l']) if side < 0 else (x['h'] - entry))
                    / risk) for x in chunk)
-        print('  hour high-water %+.2f R   last %+.2f R'
+        print('  step high-water %+.2f R   last %+.2f R'
               % (mfe, (((entry - last['c']) if side < 0
                         else (last['c'] - entry)) / risk)))
         print('  still open. manage it or step again:')
@@ -366,6 +440,8 @@ def cmd_score(args):
     book = _load(BOOK, {})
     done = [s for s in book.values()
             if s['state'] in ('stopped', 'exited')]
+    expired = [s for s in book.values() if s['state'] == 'expired']
+    pending = [s for s in book.values() if s['state'] == 'pending']
     passed = [s for s in book.values() if s['state'] == 'passed']
     live = [s for s in book.values() if s['state'] == 'open' and s['decision']]
     undec = [s for s in book.values() if not s['decision']]
@@ -374,8 +450,10 @@ def cmd_score(args):
     print('=' * 60)
     print('MY TRACK RECORD - decisions I made blind, not a backtest')
     print('=' * 60)
-    print('  traded   %d   passed %d   live %d   not yet seen %d'
-          % (len(done), len(passed), len(live), len(undec)))
+    print('  traded %d   passed %d   expired unfilled %d   pending %d   '
+          'live %d   unseen %d'
+          % (len(done), len(passed), len(expired), len(pending), len(live),
+             len(undec)))
     if rs:
         print('  total   %+.2f R' % st['tot'])
         print('  average %+.3f R per trade   win %.1f%%   t=%.2f'
@@ -410,6 +488,9 @@ def main(argv):
     dd.add_argument('--side', choices=['long', 'short'], required=True)
     dd.add_argument('--entry', type=float, required=True)
     dd.add_argument('--stop', type=float, required=True)
+    dd.add_argument('--trigger', choices=['market', 'limit', 'stop'],
+                    default='market')
+    dd.add_argument('--expire', type=int, default=24)
     for f in ('why', 'wrong', 'pays', 'worth'):
         dd.add_argument('--' + f, default='')
     pp = sub.add_parser('pass'); pp.add_argument('id')

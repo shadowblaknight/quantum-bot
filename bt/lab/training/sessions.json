@@ -100,20 +100,39 @@
  },
  "s006": {
   "id": "s006",
-  "state": "open",
+  "state": "stopped",
   "offset": -2318.05,
   "created": "2026-12-04T05:11:03.558903Z",
-  "steps": 0,
-  "decision": null,
-  "events": []
+  "steps": 1,
+  "decision": {
+   "side": 1,
+   "entry": 4318.05,
+   "stop": 4310.05,
+   "stop_pts": 8.0,
+   "lots": 2.5,
+   "risk_usd": 2000.0,
+   "why": "Absorption at the base of an overdone Asia selloff, into the Frankfurt open. Asia ran 2057.83 then sold 60pt to 1997.00, sweeping PDL 2004.53. For the last hour price has held a 1997-2003.6 box: the floor was tested 5+ times (1999.99/1997.03/1997.00/1997.52/1997.35) while the highs CREPT UP 2001.61-2002.47-2002.65-2003.59. Sellers have stopped getting paid. 07:00 Frankfurt reversing an exhausted Asia leg is a real pattern, and the reward is mapped upside (PDL 2004.53, then 2016.83, 2024, 2040) against UNMAPPED space below 1997.",
+   "wrong": "A 15m CLOSE below 1996.50. That breaks the floor five sessions of buyers defended and resumes the 1h downtrend from 2057.83.",
+   "pays": "8.0pt stop = 1.84x the 4.35 5m ATR, deliberately OUTSIDE the noise (s001 and s003 both died to stops inside it). 2.50 lots, risk $2,000. PDL 2004.53 = 0.57R. 2016.83 = 2.1R. 2024 = 3.0R. 2040 = 5.0R = $10,000, and 2040 is still inside the Asia range so it is not a fantasy target.",
+   "worth": "Yes, and this one is also a DISCIPLINE TEST I am writing down before the fact. My measured flaw is cutting winners: s003 went +3.37R and I closed +0.41. So the commitment for this trade is explicit - I do NOT exit because it stalls. I trail ONLY behind broken structure with at least 1.5 ATR of room, and I exit only on a premise break (a 15m close under 1996.50) or on a real turn I can name. A pause is not a turn. Second: this is my first LONG in four trades, taken because the floor is holding and the upside is mapped, not to correct the bias - but the 3-of-3 short record is why I checked.",
+   "at": "2026-12-04T14:52:10.163740Z"
+  },
+  "events": [],
+  "live_stop": 4310.05,
+  "result_R": -1.125,
+  "result_usd": -2250.0
  },
  "s007": {
   "id": "s007",
-  "state": "open",
+  "state": "passed",
   "offset": -743.75,
   "created": "2026-12-04T05:11:03.558903Z",
   "steps": 0,
-  "decision": null,
+  "decision": {
+   "side": 0,
+   "why": "Dead. 5m ATR 1.21, ADR 28.73 with a 10.37pt day range. Nothing in play.",
+   "at": "2026-12-04T14:58:32.002441Z"
+  },
   "events": []
  },
  "s008": {
@@ -158,12 +177,30 @@
  },
  "s012": {
   "id": "s012",
-  "state": "open",
+  "state": "expired",
   "offset": -692.13,
   "created": "2026-12-04T05:11:03.558903Z",
-  "steps": 0,
-  "decision": null,
-  "events": []
+  "steps": 8,
+  "decision": {
+   "side": -1,
+   "entry": 2698.13,
+   "stop": 2706.63,
+   "stop_pts": 8.5,
+   "lots": 2.5,
+   "risk_usd": 2125.0,
+   "trigger": "limit",
+   "expire": 24,
+   "why": "SELL THE RETEST, not the middle. Today high 2018.15 early, then low 1988.12 (07:00), recovery to 2011.86 at 14:00 which REJECTED hard to 1995.67 in the same hour - a lower high. Price has since chopped 1991-2001. At 2000 I have no edge; at 2006, inside the 2004-2011 supply the 14:00 bar left behind, I do. This is the first trade I could not have expressed before today: market-at-close is what made my last three longs chase.",
+   "wrong": "A 5m CLOSE above 2012.00 - the 14:00 rejection high is reclaimed and the range breaks upward. That sits 2.5pt BELOW the stop, which is the s015 lesson applied: judgement must get to act before the mechanical stop.",
+   "pays": "If filled: 8.5pt stop = 2.2x the 3.82 5m ATR and above the 2011.86 rejection high. 2.50 lots, risk $2,125. 1991.27 = 1.73R. Today low 1988.12 = 2.1R = $4,460. Modest, and honestly a B setup - ADR 37.46 is a small day with 80pct used.",
+   "worth": "Only because the LIMIT makes it cheap to be wrong about timing. If the bounce into supply never comes I am never filled and I lose nothing - expiry 2h. That is the real change: I no longer have to choose between a bad price and no trade. I would NOT take this at market.",
+   "at": "2026-12-04T14:59:14.993232Z"
+  },
+  "events": [],
+  "live_stop": 2706.63,
+  "filled": false,
+  "result_R": 0.0,
+  "result_usd": 0.0
  },
  "s013": {
   "id": "s013",
@@ -176,21 +213,51 @@
  },
  "s014": {
   "id": "s014",
-  "state": "open",
+  "state": "stopped",
   "offset": -2697.7,
   "created": "2026-12-04T05:11:03.558903Z",
-  "steps": 0,
-  "decision": null,
-  "events": []
+  "steps": 3,
+  "decision": {
+   "side": 1,
+   "entry": 4697.7,
+   "stop": 4682.7,
+   "stop_pts": 15.0,
+   "lots": 2.5,
+   "risk_usd": 3750.0,
+   "why": "TREND CONTINUATION - the one setup type my own 5-rep record says works (my single continuation trade reached +3.37R; all four counter-trend fades lost). The 4h is a relentless uptrend: 1815.74 to 2025.16, +209pt in under two days, every 4h bar closing higher. Today ran to 2025.16 at 10:45, pulled back 62pt to 1962.57 (12:15), then built a base 1970.97-1994.53 for a full hour. The 13:30 bar is breaking OUT of that base: 1987.32 to 2000.76, closing 2000.00 at its high, range 18.30. I am buying the resumption, not fading exhaustion.",
+   "wrong": "A 15m CLOSE back below 1994.53 - the top of the base. That puts price back INSIDE the structure it just escaped and the breakout has failed. NOTE: this sits 9.5pt ABOVE the stop on purpose. s015 taught me an invalidation 3pt from the stop is a rounding error, not an early exit - judgement needs room to act before the mechanical stop does.",
+   "pays": "15.0pt stop = 1.76x the 8.53 5m ATR, under the 13:15/12:45 lows. 2.50 lots (cap binds), risk $3,750. 2020.18 = 1.35R. Day high 2025.16 = 1.68R. 2040 = 2.67R = $10,000, which clears Phase 1 and is only 15pt above today's high on a trend that has added 209pt in two days.",
+   "worth": "Yes. ADR is at 137pct and I am NOT vetoing on it - that is the exact mistake that cost the live desk a +8.9R trade today. An extended day IS a trend day. DISCIPLINE: I do not cut this at +1R for a pause. 2.67R is the number that matters and the nearest resistance at 1.35R is NOT where I bank unless the tape actually turns.",
+   "at": "2026-12-04T14:55:36.101231Z"
+  },
+  "events": [],
+  "live_stop": 4682.7,
+  "result_R": -1.067,
+  "result_usd": -4001.25
  },
  "s015": {
   "id": "s015",
-  "state": "open",
+  "state": "stopped",
   "offset": -2805.5,
   "created": "2026-12-04T05:11:03.558903Z",
-  "steps": 0,
-  "decision": null,
-  "events": []
+  "steps": 2,
+  "decision": {
+   "side": 1,
+   "entry": 4805.5,
+   "stop": 4791.5,
+   "stop_pts": 14.0,
+   "lots": 2.5,
+   "risk_usd": 3500.0,
+   "why": "Double bottom plus an orderly recovery, with range left. Two flushes hit 1980.69 (09:00) and 1981.15 (15:00) - six hours apart, within 0.5pt. Since the second test, 75 minutes of rising lows (1981.15/1989.54/1995.23/1997.06/2000.42/2001.15/2001.99) AND rising highs (1994.11/1998.80/2001.82/2004.84/2006.91). Orderly, not a spike. ADR 150.30 with only 57pct used leaves ~64pt of expected range.",
+   "wrong": "A 15m CLOSE below 1989.00. My thesis is the CONTINUATION of the rising-low sequence, so the sequence breaking is the invalidation - I do not need to wait for 1981 itself to fail.",
+   "pays": "14.0pt stop = 2.8x the 5.06 5m ATR and sits under the 1989.54 structural low. 2.50 lots (cap binds), risk $3,500. 2009.33 = 0.67R. 2024.58 = 1.76R. PDH 2044.46 = 3.2R = $11,200 which clears Phase 1 outright. Day high 2065.73 = 4.7R.",
+   "worth": "Yes. Noting the honest tension I worked through: a stop UNDER the 1981 double bottom would be thesis-pure but 22pt, which halves the R and costs the full 4pct. I chose the continuation invalidation (the rising-low sequence) over the pattern invalidation (1981) deliberately, and a retest of 1981 WILL stop me - that is the price of the better R. Against the trade: the 13:00-15:00 trend is down from 2024.58, so this is a bounce inside a decline. DISCIPLINE COMMITMENT, written before the fact: I do not cut this at +1R because it pauses. Trail only behind broken structure with 1.5 ATR of room.",
+   "at": "2026-12-04T14:53:18.108440Z"
+  },
+  "events": [],
+  "live_stop": 4791.5,
+  "result_R": -1.071,
+  "result_usd": -3748.5
  },
  "s016": {
   "id": "s016",
