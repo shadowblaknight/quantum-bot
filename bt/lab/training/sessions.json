@@ -250,12 +250,41 @@
  },
  "s013": {
   "id": "s013",
-  "state": "open",
+  "state": "exited",
   "offset": -704.9,
   "created": "2026-12-04T05:11:03.558903Z",
-  "steps": 0,
-  "decision": null,
-  "events": []
+  "steps": 28,
+  "decision": {
+   "side": 1,
+   "entry": 2711.4,
+   "stop": 2703.8,
+   "stop_pts": 7.599999999999909,
+   "lots": 2.5,
+   "risk_usd": 1900.0,
+   "trigger": "stop",
+   "expire": 36,
+   "why": "Pullback in a live uptrend, with the session still to come. D-1 ran 1964.31 -> 1992.34 and closed 1989.97; today based at 1984.80 (06:00) and broke PDH 1992.34 decisively on the 09:00 bar, running to 2006.29. The pullback since 11:30 is shallow and orderly (2006.29 -> 1999.22). Resting stop-entry above today's high so I only take the RESUMPTION, never the dip - fading is what cost me 2.79R over four reps. 12:15 UTC means 8+ hours of tape left.",
+   "wrong": "A 15m CLOSE below 2002.04 - the low of the 11:30 bar that made the day's high. That is the base of the final push; losing it means the pullback has become a range and the resumption is not happening. It sits 3.1 pt above the stop, deliberately, so judgement acts before price does.",
+   "pays": "Risk 7.6 pt = 2.51x ATR15 3.03 - outside the noise. 1R 2014.10 (day = 103% of ADR 28.57), 2R 2021.70 (129%), 2.5R 2025.50 (142%). >>> 2R IS THE REAL OBJECTIVE HERE, not 2.5R: ADR is only 28.57 and 75% is already used, so the full 2.5R needs a 142% day. Phase 1 does not need 2.5R on one trade. I am naming the honest target instead of pretending the stretch is the plan.",
+   "worth": "Yes. The tension I had to resolve: ATR15 is tiny (3.03), so a stop outside the noise is only 7.6 pt while 2.5R then needs 142% of a small ADR. I chose the honest stop over the flattering target - the opposite trade (3.5 pt stop, easy 2.5R) is a stop INSIDE the ATR, which is exactly how s001 and s014 died. ARM 1.5R: below +1.5R open profit the only exit is 1998.90 or the target.",
+   "at": "2026-12-04T21:36:47.840368Z"
+  },
+  "events": [
+   {
+    "fill": 2006.5,
+    "t": "13:25"
+   },
+   {
+    "t": "2026-12-04T21:39:56.269143Z",
+    "exit": 2715.46,
+    "why": "Banking +0.53R, and recording the error plainly: THE ARM FIRED AND I WAS NOT AT THE SCREEN. High-water hit +1.74R on the 17:35 bar (2019.76), which cleared the 1.5R arm and handed judgement permission - and I was mid-batch of eight blind steps, so nobody was looking. Structure then rolled over: lower highs for 70 minutes straight from 18:05 (2018.29/2018.09/2015.95/2015.46/2014.78/2013.51/2012.44/2011.70/2011.16/2012.23/2011.04). Exiting now at 19:15 on that evidence - armed, move over, late in the day. The ARM 1.5R rule did its job: it stopped me banking +0.9R at 15:00 when the trade still had +1.74R in it. The failure was downstream - arming grants permission at a MOMENT, and a moment needs someone present. Batching steps is the trainer's version of not watching the tape."
+   }
+  ],
+  "live_stop": 2703.8,
+  "filled": true,
+  "fill_bar": 13,
+  "result_R": 0.403,
+  "result_usd": 765.7
  },
  "s014": {
   "id": "s014",
@@ -307,30 +336,82 @@
  },
  "s016": {
   "id": "s016",
-  "state": "open",
+  "state": "cancelled",
   "offset": -613.27,
   "created": "2026-12-04T05:11:03.558903Z",
-  "steps": 0,
-  "decision": null,
-  "events": []
+  "steps": 4,
+  "decision": {
+   "side": -1,
+   "entry": 2607.77,
+   "stop": 2613.77,
+   "stop_pts": 6.0,
+   "lots": 2.5,
+   "risk_usd": 1500.0,
+   "trigger": "stop",
+   "expire": 24,
+   "why": "Compression at the low of a down day, into the Asia open. Today ran 2019.96 (04h) -> 1994.81 (16h) and has since coiled in a 4.35 pt range for FOUR HOURS (1995.78-2000.13) with 15m bars of 0.99-2.33 against ATR15 1.61. That is energy stored at the bottom of a one-way day, and the 22:00-23:00 Asia open is 25 min away to release it. Continuation, not a fade. Resting stop-entry below today's low 1994.81 and the coil low 1995.78 so a coil that keeps coiling costs me nothing.",
+   "wrong": "A 15m CLOSE back above 1998.00 - the middle of the four-hour coil. If price breaks the low and then closes back into the body of the range, the break was a liquidity poke and the balance is still in control. 2.5 pt above the stop, which is 1.55x ATR15 here - tight in points but proportionate in this tape.",
+   "pays": "Risk 6.0 pt = 3.73x ATR15 1.61 - deliberately wide for the current tape, because a breakout from compression expands volatility and a stop sized to the sleeping ATR would be inside the first impulse. 1R 1988.50, 2R 1982.50, 2.5R 1979.50 - the day would then be 2019.96 -> 1979.50 = 40.5 pt = 106% of ADR 38.36. Normal, not a stretch.",
+   "worth": "Yes, cheaply. The honest weakness is that most four-hour coils in a 1.61-ATR tape simply keep coiling, and Monday-night Asia is often quiet - so the modal outcome here is no fill. But the stop-entry makes that free, and if it does break I am short the continuation of a 25-point distribution day with the session opening. ARM 1.5R: no exit below 1988.50 but the stop or the target. s013 just taught me the other half - once armed, PRESENCE is the constraint, not permission.",
+   "at": "2026-12-04T21:40:58.278084Z"
+  },
+  "events": [
+   {
+    "t": "2026-12-04T21:41:45.127352Z",
+    "cancel": true,
+    "why": "PULLING: the coil broke the OTHER WAY. Price went through the 22:00-23:00 roll and reopened 2001.25, then ran 2003.71 - above the coil high 2000.13 that was my ceiling. My thesis was downside release from compression at the low of a down day; an upside break is not that trade, it is the opposite of it. Unfilled, so zero cost. Third rep in a row where requiring the break converted a WRONG READ into NO TRADE instead of -1R (s011 would have been a full stop, s013 dipped to 1995.36 before it ever filled long)."
+   }
+  ],
+  "live_stop": 2613.77,
+  "filled": false,
+  "result_R": 0.0,
+  "result_usd": 0.0
  },
  "s017": {
   "id": "s017",
-  "state": "open",
+  "state": "passed",
   "offset": -1343.33,
   "created": "2026-12-04T05:11:03.558903Z",
   "steps": 0,
-  "decision": null,
+  "decision": {
+   "side": 0,
+   "why": "Exhausted two-sided day, and the only viable geometry is the trade I am worst at. Today ran 2031.39 -> 1990.89 with lower highs all session, so the CONTINUATION side is short - but 97% of ADR 41.71 is already used and a stop outside ATR15 6.26 puts 2.5R at 1958-1962 = 167-176% of ADR. Dead. The counter-trend long off the 1990.89 V does have workable geometry (stop 1993.87, 2.5R 2027.5 is inside today's existing range), and I am refusing it on my OWN RECORD: 4 of 6 fades cost me 2.79R and long is my worst side at 0-for-3. Also three 15m bars over 11 pt in the last two hours (12:30, 13:15, 14:00) - both sides are being punished, which is a tape that pays neither. Passing because the geometry and my edge point in OPPOSITE directions, which is the one combination worth standing down for.",
+   "at": "2026-12-04T21:42:24.052721Z"
+  },
   "events": []
  },
  "s018": {
   "id": "s018",
-  "state": "open",
+  "state": "cancelled",
   "offset": -751.62,
   "created": "2026-12-04T05:11:03.558903Z",
-  "steps": 0,
-  "decision": null,
-  "events": []
+  "steps": 6,
+  "decision": {
+   "side": -1,
+   "entry": 2749.02,
+   "stop": 2754.02,
+   "stop_pts": 5.0,
+   "lots": 2.5,
+   "risk_usd": 1250.0,
+   "trigger": "stop",
+   "expire": 36,
+   "why": "Descending compression, continuation side. I first read D-1 as a strong up day (1990.90 -> 2011.70) and nearly bought it - wrong. D-1 TOPPED at 2011.70 on its 08h bar and has made SIX consecutive lower highs since: 2011.70 / 2009.92 / 2008.57 / 2005.45 / 2004.49 / 2001.89, while the lows sit flat against 1997.74. Lower highs plus a flat base is a descending triangle and the break is DOWN. Resting stop-entry below 1997.74. Only 24% of ADR 28.57 used at 04:55 UTC with London AND New York still ahead - the room is real.",
+   "wrong": "A 15m CLOSE back above 2000.50 - back into the body of the compression. If price takes 1997.74 and then closes back inside, the break was an Asia-session liquidity poke and the triangle is still intact. 1.9 pt above the stop, which is a full ATR15 here.",
+   "pays": "Risk 5.0 pt = 2.86x ATR15 1.75 - wide for a sleeping 04:55 tape ON PURPOSE, because a break out of compression expands volatility and a stop sized to the coil sits inside the first impulse. 1R 1992.40 (D-1's low 1990.90 sits just under it as a magnet), 2R 1987.40, 2.5R 1984.90 - the day would be 2004.49 -> 1984.90 = 19.6 pt = 69% of ADR. Comfortably normal.",
+   "worth": "Yes. Best risk/reward of the session: 24% of ADR used, two full sessions of tape to come, and a clean structural read. The weakness is the hour - 04:55 UTC Asia may not follow through until the 08:00 London open, so I gave the order 180 minutes to live rather than expecting an immediate impulse. ARM 1.5R: no exit above 1989.90 but the stop or the target, and THIS TIME I step one at a time once filled - s013 armed at +1.74R while I was batching eight steps and I banked +0.40R.",
+   "at": "2026-12-04T21:43:10.378115Z"
+  },
+  "events": [
+   {
+    "t": "2026-12-04T21:44:03.882939Z",
+    "cancel": true,
+    "why": "PULLING: the structure I traded is broken. The thesis was six consecutive lower highs (2011.70 down to 2001.89) against a flat base at 1997.74 = descending triangle, break down. Price has now printed 2003.83, which EXCEEDS the most recent lower high 2001.89 - that is not noise inside the triangle, it is the triangle failing. 90 min of order life left and I am not leaving a bid-side thesis resting into an upside break. Unfilled, zero cost. FOURTH rep this session where requiring the break turned a wrong read into no trade."
+   }
+  ],
+  "live_stop": 2754.02,
+  "filled": false,
+  "result_R": 0.0,
+  "result_usd": 0.0
  },
  "s019": {
   "id": "s019",
