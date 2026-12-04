@@ -148,8 +148,16 @@ def main(path):
         print('   rebuilt: %s' % rebuilt[:300])
         return 1
 
-    print('%-22s VALID JSON, %d keys: %s'
-          % ('alert payload', len(parsed), ', '.join(parsed)))
+    # An alert whose payload is assembled by a HELPER (f_buildAlert in the
+    # gold specialist) collapses to a single probe, so there is no object to
+    # inspect. That is not a failure - it is out of this checker's reach, and
+    # saying so beats crashing on len(int), which is what it used to do.
+    if not isinstance(parsed, dict):
+        print('%-22s built by a helper (f_buildAlert) - shape not inspectable '
+              'here; the helper has its own JSON' % 'alert payload')
+    else:
+        print('%-22s VALID JSON, %d keys: %s'
+              % ('alert payload', len(parsed), ', '.join(parsed)))
     if len(lits) and any("'" in x for x in lits):
         print('   warning: a single quote appears inside the payload')
 

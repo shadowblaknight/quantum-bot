@@ -1,0 +1,1350 @@
+//@version=6
+indicator("Quantum Bot — Gold Specialist", "QB GOLD", overlay=true,
+          max_bars_back=500, max_labels_count=200, max_lines_count=100, max_boxes_count=100)
+
+// ═══════════════════════════════════════════════════════════════════════
+//  QUANTUM BOT — GOLD SPECIALIST  (XAUUSD, 15m recommended)
+//  ─────────────────────────────────────────────────────────────────────
+//  Six gold-specific signal modules, all firing JSON alerts to webhook:
+//
+//    A) gold-fvg      — FVG retest during London KZ / NY-Lon Overlap
+//                       Needs: FVG fresh (<20 bars, <50% filled) + BOS
+//
+//    B) judas-swing   — PURE Asian-range sweep play (ZERO FVG dependency)
+//                       Needs: wick > Asian H or L + close back inside
+//
+//    C) gold-sb       — FVG retest locked to 15-16 UTC Silver Bullet window
+//                       Extended TPs (1.5R / 2.5R / 4R) for the 4pm move
+//
+//    D) reaction      — Psychological level bounce (gold round-number play)
+//                       Needs: wick to 50-pt or 100-pt level + close away
+//
+//    M) frankfurt-orb — Frankfurt ORB (07:00-07:30 UTC range) BOTH directions
+//                       SHORT: H1+H4 bear + close below Asian lo (00:00-07:00)
+//                       LONG:  H1+H4 bull + close above Asian hi (00:00-07:00)
+//                       C2 OCO: LIMIT at ORB edge · SL 150pt · TP ×0.75
+//
+//    H) ny-orb        — NY ORB (14:00-14:30 UTC range) BOTH directions
+//                       H1+H4 must align · C2 OCO: LIMIT at ORB edge
+//                       SL 150pt · TP ×0.75 · all days (DoW filter OFF)
+//
+//  Engine: ADR gate, session gate, Asian range tracker, FRB/NYORB range
+//  tracker, FVG pool, BOS tracker, HTF bias (H1/H4/D), CVD, key-time
+//  flag, psych levels, status table — all gold-specific, XAUUSD-tuned.
+// ═══════════════════════════════════════════════════════════════════════
+
+// ─── WEBHOOK KEY (hardcoded — never move to input or it breaks alerts) ─
+WEBHOOK_KEY = "x5YFG4TDJKqi2fVEbBHO0r3vUPgmZACk"
+
+// ─── INPUTS ──────────────────────────────────────────────────────────
+G_CORE = "Core"
+modFVG        = input.bool(true,  "A) FVG Signal (gold-fvg)",  group=G_CORE)
+modJudas      = input.bool(true,  "B) Judas Sweep — pure sweep, no FVG",  group=G_CORE)
+modSB         = input.bool(true,  "C) Silver Bullet Signal",         group=G_CORE)
+modPsych      = input.bool(true,  "D) Psychological Level Bounce",   group=G_CORE)
+modPsychExt   = input.bool(true,  "D2) Psych Extended — outside kill zones (2/3 HTF required)", group=G_CORE)
+modORB        = input.bool(true,  "G) London ORB — 08:00-08:30 UTC, C2 retest + Asian cascade", group=G_CORE,
+                tooltip="ADDED 2026-09-21, ported from the strategy backtest that produced 356 trades / 99.44% WR / PF 7.081 (Jan 2024 - Sep 2026, pinned window). G was the single biggest contributor to that result.\n\nVISIBLE BUT INERT until the backend is armed. The webhook's SPECIALIST_ALLOWED_ZONES for gold-specialist is ['FRB','NYORB','SYD'] — no London zone — so a G alert is currently DROPPED silently with a 200. You will see the chart label and get the alert; no order is placed. Adding 'LORB' to that list is the deliberate arming step.\n\nThat is on purpose: it lets you watch G fire against live price for a while before it can spend money.")
+modFRB        = input.bool(true,  "M) Frankfurt ORB — Both directions, H1+H4 + Asian extreme required", group=G_CORE)
+modNYORB      = input.bool(true,  "H) NY ORB — Both directions, H1+H4 required",                group=G_CORE)
+modNYORBP     = input.bool(true,  "H') NY ORB PRIME — restrict H to a 14:30-16:00 trade window", group=G_CORE,
+              tooltip="ON since 2026-10-18. H is the only signal with no trade-window gate: without this it waits for the first 15m close outside the 14:00-14:30 range FOR THE REST OF THE DAY, so a limit can be armed at 19:00 against a level that stopped being the opening range five hours earlier.\n\n⚠ THIS WAS REJECTED IN SEPTEMBER AND IS NOW ON. The September test measured it on the OLD geometry (SL 76, break strength 0) and found it removed 44% of net profit while raising drawdown. It was re-tested on 2026-10-18 as part of the SL 40 + break-strength 0.26 package over 3 years and kept. The two results are not in conflict - they are different systems.")
+modSYD        = input.bool(true,  "U) Sydney ORB — Both directions, H1+H4 required (1yr sample only)", group=G_CORE)
+
+G_ADR = "ADR guards (per signal)"
+// SPLIT 2026-09-21. Every ORB signal previously carried the SAME hardcoded
+// `_adrConsumed[1] < 0.90` with no way to change it. Measured on 3y of data:
+// the guard HURTS M and HELPS H, so one shared value had to be wrong for one of
+// them — and it was ON, which means live Frankfurt has been throwing away its
+// best days. These defaults match the validated baseline.
+frbADRGuard   = input.bool(false, "M) Skip when >90% ADR already consumed", group=G_ADR,
+                tooltip="DEFAULT OFF — this is a live behaviour CHANGE from every previous version of this script.\n\nM fires 07:30-11:00, early in the session, when little of the day's range is normally spent. A >90% ADR reading at that hour is not an exhausted market, it is an unusually violent overnight — and those are exactly the days Frankfurt continuation works.\n\nSet it back to ON if you want the old live behaviour during a challenge.")
+nyADRGuard    = input.bool(true,  "H) Skip when >90% ADR already consumed", group=G_ADR,
+                tooltip="DEFAULT ON — unchanged from previous versions. H fires 14:30+, by which point 90% of the average range genuinely is spent, so the guard reads real exhaustion rather than an early-session anomaly.")
+sydADRGuard   = input.bool(true,  "U) Skip when >90% ADR already consumed", group=G_ADR,
+                tooltip="DEFAULT ON — unchanged. Sydney was never measured separately; it keeps the original shared value until it is.")
+lonADRGuard   = input.bool(false, "G) Skip when >90% ADR already consumed", group=G_ADR,
+                tooltip="DEFAULT OFF — measured useless for G. Of the six filters tested on London ORB, only the Asian cascade helped.")
+
+// ─── PER-SIGNAL HTF BIAS — was HARDCODED, now switchable (2026-10-22) ──
+// Until today M, H and U each carried `h1B == 1 and h4B == 1` INLINE in their
+// entry conditions, with no input. A filter with no box cannot be turned off,
+// cannot be seen in the settings panel, and cannot be compared against the
+// strategy file - which is exactly how the missing G filter went unnoticed for
+// a month. These three switches make the decision visible.
+//
+// ★ HIS TESTER RESULT 2026-10-22: the bias alignment carries H and ONLY H.
+// M and U are better without it, so they ship OFF and H ships ON. Same shape
+// as the ADR guard above, which is measured GOOD for H and BAD for M.
+//
+// ⚠ M AND U NOW FIRE MORE OFTEN. Dropping a filter adds signals; it never
+// removes them. Watch the first week's alert volume against expectation.
+G_BIAS = "HTF bias (per signal)"
+frbBiasFilter = input.bool(false, "M) Require H1+H4 bias alignment", group=G_BIAS,
+                tooltip="OFF = measured. Frankfurt fires at 07:30, when the day's higher-timeframe bias has had only a few hours to form, so the alignment it reads is largely yesterday's.")
+nyBiasFilter  = input.bool(true,  "H) Require H1+H4 bias alignment", group=G_BIAS,
+                tooltip="ON = measured, and H is the only signal this helps. At 14:30 it reads a bias that has had most of a session to form, which is the difference.")
+sydBiasFilter = input.bool(false, "U) Require H1+H4 bias alignment", group=G_BIAS,
+                tooltip="OFF = measured. U is the FIRST signal of the trading day, so the H1/H4 bias it reads is still yesterday's picture - the day's own bias only begins forming during U itself.")
+
+
+G_LON = "G — London ORB"
+c2MinRangeLON = input.float(0.0, "G) Min London ORB range (pts)", group=G_LON, step=1.0,
+                tooltip="Same 5-pt floor M and H use. With a 150-pt stop, a 2-pt opening range is not a tradeable structure.")
+lonAsianCascade = input.bool(true, "G) Asian cascade — only trade in the Asian close direction", group=G_LON,
+                tooltip="NOT the only useful G filter - that claim was WRONG and it is what kept the Asian-extreme pair out of this file for a month. See the two inputs below. Blocks London ORB trades that oppose the Asian session's own direction (close vs open, 00:00-07:00 UTC). T-1 theorem measured London at 61.7%, z=3.63.\n\nThe other five tested on G — HTF bias, ADR, Asian high/low break, direction filter — all did nothing and are not ported.")
+lonBreakAsianHi = input.bool(true, "G LONG)  Require close above the Asian high", group=G_LON,
+                tooltip="PORTED 2026-10-21. It should have been here since 21 Sep and was not.\n\nG LONG only fires when the breakout bar ALSO closes above the Asian session high (00:00-08:00 UTC). Same demand M makes of the Asian extreme and H makes of the London extreme: the break has to clear a real pool, not just the edge of its own opening range.\n\nWHY IT WAS MISSING. Commit e99a7e0 (21 Sep) ported Signal G to this file and recorded, in its own message, 'Asian cascade is the ONLY filter ported. Five others were tested on G and did nothing, so they are deliberately absent rather than defaulted off.' Making them ABSENT instead of present-and-off is what hid the gap: there was no unchecked box to notice. Six days later, on 27 Sep, lonADRGuard + lonBreakAsian measured G from PF 4.176 to 7.096 - and this file was never revisited.\n\nWHAT IT WOULD HAVE DONE LIVE, all 9 LORB fills since G went live: it blocks 5 and keeps 4. The 5 it blocks include FOUR WINNERS worth +2,454.76 USD and the 21 Oct short into the 4114 floor. So on live fills it has NOT been free money - the 3-year backtest and the 9 live trades disagree, and 9 trades decides nothing. It is ON because it is what the validated baseline runs, not because live has confirmed it.")
+lonBreakAsianLo = input.bool(true, "G SHORT) Require close below the Asian low", group=G_LON,
+                tooltip="Symmetric to the LONG filter above - G SHORT only fires when the breakout bar ALSO closes BELOW the Asian session low (00:00-08:00 UTC).\n\nTHIS IS THE ONE THAT MATTERED ON 21 OCT 2026. The London ORB was 4117.50-4124.69 (range 7.19 pts), the 10:00 bar closed 4114.86 and the bot shorted. The Asian low was 4106.07 and the previous day low 4111.57 - the break cleared NEITHER, and 33 bars in the prior 48h had wicked into 4112-4116 and closed back above. This filter would have blocked it. Price was back inside the range on the very next bar and ran to 4141.\n\nReads ar_lo, the 00:00-08:00 Asian low, which is the same window the strategy file uses for G. Note M uses ar_lo_prefrb (00:00-07:00) instead, because Frankfurt opens an hour earlier - the two are deliberately different.")
+
+G_THM = "H — theorem filters"
+// Ported 2026-09-21. These did NOT exist live: Signal H has been firing without
+// them, taking trades the validated baseline rejects.
+orbNYLonHiFilter = input.bool(true, "H LONG)  Require close above London session HIGH", group=G_THM,
+                tooltip="NY ORB LONG only fires when the breakout bar ALSO closes above the London session high (08:00-14:00 UTC). Mirrors the Asian-extreme gate M already had.\n\nNOTE: an earlier test (2026-09-04) recorded these as 'tested and failed' and they were left off. They measure POSITIVE in the current configuration. Both results are real — a filter's value depends on what else is running alongside it.")
+orbNYLonLoFilter = input.bool(true, "H SHORT) Require close below London session LOW", group=G_THM,
+                tooltip="Symmetric to the LONG filter above.")
+
+G_C2 = "C2 — OCO (Signal M + H)"
+c2SLBuf    = input.float(50.0, "SL beyond C2 level (pts)",         group=G_C2, step=0.5,
+              tooltip="Stop loss placed this many pts beyond the C2 structural level, not from the C1 close.\nFor FRB SHORT retest at frb_lo, SL = frb_lo + 40.\n\n★ CHANGED 76 -> 40 ON 2026-10-18, and it is a SIZING DECISION, not a free parameter. The live lot is risk-based:\n  lot = (capital x riskPct) / (entry-SL distance x $100/pt)\nEntry sits 0.25 x range inside the level, so entry-to-SL is 40 + ~4 = ~44 pts.\nAt 4% of ~$100k that is $4,004 / (44 x 100) = ~0.9 LOTS, against 0.50 at the old 76.\n⚠ TWO STOPS IN ONE DAY IS 8% AND BREACHES THE FTMO 5% DAILY CAP. That is unchanged by the tighter stop - the lot grows to hold the dollar risk constant.\n\n⚠ THE OLD SWEEP IN THIS TOOLTIP ARGUED FOR 80 AND IS SUPERSEDED. It was measured with c2MinBreakStr 0 and the 5-pt min-range floors:\n   40 pts: WR 89.28%  PF 1.343\n   80 pts: WR 97.94%  PF 4.412  <- the old pick\n40 only works in the NEW package - break strength 0.26 and the floors at 0. Do not move this number without re-reading those two.\n\n⚠ PF IS NOT COMPARABLE ACROSS STOPS in the Tester: percent_of_equity gives every stop the SAME position size, so a wider stop simply makes each loss bigger in dollars. Compare net P&L and max DD at a FIXED stop, or compare netR.")
+nyLive        = input.bool(false, "H) NY ORB LIVE - fire the instant price trades the trigger, not at the candle close", group=G_C2,
+                tooltip="OFF (default) = unchanged: the signal waits for barstate.isconfirmed, so on a 15m chart it can be up to 15 minutes behind the move. 4 Dec 2026: price crossed at ~16:03 and the alert went out at 16:15 with price 18 points past the entry.\n\nON = the alert fires mid-candle, the moment the break threshold is touched. alert.freq_once_per_bar already caps it at one per bar.\n\nCOST: a poke that closes back under will still have alerted you. That is exactly the protection barstate.isconfirmed was buying. The webhook dedupes identical payloads, and entry/SL/TP are all derived from the locked ORB so a re-fire carries the same numbers.")
+c2MinBreakStr = input.float(0.26, "C2 min break strength (x ORB range)", group=G_C2, minval=0.0, maxval=1.00, step=0.01,
+              tooltip="The signal bar must close at least this far BEYOND the ORB level, measured in range units. 0.26 means a break of a 20-pt range has to close 5.2 pts clear of it.\n\n★ ADDED 2026-10-18 after he found it by hand over 3 years in the Tester. It is the filter that pays for the tighter stop.\n\n⚠ THE SEPTEMBER REJECTION OF THIS INPUT WAS WRONG BY RANGE, NOT BY DIRECTION. That test swept 0.00 / 0.10 / 0.15 only and concluded monotonically worse. The curve declines, bottoms somewhere around 0.15-0.40, then RECOVERS - it simply never crossed 0.25.\n\n★ METHOD NOTE: a monotonic verdict is only valid over the range actually swept. Say the range in the conclusion.\n\nNote it interacts with the retest depth: at depth 0.25 a break weaker than 0.25 closes INSIDE the resting limit and fills instantly, while anything above it needs a genuine pullback. Every trade past 0.26 is therefore a real retest.")
+c2MinRangeFRB = input.float(0.0, "M) Min Frankfurt ORB range (pts)", group=G_C2, step=1.0,
+              tooltip="Was HARDCODED at 5.0 and could not be set. Changed to 0 on 2026-10-18: break strength is a RATIO, so it filters small ranges on its own and does it per-range instead of with one absolute number. Raise this only if break strength is turned off.")
+c2MinRangeNY  = input.float(0.0, "H) Min NY ORB range (pts)", group=G_C2, step=1.0,
+              tooltip="Was HARDCODED at 5.0. See the Frankfurt floor above - same reasoning, same date.")
+c2TpMult   = input.float(0.75, "TP = ORB range × (from C2 level)", group=G_C2, step=0.05,
+              tooltip="TP measured from the ORB structural level, not from C1 close.\n0.75 matches the confirmed best-config multiple.")
+c2RetestDepth = input.float(0.25, "Partial retest depth (× ORB range)", group=G_C2, minval=0.0, maxval=0.70, step=0.05,
+              tooltip="How far the limit sits from the ORB level, TOWARD current price.\n\n0.00 = limit exactly at the ORB level — needs a FULL retest, so breakouts that run away are never taken.\n0.25 = CONFIRMED BEST on XAUUSD 15m. Limit a quarter-range closer to price, so a shallow bounce fills it.\n\nSL and TP stay anchored to the ORB level — only entry price and fill probability move.\n\nBacktest, XAUUSD 15m 3y (depth 0 -> 0.25):\n  trades 204 -> 230 · losses 5 -> 3 · WR 97.55% -> 98.70%\n  PF 2.699 -> 4.484 · net +3,482 -> +3,930 · maxDD 814 -> 719\nEvery metric improved, and the 0.25 optimum replicated on the 1y window.\n\nWhy it decays past 0.25: reward shrinks as entry approaches TP (at depth = c2TpMult it would be zero), so P&L falls even though WR keeps rising.\n\nNOTE: this is instrument-specific. On SP500 1m, depth 0.25 tested WORSE (1y: identical 56 trades, $167 less profit) because 1m breakouts retest anyway — keep SP500 at 0.")
+
+// Clamped so the limit can never sit at or past its own target.
+_c2Depth = math.min(c2RetestDepth, c2TpMult * 0.9)
+// The entry can never sit behind the trigger that produces it. c2MinBreakStr
+// is the break the signal DEMANDS; the entry must be at least that far out or
+// it is stale on arrival. Keeping _c2Depth as the floor preserves the old
+// behaviour whenever the depth is already the larger of the two.
+_c2EffDepth = math.max(_c2Depth, c2MinBreakStr)
+
+G_SYD = "U — Sydney ORB"
+sydOpenHr     = input.int(22, "U) Sydney open (UTC hour)", group=G_SYD, minval=18, maxval=23,
+                tooltip="Sydney is UTC+10 (AEST) / UTC+11 (AEDT), so 07:00 local falls on 21:00 or 22:00 UTC depending on DST. 22 is the backtested default. WARNING: 21:00-22:00 UTC is also the broker rollover on XAUUSD — spreads widen sharply and some brokers reject orders during the daily break. This is the main live risk that no backtest shows.")
+sydOrbMins    = input.int(30, "U) Sydney ORB length (mins)", group=G_SYD, minval=15, maxval=120, step=15)
+sydTradeMins  = input.int(90, "U) Sydney trade window after ORB (mins)", group=G_SYD, minval=30, maxval=300, step=30)
+c2MinRangeSYD = input.float(0.0, "U) Min Sydney ORB range (pts)", group=G_SYD, step=1.0,
+                tooltip="Skip the session if the opening range is thinner than this. Asian liquidity is a fraction of Frankfurt/NY, so this floor blocks most sessions — that is intended. Note it is also why U has almost no history before 2025: the floor only began clearing once gold ran from ~1,900 to ~4,300 and ranges scaled with price.")
+
+G_FILT = "Filters"
+// Per-signal ADR thresholds — each setup has different tolerance for range consumption.
+// FVG/SB need room to run (block at 85%). Judas fires during build phase (block at 90%).
+// Psych bounces are BEST at exhaustion — only block extreme outliers (block at 120%).
+adrFVGMax      = input.float(0.85, "FVG / SB max ADR consumed",        group=G_FILT, minval=0.50, maxval=1.50, step=0.05,
+                              tooltip="gold-fvg and gold-sb blocked above this. FVG needs room to run. 0.85 = 85%.")
+adrJudasMax    = input.float(0.90, "Judas max ADR consumed",           group=G_FILT, minval=0.50, maxval=1.50, step=0.05,
+                              tooltip="judas-swing fires during London build phase — allow extra room vs FVG. 0.90 = 90%.")
+adrPsychMax    = input.float(1.20, "Psych bounce max ADR consumed",    group=G_FILT, minval=0.70, maxval=2.50, step=0.05,
+                              tooltip="Psych reversal is BEST at exhaustion (90-100%+). Only block extreme extensions. 1.20 = 120%.")
+atrLength      = input.int(14,    "ATR period",                        group=G_FILT, minval=2, maxval=50)
+emaLength      = input.int(20,    "HTF bias EMA period",               group=G_FILT, minval=5, maxval=100)
+fvgMinGapATR   = input.float(0.10,"FVG min gap (× ATR)",               group=G_FILT, minval=0.03, step=0.03)
+fvgMaxFillPct  = input.float(0.50,"FVG max fill before entry fires",   group=G_FILT, minval=0.0, maxval=1.0, step=0.05)
+fvgMaxAgeBars  = input.int(20,    "FVG max age (bars)",                 group=G_FILT, minval=4, maxval=100)
+slMinH1ATR     = input.float(0.30,"SL min (× H1 ATR)",                 group=G_FILT, minval=0.1, step=0.05)
+slMaxH1ATR     = input.float(3.00,"SL max (× H1 ATR)",                 group=G_FILT, minval=1.0, step=0.10)
+
+G_VIS = "Visuals"
+showPosBox    = input.bool(true, "Position box on fire",        group=G_VIS)
+posBoxBars    = input.int(40,    "Position box width (bars)",   group=G_VIS, minval=5, maxval=200)
+showStatusTbl = input.bool(true, "Corner status table",         group=G_VIS)
+showFVGZones  = input.bool(true, "FVG zones on chart",          group=G_VIS)
+
+// ─── HTF BIAS (H1 / H4 / D) ──────────────────────────────────────────
+f_htfBias(int emaLen, int atrLen) =>
+    e = ta.ema(close, emaLen)
+    b = close[1] > e[1] ? 1 : close[1] < e[1] ? -1 : 0
+    a = ta.atr(atrLen)
+    [b, a]
+
+[h1B, h1ATR] = request.security(syminfo.tickerid, "60",  f_htfBias(emaLength, atrLength), lookahead=barmerge.lookahead_off)
+[h4B, h4ATR] = request.security(syminfo.tickerid, "240", f_htfBias(emaLength, atrLength), lookahead=barmerge.lookahead_off)
+[hdB, hdATR] = request.security(syminfo.tickerid, "D",   f_htfBias(emaLength, atrLength), lookahead=barmerge.lookahead_off)
+
+atrVal = ta.atr(atrLength)
+
+// ─── SESSION CONTEXT v17 ──────────────────────────────────────────────
+_hourUtc    = hour(time, "UTC")
+_minOfDay   = _hourUtc * 60 + minute(time, "UTC")
+_dayOfWeek  = dayofweek(time, "UTC") - 1
+_hm_tuesday = dayofweek(time, "UTC") == dayofweek.tuesday   // H/M locked: Tuesday only (WR 78%, PF 6.68)
+
+_atr14d     = request.security(syminfo.tickerid, "D", ta.atr(14))
+_todayOpen  = request.security(syminfo.tickerid, "D", open)
+_todayHigh  = request.security(syminfo.tickerid, "D", high)
+_todayLow   = request.security(syminfo.tickerid, "D", low)
+_priorClose = request.security(syminfo.tickerid, "D", close[1])
+_priorDayHi = request.security(syminfo.tickerid, "D", high[1])
+_priorDayLo = request.security(syminfo.tickerid, "D", low[1])
+
+_adrConsumed = _atr14d > 0 ? (_todayHigh - _todayLow) / _atr14d : 0.0
+_gapRaw      = _todayOpen - _priorClose
+_gapAtr      = _atr14d > 0 ? math.abs(_gapRaw) / _atr14d : 0.0
+_gapSign     = _gapRaw > 0 ? 1 : _gapRaw < 0 ? -1 : 0
+_gapDirLong  = _gapSign
+_gapDirShort = _gapSign * -1
+_priorDayPos = _todayOpen > _priorDayHi ? 1 : _todayOpen < _priorDayLo ? -1 : 0
+// Gold key times: LBMA AM fix ~10:30 UTC ±45min, COMEX open ~13:30 UTC ±45min
+_nearKeyTime = (_minOfDay >= 585 and _minOfDay <= 675) or (_minOfDay >= 765 and _minOfDay <= 855) ? 1 : 0
+
+// ─── ADR TIER CLASSIFICATION ──────────────────────────────────────────────────
+// Research-based tiers: 75-80% High-Prob, 90-100% Exhaustion,
+// 150-200% News Extension, 250%+ Outlier. Each tier changes gates and TP targets.
+_prevMonthMaxBar = request.security(syminfo.tickerid, "D", ta.highest(high - low, 22)[1])
+_adrTierStr      = _adrConsumed >= 2.50 ? "OUTLIER" :
+                   _adrConsumed >= 1.50 ? "NEWS-EXT" :
+                   _adrConsumed >= 0.90 ? "EXHAUST" :
+                   _adrConsumed >= 0.75 ? "HIGH-PROB" : "BUILDING"
+// Quiet day flag: ADR < 75% → compress TP1 to conservative target (75% of ADR)
+_adrQuiet        = _adrConsumed < 0.75
+// Remaining space to 75% of ADR from today's extreme (used for TP cap on quiet days)
+_adrRemainTo75   = math.max(0.0, _atr14d * 0.75 - (_todayHigh - _todayLow))
+
+// ─── CVD ──────────────────────────────────────────────────────────────
+_signedVol   = close > open ? volume : close < open ? -volume : 0.0
+_newDay      = ta.change(time("D")) != 0
+
+var float _cvdRunning = 0.0
+_cvdRunning  := _cvdRunning + _signedVol
+var float _cvdBase = 0.0
+if _newDay
+    _cvdBase := _cvdRunning - _signedVol
+cvd       = _cvdRunning - _cvdBase
+cvdMa     = ta.ema(cvd, 14)
+cvdSlope  = cvd > cvd[1] and cvd > cvdMa ? "rising" : cvd < cvd[1] and cvd < cvdMa ? "falling" : "flat"
+
+// ─── SESSION GATES (UTC) ──────────────────────────────────────────────
+in_asian    = timeframe.isintraday and (_minOfDay >= 0    and _minOfDay < 480)   // 00-08 UTC
+in_london   = timeframe.isintraday and (_minOfDay >= 480  and _minOfDay < 660)   // 08-11 UTC
+in_overlap  = timeframe.isintraday and (_minOfDay >= 780  and _minOfDay < 1020)  // 13-17 UTC
+in_sb_win       = timeframe.isintraday and (_minOfDay >= 900  and _minOfDay < 960)   // 15-16 UTC
+in_kz           = in_london or in_overlap
+in_frb_window   = timeframe.isintraday and (_minOfDay >= 420 and _minOfDay < 450)  // 07:00-07:30 UTC range build
+in_frb_trade    = timeframe.isintraday and (_minOfDay >= 450 and _minOfDay < 660)  // 07:30-11:00 UTC trade window
+in_lorb_window  = timeframe.isintraday and (_minOfDay >= 480 and _minOfDay < 510)  // 08:00-08:30 UTC range build (G)
+in_lorb_trade   = timeframe.isintraday and (_minOfDay >= 510 and _minOfDay < 660)  // 08:30-11:00 UTC trade window (G)
+in_nyorb_window = timeframe.isintraday and (_minOfDay >= 840 and _minOfDay < 870)  // 14:00-14:30 UTC range build
+in_nyorb_trade  = timeframe.isintraday and (_minOfDay >= 870 and _minOfDay < 960)  // 14:30-16:00 UTC trade window (H')
+
+// U) Sydney windows. Wrap-safe: a 22:00 UTC open straddles midnight, where
+// _minOfDay resets to 0 while the session is still running, so a plain
+// (>= start and < end) test would evaluate false for the whole second half.
+f_inWin(int startMin, int endMin) =>
+    s = startMin % 1440
+    e = endMin % 1440
+    timeframe.isintraday and (e > s ? (_minOfDay >= s and _minOfDay < e) : (_minOfDay >= s or _minOfDay < e))
+
+_sydOrbStart  = sydOpenHr * 60
+_sydOrbEnd    = _sydOrbStart + sydOrbMins
+in_syd_window = f_inWin(_sydOrbStart, _sydOrbEnd)
+in_syd_trade  = f_inWin(_sydOrbEnd,   _sydOrbEnd + sydTradeMins)
+
+string sess_label = in_sb_win ? "NY_PM" : in_overlap ? "NY_AM" : in_london ? "LONDON" : in_asian ? "ASIAN" : "OFF"
+
+// Per-signal ADR gates — all use _adrConsumed[1] (previous bar) so the trigger
+// bar's own wick cannot self-block its detection. adr_hard_ok uses the current
+// bar intentionally: it is a live safety stop, not an opportunity gate.
+adr_fvg_ok   = _adrConsumed[1] < adrFVGMax    // FVG + SB: needs room to extend (85%)
+adr_judas_ok = _adrConsumed[1] < adrJudasMax  // Judas: London build phase (90%)
+adr_psych_ok = _adrConsumed[1] < adrPsychMax  // Psych: exhaustion IS the edge (120%)
+adr_hard_ok  = _adrConsumed    < 2.50         // Outlier safety stop — always reads live ADR
+
+// ─── ASIAN RANGE TRACKING ─────────────────────────────────────────────
+var float ar_hi     = na
+var float ar_lo     = na
+var bool  ar_locked = false
+
+if _newDay
+    ar_hi     := na
+    ar_lo     := na
+    ar_locked := false
+
+if in_asian
+    ar_hi := na(ar_hi) ? high : math.max(ar_hi, high)
+    ar_lo := na(ar_lo) ? low  : math.min(ar_lo, low)
+
+asian_ended = not in_asian and in_asian[1]
+if asian_ended and not na(ar_hi)
+    ar_locked := true
+
+// ─── FRANKFURT ORB + NY ORB RANGE TRACKING ───────────────────────────
+// ar_lo_prefrb: Asian low accumulated BEFORE the FRB window (00:00-07:00 UTC)
+// Used by Signal M to verify close breaks below overnight Asian lows.
+var float ar_lo_prefrb = na
+var float ar_hi_prefrb = na
+var float frb_hi       = na
+var float frb_lo       = na
+var bool  frb_locked   = false
+var bool  frb_done     = false
+var float nyorb_hi     = na
+var float nyorb_lo     = na
+var bool  nyorb_locked = false
+var bool  nyorb_done   = false
+
+// ─── G) LONDON ORB + Asian direction + pre-NY London extreme ─────────
+// All three added 2026-09-21 as part of the strategy port.
+var float lorb_hi      = na
+var float lorb_lo      = na
+var bool  lorb_locked  = false
+var bool  lorb_done    = false
+var float _asian_sess_open  = na
+var float _asian_sess_close = na
+// London + overlap extreme accumulated BEFORE the NY ORB window (08:00-14:00),
+// which is what the H theorem filters measure the breakout close against.
+var float lon_hi_preny = na
+var float lon_lo_preny = na
+
+if _newDay
+    ar_lo_prefrb := na
+    ar_hi_prefrb := na
+    frb_hi       := na
+    frb_lo       := na
+    frb_locked   := false
+    frb_done     := false
+    nyorb_hi     := na
+    nyorb_lo     := na
+    nyorb_locked := false
+    nyorb_done   := false
+    lorb_hi      := na
+    lorb_lo      := na
+    lorb_locked  := false
+    lorb_done    := false
+    _asian_sess_open  := na
+    _asian_sess_close := na
+    lon_hi_preny := na
+    lon_lo_preny := na
+
+if _minOfDay >= 0 and _minOfDay < 420
+    ar_lo_prefrb := na(ar_lo_prefrb) ? low  : math.min(ar_lo_prefrb, low)
+    ar_hi_prefrb := na(ar_hi_prefrb) ? high : math.max(ar_hi_prefrb, high)
+    // Asian session direction for the G cascade filter. Deliberately the SAME
+    // 00:00-07:00 window M uses, because that is what the backtest measured —
+    // not 00:00-08:00, despite London opening at 08:00.
+    if na(_asian_sess_open)
+        _asian_sess_open := open
+    _asian_sess_close := close
+
+if in_frb_window
+    frb_hi := na(frb_hi) ? high : math.max(frb_hi, high)
+    frb_lo := na(frb_lo) ? low  : math.min(frb_lo, low)
+
+if not in_frb_window and in_frb_window[1] and not na(frb_hi)
+    frb_locked := true
+
+if in_nyorb_window
+    nyorb_hi := na(nyorb_hi) ? high : math.max(nyorb_hi, high)
+    nyorb_lo := na(nyorb_lo) ? low  : math.min(nyorb_lo, low)
+
+if not in_nyorb_window and in_nyorb_window[1] and not na(nyorb_hi)
+    nyorb_locked := true
+
+// G) London opening range, 08:00-08:30.
+if in_lorb_window
+    lorb_hi := na(lorb_hi) ? high : math.max(lorb_hi, high)
+    lorb_lo := na(lorb_lo) ? low  : math.min(lorb_lo, low)
+
+if not in_lorb_window and in_lorb_window[1] and not na(lorb_hi)
+    lorb_locked := true
+
+// London + overlap extreme up to the NY ORB open — feeds the H theorem filters.
+if _minOfDay >= 480 and _minOfDay < 840
+    lon_hi_preny := na(lon_hi_preny) ? high : math.max(lon_hi_preny, high)
+    lon_lo_preny := na(lon_lo_preny) ? low  : math.min(lon_lo_preny, low)
+
+// Asian close direction: +1 up, -1 down, 0 flat/unknown. Drives the G cascade.
+_asianBias = na(_asian_sess_open) or na(_asian_sess_close) ? 0 : _asian_sess_close > _asian_sess_open ? 1 : _asian_sess_close < _asian_sess_open ? -1 : 0
+
+// ═══════════════════════════════════════════════════════════════════
+// BLEND BASELINE — 2026-11-10          (his 3-day campaign + the blend)
+// ═══════════════════════════════════════════════════════════════════
+// U+M+G+H together: 410 trades, 96.34% WR, PF 2.088, +2714.60, maxDD
+// 691.89 over 3 years on his Tester. Four filters were missing from the
+// live indicator; they are added here with HIS values as the defaults.
+// Per signal, because every one of them was measured per signal:
+//   06:45 prior      M and G      ORB/ADR 0.0855   M and G
+//   BOS oppose       U only       prior-day liq    H only
+// ⚠ The ORB/ADR veto keeps 97.4% of H days (inert) and only 34.4% of U
+// days (guts it). That is WHY it is M+G: the distributions say so.
+G_NB = "Blend baseline (2026-11-10)"
+nbPre0645 = input.bool(true, "M/G) Require agreement with the 06:45 UTC bar", group=G_NB,
+            tooltip="The breakout must agree with the direction of the 06:45 UTC bar. It closes at 07:00, before M's range opens, so there is no lookahead.\n\nHIS WORDS: 'the best filter'. Measured in the engine: M 675->392 trades, -0.0068 -> +0.0557 R/trade, eras 2/4 -> 4/4; G 563->340, +0.0071 -> +0.0549. Random-deletion null M p=0.0060, G p=0.0393 — both SELECT rather than thin.\n\nMORNING SIGNALS ONLY. On H and U it is inside the null AND negative, so it is deliberately not wired to them.")
+nbVetoOn  = input.bool(true, "M/G) Require ORB range / ADR(14d) >=", group=G_NB,
+            tooltip="A floor on the opening range as a fraction of the 14-day ADR. His number, found over three days in the Tester.\n\nWHY M AND G ONLY, measured 2026-11-10: median range/ADR is H 0.206, G 0.126, M 0.125, U 0.064. At 0.0855 this keeps 97.4% of H days (inert — it does nothing) and only 34.4% of U days (it would delete two thirds of U). The per-signal assignment is what the distributions dictate, not a preference.\n\n⚠ It is a RATIO and was supposed to be immune to the ADR trap. It is not: the share of days kept runs 97 / 84 / 81 / 81 / 69 % from 2022 to 2026, because opening ranges have shrunk against the daily range.")
+nbVetoMin = input.float(0.0855, "M/G)   ORB range / ADR(14d) >=", group=G_NB, minval=0.0, maxval=2.0, step=0.0005)
+nbBosU    = input.bool(true, "U) Require a break of structure OPPOSING the trade", group=G_NB,
+            tooltip="U only takes a break that runs AGAINST the most recent break of structure. His single filter for Sydney, and the only one he kept there.\n\n⚠ I measured BOS-oppose at -0.0061 R/trade applied to ALL FOUR signals at once and called it dead. He found it on U ALONE. Those are not the same measurement and his is the finer one.\n\nA fractal pivot is confirmed lb bars after it forms, so a BOS is already historical when this reads it. No lookahead.")
+nbPivLb   = input.int(5, "U)   pivot lookback for structure", group=G_NB, minval=2, maxval=30)
+nbLiqH    = input.bool(true, "H) Require the OPPOSITE prior-day extreme swept today", group=G_NB,
+            tooltip="A LONG needs yesterday's LOW to have been taken out earlier today; a SHORT needs yesterday's HIGH. The classic sweep-then-reverse read, and his single SMC filter for New York.\n\n⚠ I measured liquidity-opposite at -0.0144 R/trade across all four signals. He found it on H ALONE. Same note as the BOS switch above.\n\nReads the COMPLETED daily bar via [1], and the swept flags are copied before this bar can set them, so the trigger bar's own wick cannot satisfy its own filter.")
+
+// --- the 06:45 UTC bar's own direction, held for the day ------------
+// 405 = 6*60+45. Captured on the CONFIRMED bar; M opens 07:00, G 08:00.
+var float _nbPre = na
+if _newDay
+    _nbPre := na
+if _minOfDay == 405 and barstate.isconfirmed
+    _nbPre := close - close[1]
+_nbPreL = not nbPre0645 or (not na(_nbPre) and _nbPre > 0)
+_nbPreS = not nbPre0645 or (not na(_nbPre) and _nbPre < 0)
+
+// --- break of structure, for U --------------------------------------
+// ta.pivothigh(lb, lb) publishes lb bars AFTER the pivot forms, so the
+// BOS this reads is always already in the past.
+_nbPh = ta.pivothigh(nbPivLb, nbPivLb)
+_nbPl = ta.pivotlow(nbPivLb, nbPivLb)
+var float _nbLastPh = na
+var float _nbLastPl = na
+if not na(_nbPh)
+    _nbLastPh := _nbPh
+if not na(_nbPl)
+    _nbLastPl := _nbPl
+var int _nbBos = 0
+if not na(_nbLastPh) and close > _nbLastPh and _nbBos != 1
+    _nbBos := 1
+else if not na(_nbLastPl) and close < _nbLastPl and _nbBos != -1
+    _nbBos := -1
+// OPPOSE: a long needs a DOWN break of structure behind it, and vice
+// versa. No structure at all (0) blocks, exactly as the engine does.
+_nbBosL = not nbBosU or _nbBos == -1
+_nbBosS = not nbBosU or _nbBos == 1
+
+// --- prior-day liquidity swept today, for H -------------------------
+// ★ BUGFIX 2026-11-17 — these were lookahead_off, and that made them mean
+// DIFFERENT DAYS live and replayed. With lookahead_off the daily value only
+// becomes available once the daily bar CLOSES, so:
+//   realtime bar  -> the forming day D is used, high[1] = day D-1 (yesterday)
+//   replayed bar  -> the last CLOSED day D-1 is used, high[1] = day D-2
+// A chart reload therefore re-ran H against the day before yesterday and
+// painted labels for signals that never fired. Seen live on 17 Nov 2026:
+// today's low 3839.20 missed yesterday's 3835.20 by 4.00pts, so H was
+// correctly blocked and no alert was sent - then the reload compared against
+// 15 Nov's 3880.50, passed, and drew a "NYORB C2 LONG" that never existed.
+//
+// lookahead_ON is the NON-REPAINTING form here, not the cheating one: it is
+// only ever paired with [1], so it reads the PREVIOUS daily bar, which is
+// fully closed and fully known from the first tick of the current day. Same
+// answer on every bar, live and replayed. Never drop the [1].
+_nbPdH = request.security(syminfo.tickerid, "D", high[1], lookahead=barmerge.lookahead_on)
+_nbPdL = request.security(syminfo.tickerid, "D", low[1],  lookahead=barmerge.lookahead_on)
+var bool _nbPdhT = false
+var bool _nbPdlT = false
+if _newDay
+    _nbPdhT := false
+    _nbPdlT := false
+// read the state BEFORE this bar can change it
+_nbPdhWas = _nbPdhT
+_nbPdlWas = _nbPdlT
+if not na(_nbPdH) and high >= _nbPdH
+    _nbPdhT := true
+if not na(_nbPdL) and low <= _nbPdL
+    _nbPdlT := true
+_nbLiqL = not nbLiqH or _nbPdlWas
+_nbLiqS = not nbLiqH or _nbPdhWas
+
+// ─── U) SYDNEY ORB RANGE TRACKING ────────────────────────────────────
+// Reset on the RISING EDGE OF ITS OWN WINDOW, never on _newDay. On XAUUSD the
+// broker day rolls at 21:00/22:00 UTC — exactly when this session opens — so a
+// _newDay reset would wipe the range mid-build or immediately after it locks.
+// Keying the reset to the window makes each Sydney session self-contained no
+// matter where the broker day boundary falls.
+var float syd_hi     = na
+var float syd_lo     = na
+var bool  syd_locked = false
+var bool  syd_done   = false
+
+if in_syd_window and not in_syd_window[1]
+    syd_hi     := na
+    syd_lo     := na
+    syd_locked := false
+    syd_done   := false
+
+if in_syd_window
+    syd_hi := na(syd_hi) ? high : math.max(syd_hi, high)
+    syd_lo := na(syd_lo) ? low  : math.min(syd_lo, low)
+
+if not in_syd_window and in_syd_window[1] and not na(syd_hi)
+    syd_locked := true
+
+// ─── BOS TRACKING ─────────────────────────────────────────────────────
+// Lightweight: a "bullish BOS" = new confirmed swing high above the prior one
+SWG = 3
+var float _prev_sh   = na
+var float _prev_sl   = na
+var int   bos_bull_b = na
+var int   bos_bear_b = na
+
+_sh_now = ta.pivothigh(high, SWG, SWG)
+_sl_now = ta.pivotlow(low,   SWG, SWG)
+
+if not na(_sh_now)
+    if not na(_prev_sh) and _sh_now > _prev_sh
+        bos_bull_b := bar_index[SWG]
+    _prev_sh := _sh_now
+
+if not na(_sl_now)
+    if not na(_prev_sl) and _sl_now < _prev_sl
+        bos_bear_b := bar_index[SWG]
+    _prev_sl := _sl_now
+
+bos_bull_ok = not na(bos_bull_b) and (bar_index - bos_bull_b) <= 30
+bos_bear_ok = not na(bos_bear_b) and (bar_index - bos_bear_b) <= 30
+
+// ─── FVG POOL ─────────────────────────────────────────────────────────
+var array<float> fU     = array.new<float>(0)
+var array<float> fL     = array.new<float>(0)
+var array<int>   fDir   = array.new<int>(0)
+var array<int>   fBar   = array.new<int>(0)
+var array<float> fFill  = array.new<float>(0)
+var array<bool>  fFired = array.new<bool>(0)
+var array<box>   fBoxes = array.new<box>(0)
+
+// Detect new FVGs on every confirmed bar
+if barstate.isconfirmed and atrVal > 0
+    bull_fvg  = low > high[2]
+    bear_fvg  = high < low[2]
+    bull_gap  = bull_fvg ? (low - high[2]) : 0.0
+    bear_gap  = bear_fvg ? (low[2] - high) : 0.0
+
+    if bull_fvg and bull_gap >= atrVal * fvgMinGapATR
+        array.push(fU, low)
+        array.push(fL, high[2])
+        array.push(fDir, 1)
+        array.push(fBar, bar_index - 1)
+        array.push(fFill, 0.0)
+        array.push(fFired, false)
+        bx = showFVGZones ?
+             box.new(bar_index - 2, low, bar_index + fvgMaxAgeBars, high[2],
+                     border_color=color.new(color.green, 40), border_width=1,
+                     bgcolor=color.new(color.green, 86)) : na
+        array.push(fBoxes, bx)
+
+    if bear_fvg and bear_gap >= atrVal * fvgMinGapATR
+        array.push(fU, low[2])
+        array.push(fL, high)
+        array.push(fDir, -1)
+        array.push(fBar, bar_index - 1)
+        array.push(fFill, 0.0)
+        array.push(fFired, false)
+        bx = showFVGZones ?
+             box.new(bar_index - 2, low[2], bar_index + fvgMaxAgeBars, high,
+                     border_color=color.new(color.red, 40), border_width=1,
+                     bgcolor=color.new(color.red, 86)) : na
+        array.push(fBoxes, bx)
+
+    // Cap pool
+    while array.size(fU) > 25
+        old = array.shift(fBoxes)
+        if not na(old)
+            box.delete(old)
+        array.shift(fU)
+        array.shift(fL)
+        array.shift(fDir)
+        array.shift(fBar)
+        array.shift(fFill)
+        array.shift(fFired)
+
+// Update fill percentages
+if barstate.isconfirmed and array.size(fU) > 0
+    for idx = array.size(fU) - 1 to 0
+        u    = array.get(fU,    idx)
+        l    = array.get(fL,    idx)
+        d    = array.get(fDir,  idx)
+        gsz  = u - l
+        if gsz <= 0
+            continue
+        if d == 1 and low < u
+            array.set(fFill, idx, math.min(1.0, math.max(0.0, u - math.max(l, low)) / gsz))
+        if d == -1 and high > l
+            array.set(fFill, idx, math.min(1.0, math.max(0.0, math.min(u, high) - l) / gsz))
+
+// ─── ALERT BUILDER ────────────────────────────────────────────────────
+f_buildAlert(string tmpl, string dir, float entry, float slP,
+             float tp1, float tp2, float tp3,
+             float zU, float zL, string zType,
+             string sess, string tier, string conf,
+             string filters, int minsIntoWin) =>
+    slRisk  = math.abs(entry - slP)
+    rr1     = slRisk > 0 ? math.abs(tp1 - entry) / slRisk : 0.0
+    rr2     = slRisk > 0 ? math.abs(tp2 - entry) / slRisk : 0.0
+    rr3     = slRisk > 0 ? math.abs(tp3 - entry) / slRisk : 0.0
+    scGapDir = dir == "LONG" ? _gapDirLong : _gapDirShort
+    cvdOk    = dir == "LONG" ? cvdSlope == "rising" : cvdSlope == "falling"
+    dEmoji   = dir == "LONG" ? "🟢" : "🔴"
+    readable = dEmoji + " " + syminfo.ticker + " · " + (dir == "LONG" ? "BUY" : "SELL") +
+               " · " + str.upper(tmpl) + " · " + timeframe.period + "m · Tier " + tier +
+               "\nZone: " + str.tostring(zL, format.mintick) + " – " + str.tostring(zU, format.mintick) +
+               "\nFilters: " + filters + "\n---\n"
+    head   = "{\"version\":\"2.3\",\"action\":\"trade\",\"template\":\"" + tmpl +
+              "\",\"direction\":\"" + dir +
+              "\",\"symbol\":\"" + syminfo.tickerid +
+              "\",\"timeframe\":\"" + timeframe.period +
+              "\",\"timestamp\":" + str.tostring(time)
+    prices = ",\"entry\":\""  + str.tostring(entry, format.mintick) +
+              "\",\"sl\":\""  + str.tostring(slP,   format.mintick) +
+              "\",\"tp1\":\"" + str.tostring(tp1,   format.mintick) +
+              "\",\"tp2\":\"" + str.tostring(tp2,   format.mintick) +
+              "\",\"tp3\":\"" + str.tostring(tp3,   format.mintick) +
+              "\",\"rr1\":"   + str.tostring(rr1,   "0.00") +
+              ",\"rr2\":"     + str.tostring(rr2,   "0.00") +
+              ",\"rr3\":"     + str.tostring(rr3,   "0.00")
+    zone   = ",\"zoneUpper\":\"" + str.tostring(zU, format.mintick) +
+              "\",\"zoneLower\":\"" + str.tostring(zL, format.mintick) +
+              "\",\"zoneType\":\"" + zType + "\""
+    htf    = ",\"activeSession\":\"" + sess +
+              "\",\"htfTier\":\"" + tier +
+              "\",\"htfBias\":\"" + str.tostring(h1B) + "/" + str.tostring(h4B) + "/" + str.tostring(hdB) +
+              "\",\"htfBiasAlign\":" + str.tostring(tier == "A" ? 1 : 0) +
+              ",\"htfConfluence\":\"" + conf + "\""
+    ctx    = ",\"window\":\"" + sess +
+              "\",\"swept\":\"\",\"impulseATR\":\"0.00\"" +
+              ",\"filters\":\"" + filters + "\"" +
+              ",\"cvdSlope\":\"" + cvdSlope + "\"" +
+              ",\"cvdConfirms\":" + str.tostring(cvdOk) +
+              ",\"cvdDivergence\":\"none\",\"cvdLowTrust\":false" +
+              ",\"barOpen\":\""  + str.tostring(open,  format.mintick) + "\"" +
+              ",\"barHigh\":\""  + str.tostring(high,  format.mintick) + "\"" +
+              ",\"barLow\":\""   + str.tostring(low,   format.mintick) + "\"" +
+              ",\"barClose\":\"" + str.tostring(close, format.mintick) + "\"" +
+              ",\"adrConsumed\":\"" + str.tostring(_adrConsumed,  "#.####") + "\"" +
+              ",\"adrTier\":\""    + _adrTierStr                              + "\"" +
+              ",\"gapAtr\":\""      + str.tostring(_gapAtr,        "#.####") + "\"" +
+              ",\"gapDir\":\""      + str.tostring(scGapDir)                 + "\"" +
+              ",\"priorDayPos\":\"" + str.tostring(_priorDayPos)             + "\"" +
+              ",\"hourUtc\":\""     + str.tostring(_hourUtc)                 + "\"" +
+              ",\"dayOfWeek\":\""   + str.tostring(_dayOfWeek)               + "\"" +
+              ",\"nearKeyTime\":\"" + str.tostring(_nearKeyTime)             + "\"" +
+              ",\"ibSide\":\"null\",\"ibPosition\":\"-1\",\"first15mDir\":\"0\"" +
+              ",\"minsIntoWindow\":" + str.tostring(minsIntoWin) +
+              ",\"apiKey\":\"" + WEBHOOK_KEY + "\"}"
+    readable + head + prices + zone + htf + ctx
+
+f_drawPosBox(float e, float slP, float tp3) =>
+    r = bar_index + posBoxBars
+    box.new(bar_index, math.max(e, tp3), r, math.min(e, tp3),
+            border_color=color.new(color.teal, 50), bgcolor=color.new(color.teal, 88))
+    box.new(bar_index, math.max(e, slP), r, math.min(e, slP),
+            border_color=color.new(color.red,  55), bgcolor=color.new(color.red,  90))
+    line.new(bar_index, e, r, e, color=color.new(color.gray, 10), style=line.style_dashed, width=1)
+
+
+// ═══════════════════════════════════════════════════════════════════════
+// SIGNAL A — Gold FVG  (template: gold-fvg)
+// ─────────────────────────────────────────────────────────────────────
+// During London KZ or NY-Lon Overlap, price retests a fresh FVG that
+// has recent BOS in the same direction. SL beyond the FVG proximal edge.
+// ═══════════════════════════════════════════════════════════════════════
+
+if modFVG and barstate.isconfirmed and in_kz and adr_fvg_ok and adr_hard_ok and not na(h1ATR) and h1ATR > 0 and array.size(fU) > 0
+    firedA = false
+    for idx = array.size(fU) - 1 to 0
+        if firedA or array.get(fFired, idx)
+            continue
+        u       = array.get(fU,    idx)
+        l       = array.get(fL,    idx)
+        d       = array.get(fDir,  idx)
+        birth   = array.get(fBar,  idx)
+        fillPct = array.get(fFill, idx)
+
+        if (bar_index - birth) > fvgMaxAgeBars or fillPct > fvgMaxFillPct
+            continue
+
+        // Price enters FVG zone (retest)
+        touch = d == 1 ? (low <= u and high >= l) : (high >= l and low <= u)
+        if not touch
+            continue
+
+        // BOS in same direction required
+        if not ((d == 1 and bos_bull_ok) or (d == -1 and bos_bear_ok))
+            continue
+
+        dirStr = d == 1 ? "LONG" : "SHORT"
+        h1ok   = h1B == d
+        h4ok   = h4B == d
+        hdok   = hdB == d
+        aligned = h1ok or h4ok or hdok
+        tier   = aligned ? "A" : "B"
+        conf   = (h1ok ? "h1" : "") + (h4ok ? (h1ok ? "+h4" : "h4") : "") + (hdok ? ((h1ok or h4ok) ? "+D" : "D") : "")
+        if str.length(conf) == 0
+            conf := "counter-bias"
+
+        buf      = math.max(0.20 * atrVal, 0.08 * h1ATR)
+        entryP   = d == 1 ? l : u           // proximal edge (near price)
+        slP      = d == 1 ? l - buf : u + buf
+        slDist   = math.abs(entryP - slP)
+        slH1     = slDist / h1ATR
+
+        if slDist <= 0 or slH1 < slMinH1ATR or slH1 > slMaxH1ATR
+            continue
+
+        // Quiet-day TP compression: if ADR < 75% and market has little room left,
+        // pull TP1 back to 0.75R to lock in gains before session slows down.
+        tp1Mult = (_adrQuiet and _adrRemainTo75 > 0 and _adrRemainTo75 < slDist * 1.5) ? 0.75 : 1.0
+        tp1 = d == 1 ? entryP + slDist * tp1Mult : entryP - slDist * tp1Mult
+        tp2 = d == 1 ? entryP + slDist * 2.0 : entryP - slDist * 2.0
+        tp3 = d == 1 ? entryP + slDist * 3.0 : entryP - slDist * 3.0
+
+        slSide = d == 1 ? slP < entryP : slP > entryP
+        tpSide = d == 1 ? tp1 > entryP : tp1 < entryP
+        if not (slSide and tpSide)
+            continue
+
+        array.set(fFired, idx, true)
+        firedA := true
+
+        minsIn  = in_london ? math.max(0, _minOfDay - 480) : math.max(0, _minOfDay - 780)
+        fStr    = "FVG✓ BOS✓" + (aligned ? " H1✓" : " H1✗") +
+                  " ADR:" + str.tostring(math.round(_adrConsumed * 100)) + "%" +
+                  (_nearKeyTime == 1 ? " KEY-TIME" : "")
+
+        alert(f_buildAlert("gold-specialist", dirStr, entryP, slP, tp1, tp2, tp3,
+                            u, l, "FVG", sess_label, tier, conf, fStr, minsIn),
+              alert.freq_once_per_bar)
+
+        if showPosBox
+            f_drawPosBox(entryP, slP, tp3)
+
+// ═══════════════════════════════════════════════════════════════════════
+// SIGNAL B — Judas Sweep  (template: judas-swing)
+// ─────────────────────────────────────────────────────────────────────
+// Pure sweep play — NO FVG dependency whatsoever.
+// Logic: London open sweeps Asian H or L and CLOSES BACK INSIDE the range.
+// Entry: limit at the Asian level that was swept.
+// SL: beyond the sweep wick + buffer.
+// This fires purely on price action; Signal A (FVG) is a completely
+// separate setup with its own detection pool.
+// One signal per sweep direction per day.
+// ═══════════════════════════════════════════════════════════════════════
+
+var bool judas_hi_done = false
+var bool judas_lo_done = false
+
+if _newDay
+    judas_hi_done := false
+    judas_lo_done := false
+
+if modJudas and barstate.isconfirmed and in_london and ar_locked and adr_judas_ok and adr_hard_ok
+    if not na(ar_hi) and not na(ar_lo) and not na(h1ATR) and h1ATR > 0
+        aRef = nz(atrVal, h1ATR)
+
+        // SHORT: swept Asian high, closed back inside → expect move down
+        if not judas_hi_done and high > ar_hi and close < ar_hi
+            sweepSz = high - ar_hi
+            if sweepSz >= aRef * 0.15
+                entryP  = ar_hi
+                buf     = aRef * 0.20
+                slP     = high + buf
+                slDist  = math.abs(entryP - slP)
+                slH1    = slDist / h1ATR
+                if slDist > 0 and slH1 >= slMinH1ATR and slH1 <= slMaxH1ATR
+                    tp1 = entryP - slDist * 1.0
+                    tp2 = entryP - slDist * 2.0
+                    tp3 = entryP - slDist * 3.0
+                    judas_hi_done := true
+                    tier = (h1B == -1 or h4B == -1 or hdB == -1) ? "A" : "B"
+                    fStr = "SWEEP✓ CLOSE-INSIDE✓ ADR:" + str.tostring(math.round(_adrConsumed * 100)) + "%"
+                    alert(f_buildAlert("gold-specialist", "SHORT", entryP, slP, tp1, tp2, tp3,
+                                        ar_hi + 1, ar_hi - 1, "Asian-H",
+                                        "LONDON", tier, "judas-hi-sweep", fStr,
+                                        math.max(0, _minOfDay - 480)),
+                          alert.freq_once_per_bar)
+                    label.new(bar_index, high, "⚡ Judas SHORT",
+                              style=label.style_label_down, color=color.new(color.red, 5),
+                              textcolor=color.white, size=size.small)
+                    if showPosBox
+                        f_drawPosBox(entryP, slP, tp3)
+
+        // LONG: swept Asian low, closed back inside → expect move up
+        if not judas_lo_done and low < ar_lo and close > ar_lo
+            sweepSz = ar_lo - low
+            if sweepSz >= aRef * 0.15
+                entryP  = ar_lo
+                buf     = aRef * 0.20
+                slP     = low - buf
+                slDist  = math.abs(entryP - slP)
+                slH1    = slDist / h1ATR
+                if slDist > 0 and slH1 >= slMinH1ATR and slH1 <= slMaxH1ATR
+                    tp1 = entryP + slDist * 1.0
+                    tp2 = entryP + slDist * 2.0
+                    tp3 = entryP + slDist * 3.0
+                    judas_lo_done := true
+                    tier = (h1B == 1 or h4B == 1 or hdB == 1) ? "A" : "B"
+                    fStr = "SWEEP✓ CLOSE-INSIDE✓ ADR:" + str.tostring(math.round(_adrConsumed * 100)) + "%"
+                    alert(f_buildAlert("gold-specialist", "LONG", entryP, slP, tp1, tp2, tp3,
+                                        ar_lo + 1, ar_lo - 1, "Asian-L",
+                                        "LONDON", tier, "judas-lo-sweep", fStr,
+                                        math.max(0, _minOfDay - 480)),
+                          alert.freq_once_per_bar)
+                    label.new(bar_index, low, "⚡ Judas LONG",
+                              style=label.style_label_up, color=color.new(color.teal, 5),
+                              textcolor=color.white, size=size.small)
+                    if showPosBox
+                        f_drawPosBox(entryP, slP, tp3)
+
+// ═══════════════════════════════════════════════════════════════════════
+// SIGNAL C — Silver Bullet  (template: gold-sb)
+// ─────────────────────────────────────────────────────────────────────
+// 15-16 UTC only. FVG retest inside the window. One trade per day.
+// TPs extended slightly vs FVG signal (1.5R / 2.5R / 4R) to capture
+// the typical 15-16 UTC directional move.
+// ═══════════════════════════════════════════════════════════════════════
+
+var bool sb_done = false
+if _newDay
+    sb_done := false
+
+if modSB and barstate.isconfirmed and in_sb_win and not sb_done and adr_fvg_ok and adr_hard_ok
+    if not na(h1ATR) and h1ATR > 0 and array.size(fU) > 0
+        firedC = false
+        for idx = array.size(fU) - 1 to 0
+            if firedC or array.get(fFired, idx)
+                continue
+            u       = array.get(fU,    idx)
+            l       = array.get(fL,    idx)
+            d       = array.get(fDir,  idx)
+            birth   = array.get(fBar,  idx)
+            fillPct = array.get(fFill, idx)
+
+            if (bar_index - birth) > 48 or fillPct > 0.50
+                continue
+
+            touch = d == 1 ? (low <= u and high >= l) : (high >= l and low <= u)
+            if not touch
+                continue
+
+            dirStr  = d == 1 ? "LONG" : "SHORT"
+            aligned = (d == 1 and (h1B == 1 or h4B == 1 or hdB == 1)) or (d == -1 and (h1B == -1 or h4B == -1 or hdB == -1))
+            tier    = aligned ? "A" : "B"
+
+            buf    = math.max(0.20 * atrVal, 0.08 * h1ATR)
+            entryP = d == 1 ? l : u
+            slP    = d == 1 ? l - buf : u + buf
+            slDist = math.abs(entryP - slP)
+            slH1   = slDist / h1ATR
+
+            if slDist <= 0 or slH1 < slMinH1ATR or slH1 > slMaxH1ATR
+                continue
+
+            // Quiet-day TP compression: pull TP1 from 1.5R → 1.0R when little room remains
+            tp1Mult_sb = (_adrQuiet and _adrRemainTo75 > 0 and _adrRemainTo75 < slDist * 1.5) ? 1.0 : 1.5
+            tp1 = d == 1 ? entryP + slDist * tp1Mult_sb : entryP - slDist * tp1Mult_sb
+            tp2 = d == 1 ? entryP + slDist * 2.5 : entryP - slDist * 2.5
+            tp3 = d == 1 ? entryP + slDist * 4.0 : entryP - slDist * 4.0
+
+            if not (d == 1 ? (slP < entryP and tp1 > entryP) : (slP > entryP and tp1 < entryP))
+                continue
+
+            array.set(fFired, idx, true)
+            sb_done  := true
+            firedC   := true
+
+            fStr = "SB-FVG✓" + (aligned ? " H1✓" : " H1✗") +
+                   " ADR:" + str.tostring(math.round(_adrConsumed * 100)) + "%"
+            alert(f_buildAlert("gold-specialist", dirStr, entryP, slP, tp1, tp2, tp3,
+                                u, l, "SB-FVG", "NY_PM", tier, "sb-fvg", fStr,
+                                math.max(0, _minOfDay - 900)),
+                  alert.freq_once_per_bar)
+
+            if showPosBox
+                f_drawPosBox(entryP, slP, tp3)
+
+// ═══════════════════════════════════════════════════════════════════════
+// SIGNAL D — Psychological Level Bounce  (template: reaction)
+// ─────────────────────────────────────────────────────────────────────
+// Gold respects round numbers far more than other instruments.
+// Key levels: every 50 points (3000, 3050, 3100, 3150 …)
+// Major levels: every 100 points (3000, 3100, 3200 …)
+//
+// Condition: during killzone, price touches the nearest round level
+//   (wick into it) and CLOSES back in the opposite direction.
+// Entry: at the round level. SL: beyond the wick. TPs: 1R / 2R / 3R.
+// One signal per level touched per day.
+// ═══════════════════════════════════════════════════════════════════════
+
+var bool psych_done = false
+if _newDay
+    psych_done := false
+
+if modPsych and barstate.isconfirmed and in_kz and adr_psych_ok and adr_hard_ok and not psych_done
+    if not na(h1ATR) and h1ATR > 0
+        // Nearest 50-point level and nearest 100-point level
+        lvl50  = math.round(close / 50.0)  * 50.0
+        lvl100 = math.round(close / 100.0) * 100.0
+        // Pick whichever is closer to current close
+        nearLevel = math.abs(close - lvl50) <= math.abs(close - lvl100) ? lvl50 : lvl100
+
+        tol = atrVal * 0.25  // within 25% of ATR counts as a "touch"
+
+        // Bullish bounce: wick tagged level from above, close is back above it
+        bounceLong  = low  <= nearLevel + tol and low  <= nearLevel and close > nearLevel
+        // Bearish rejection: wick tagged level from below, close is back below it
+        bounceShort = high >= nearLevel - tol and high >= nearLevel and close < nearLevel
+
+        dir = bounceLong and not bounceShort ? 1 : bounceShort and not bounceLong ? -1 : 0
+
+        if dir != 0
+            h1ok    = h1B == dir
+            h4ok    = h4B == dir
+            hdok    = hdB == dir
+            aligned = h1ok or h4ok or hdok
+            tier    = aligned ? "A" : "B"
+            conf    = h1ok ? "h1" : h4ok ? "h4" : hdok ? "D" : "counter-bias"
+            dirStr  = dir == 1 ? "LONG" : "SHORT"
+
+            buf    = math.max(0.30 * atrVal, 0.10 * h1ATR)
+            wick   = dir == 1 ? low : high
+            entryP = nearLevel
+            slP    = dir == 1 ? wick - buf : wick + buf
+            slDist = math.abs(entryP - slP)
+            slH1   = slDist / h1ATR
+
+            if slDist > 0 and slH1 >= slMinH1ATR and slH1 <= slMaxH1ATR
+                tp1 = dir == 1 ? entryP + slDist * 1.0 : entryP - slDist * 1.0
+                tp2 = dir == 1 ? entryP + slDist * 2.0 : entryP - slDist * 2.0
+                tp3 = dir == 1 ? entryP + slDist * 3.0 : entryP - slDist * 3.0
+
+                if (dir == 1 ? (slP < entryP and tp1 > entryP) : (slP > entryP and tp1 < entryP))
+                    psych_done := true
+                    minsIn = in_london ? math.max(0, _minOfDay - 480) : math.max(0, _minOfDay - 780)
+                    lvlStr = str.tostring(math.round(nearLevel))
+                    fStr   = "PSYCH-" + lvlStr + (aligned ? " H1" : "") +
+                             " ADR:" + str.tostring(math.round(_adrConsumed * 100)) + "%"
+
+                    alert(f_buildAlert("gold-specialist", dirStr, entryP, slP, tp1, tp2, tp3,
+                                        nearLevel + tol, nearLevel - tol, "PSYCH",
+                                        sess_label, tier, conf, fStr, minsIn),
+                          alert.freq_once_per_bar)
+
+                    label.new(bar_index, dir == 1 ? low : high,
+                              lvlStr + " Psych " + (dir == 1 ? "Bounce" : "Reject"),
+                              style=dir == 1 ? label.style_label_up : label.style_label_down,
+                              color=color.new(color.purple, 10),
+                              textcolor=color.white, size=size.tiny)
+
+                    if showPosBox
+                        f_drawPosBox(entryP, slP, tp3)
+
+// ═══════════════════════════════════════════════════════════════════════
+// SIGNAL D2 — Psych Extended  (template: reaction-ext)
+// ─────────────────────────────────────────────────────────────────────
+// Same psych-level detection as Signal D but fires OUTSIDE London / NY
+// kill zones — catches Asian-session and off-session setups that Signal D
+// silently skips. Stricter gate: 2 of 3 HTF biases must align with the
+// trade direction. Major 100-point levels only (safer in thinner windows).
+// One signal per day, independent of psych_done.
+// ═══════════════════════════════════════════════════════════════════════
+
+var bool psych_ext_done = false
+if _newDay
+    psych_ext_done := false
+
+if modPsychExt and barstate.isconfirmed and not in_kz and adr_psych_ok and adr_hard_ok and not psych_ext_done
+    if not na(h1ATR) and h1ATR > 0
+        // Major 100-point levels only — conservative choice for lower-liquidity windows
+        nearLevel = math.round(close / 100.0) * 100.0
+        tol = atrVal * 0.25
+
+        bounceLong  = low  <= nearLevel + tol and low  <= nearLevel and close > nearLevel
+        bounceShort = high >= nearLevel - tol and high >= nearLevel and close < nearLevel
+
+        dir = bounceLong and not bounceShort ? 1 : bounceShort and not bounceLong ? -1 : 0
+
+        if dir != 0
+            h1ok       = h1B == dir
+            h4ok       = h4B == dir
+            hdok       = hdB == dir
+            alignCount = (h1ok ? 1 : 0) + (h4ok ? 1 : 0) + (hdok ? 1 : 0)
+
+            if alignCount >= 2
+                conf   = (h1ok ? "h1" : "") + (h4ok ? (h1ok ? "+h4" : "h4") : "") + (hdok ? ((h1ok or h4ok) ? "+D" : "D") : "")
+                dirStr = dir == 1 ? "LONG" : "SHORT"
+
+                buf    = math.max(0.30 * atrVal, 0.10 * h1ATR)
+                wick   = dir == 1 ? low : high
+                entryP = nearLevel
+                slP    = dir == 1 ? wick - buf : wick + buf
+                slDist = math.abs(entryP - slP)
+                slH1   = slDist / h1ATR
+
+                if slDist > 0 and slH1 >= slMinH1ATR and slH1 <= slMaxH1ATR
+                    tp1 = dir == 1 ? entryP + slDist * 1.0 : entryP - slDist * 1.0
+                    tp2 = dir == 1 ? entryP + slDist * 2.0 : entryP - slDist * 2.0
+                    tp3 = dir == 1 ? entryP + slDist * 3.0 : entryP - slDist * 3.0
+
+                    if (dir == 1 ? (slP < entryP and tp1 > entryP) : (slP > entryP and tp1 < entryP))
+                        psych_ext_done := true
+                        lvlStr = str.tostring(math.round(nearLevel))
+                        fStr   = "PSYCH-EXT-" + lvlStr + " " + str.tostring(alignCount) + "/3-HTF" +
+                                 " ADR:" + str.tostring(math.round(_adrConsumed * 100)) + "%" +
+                                 " OUT-KZ:" + sess_label
+
+                        alert(f_buildAlert("gold-specialist", dirStr, entryP, slP, tp1, tp2, tp3,
+                                            nearLevel + tol, nearLevel - tol, "PSYCH-EXT",
+                                            sess_label, "A", conf, fStr, _minOfDay),
+                              alert.freq_once_per_bar)
+
+                        label.new(bar_index, dir == 1 ? low : high,
+                                  "⚡ " + lvlStr + " Psych " + (dir == 1 ? "Bounce" : "Reject") + " [EXT]",
+                                  style=dir == 1 ? label.style_label_up : label.style_label_down,
+                                  color=color.new(color.orange, 10),
+                                  textcolor=color.white, size=size.tiny)
+
+                        if showPosBox
+                            f_drawPosBox(entryP, slP, tp3)
+
+// ═══════════════════════════════════════════════════════════════════════
+// SIGNAL M — Frankfurt ORB  (template: frankfurt-orb)
+// ─────────────────────────────────────────────────────────────────────
+// Both directions. H1+H4 must align. Asian session extreme filter:
+//   SHORT: entry closes below pre-Frankfurt Asian low (00:00-07:00 UTC)
+//   LONG:  entry closes above pre-Frankfurt Asian high (symmetric)
+// C2 OCO: LIMIT at ORB level (retest) + fade limit on opposite side.
+// SL = ORB level ± c2SLBuf (150pt default). TP = range × c2TpMult.
+// One signal per day.
+// ═══════════════════════════════════════════════════════════════════════
+
+if modFRB and barstate.isconfirmed and in_frb_trade and frb_locked and not frb_done and not na(frb_hi) and not na(frb_lo) and adr_hard_ok and (not frbADRGuard or _adrConsumed[1] < 0.90)
+    orb_range_frb = frb_hi - frb_lo
+    if orb_range_frb >= c2MinRangeFRB
+        if close < frb_lo and (not frbBiasFilter or (h1B == -1 and h4B == -1)) and not na(ar_lo_prefrb) and close < ar_lo_prefrb and (frb_lo - close) >= orb_range_frb * c2MinBreakStr and _nbPreS and (not nbVetoOn or (_atr14d > 0 and orb_range_frb / _atr14d >= nbVetoMin))
+            // C2 — SELL LIMIT: retest of broken FRB low (now resistance).
+            // Depth drops the limit toward price so a shallow bounce fills it;
+            // SL/TP stay on the ORB level, so only the entry price moves.
+            entryP  = frb_lo - orb_range_frb * _c2Depth
+            slP     = frb_lo + c2SLBuf
+            slDist  = slP - entryP
+            tp1     = frb_lo - orb_range_frb * c2TpMult
+            tp2     = frb_lo - orb_range_frb * c2TpMult * 2.0
+            tp3     = frb_lo - orb_range_frb * c2TpMult * 3.0
+            frb_done := true
+            fStr    = "FRB-C2✓ HTF:" + (frbBiasFilter ? "H1-H4-SHORT✓" : "off") + " ASIAN-LO✓ ADR:" + str.tostring(math.round(_adrConsumed * 100)) + "%"
+            alert(f_buildAlert("gold-specialist", "SHORT", entryP, slP, tp1, tp2, tp3,
+                                frb_hi, frb_lo, "FRB",
+                                sess_label, "A", "h1+h4", fStr,
+                                math.max(0, _minOfDay - 450)),
+                  alert.freq_once_per_bar)
+            label.new(bar_index, high, "⚡ FRB C2 SHORT",
+                      style=label.style_label_down, color=color.new(color.red, 5),
+                      textcolor=color.white, size=size.small)
+            if showPosBox
+                f_drawPosBox(entryP, slP, tp3)
+
+        else if close > frb_hi and (not frbBiasFilter or (h1B == 1 and h4B == 1)) and not na(ar_hi_prefrb) and close > ar_hi_prefrb and (close - frb_hi) >= orb_range_frb * c2MinBreakStr and _nbPreL and (not nbVetoOn or (_atr14d > 0 and orb_range_frb / _atr14d >= nbVetoMin))
+            // C2 — BUY LIMIT: retest of broken FRB high (now support).
+            // Depth lifts the limit toward price so a shallow pullback fills it.
+            entryP  = frb_hi + orb_range_frb * _c2Depth
+            slP     = frb_hi - c2SLBuf
+            slDist  = entryP - slP
+            tp1     = frb_hi + orb_range_frb * c2TpMult
+            tp2     = frb_hi + orb_range_frb * c2TpMult * 2.0
+            tp3     = frb_hi + orb_range_frb * c2TpMult * 3.0
+            frb_done := true
+            fStr    = "FRB-C2✓ HTF:" + (frbBiasFilter ? "H1-H4-LONG✓" : "off") + " ASIAN-HI✓ ADR:" + str.tostring(math.round(_adrConsumed * 100)) + "%"
+            alert(f_buildAlert("gold-specialist", "LONG", entryP, slP, tp1, tp2, tp3,
+                                frb_hi, frb_lo, "FRB",
+                                sess_label, "A", "h1+h4", fStr,
+                                math.max(0, _minOfDay - 450)),
+                  alert.freq_once_per_bar)
+            label.new(bar_index, low, "⚡ FRB C2 LONG",
+                      style=label.style_label_up, color=color.new(color.teal, 5),
+                      textcolor=color.white, size=size.small)
+            if showPosBox
+                f_drawPosBox(entryP, slP, tp3)
+
+// ═══════════════════════════════════════════════════════════════════════
+// SIGNAL G — London ORB  (zoneType: LORB)
+// ─────────────────────────────────────────────────────────────────────
+// ADDED 2026-09-21, ported from the strategy backtest. Identical C2 geometry
+// to M and H: 30-min opening range 08:00-08:30, first 15m close outside it is
+// the breakout, LIMIT rests back at the level shifted by _c2Depth, SL = level
+// ± c2SLBuf, TPs = range × c2TpMult × {1,2,3}. One signal per day.
+//
+// FILTERS: Asian cascade ONLY. Six were tested on G — HTF bias, ADR guard,
+// Asian high/low break, direction filter, min-range, cascade — and the cascade
+// was the only one that helped. G deliberately does NOT require H1+H4, which is
+// the one real difference from M and H, so the alert reports the true bias tier
+// rather than hardcoding "A" the way M and H can.
+//
+// OVERLAPS SIGNAL M. M trades 07:30-11:00, G trades 08:30-11:00. The backtest
+// resolves that with one-position-at-a-time; the live bot must do the same or
+// you can end up holding two gold positions at once. Verify before arming.
+//
+// INERT UNTIL ARMED: the webhook's SPECIALIST_ALLOWED_ZONES has no 'LORB', so
+// these alerts are dropped with a silent 200. Chart labels still draw.
+// ═══════════════════════════════════════════════════════════════════════
+
+if modORB and barstate.isconfirmed and in_lorb_trade and lorb_locked and not lorb_done and not na(lorb_hi) and not na(lorb_lo) and adr_hard_ok and (not lonADRGuard or _adrConsumed[1] < 0.90)
+    orb_range_lon = lorb_hi - lorb_lo
+    if orb_range_lon >= c2MinRangeLON
+        if close > lorb_hi and (not lonAsianCascade or _asianBias >= 0) and (not lonBreakAsianHi or (not na(ar_hi) and close > ar_hi)) and (close - lorb_hi) >= orb_range_lon * c2MinBreakStr and _nbPreL and (not nbVetoOn or (_atr14d > 0 and orb_range_lon / _atr14d >= nbVetoMin))
+            // C2 — BUY LIMIT: retest of the broken London ORB high (now support).
+            entryP  = lorb_hi + orb_range_lon * _c2Depth
+            slP     = lorb_hi - c2SLBuf
+            tp1     = lorb_hi + orb_range_lon * c2TpMult
+            tp2     = lorb_hi + orb_range_lon * c2TpMult * 2.0
+            tp3     = lorb_hi + orb_range_lon * c2TpMult * 3.0
+            lorb_done := true
+            gTierL  = h1B == 1 and h4B == 1 ? "A" : "B"
+            fStr    = "LORB-C2✓ CASCADE:" + (lonAsianCascade ? "ON" : "off") + " ASIANEXT:" + (lonBreakAsianHi and lonBreakAsianLo ? "ON" : (lonBreakAsianHi or lonBreakAsianLo) ? "half" : "off") + " AR:" + str.tostring(ar_lo, format.mintick) + "-" + str.tostring(ar_hi, format.mintick) + " ASIAN-DIR:" + str.tostring(_asianBias) + " ADR:" + str.tostring(math.round(_adrConsumed * 100)) + "%"
+            alert(f_buildAlert("gold-specialist", "LONG", entryP, slP, tp1, tp2, tp3,
+                                lorb_hi, lorb_lo, "LORB",
+                                sess_label, gTierL, "asian-cascade", fStr,
+                                math.max(0, _minOfDay - 510)),
+                  alert.freq_once_per_bar)
+            label.new(bar_index, low, "⚡ LORB C2 LONG",
+                      style=label.style_label_up, color=color.new(color.orange, 5),
+                      textcolor=color.white, size=size.small)
+            if showPosBox
+                f_drawPosBox(entryP, slP, tp3)
+
+        else if close < lorb_lo and (not lonAsianCascade or _asianBias <= 0) and (not lonBreakAsianLo or (not na(ar_lo) and close < ar_lo)) and (lorb_lo - close) >= orb_range_lon * c2MinBreakStr and _nbPreS and (not nbVetoOn or (_atr14d > 0 and orb_range_lon / _atr14d >= nbVetoMin))
+            // C2 — SELL LIMIT: retest of the broken London ORB low (now resistance).
+            entryP  = lorb_lo - orb_range_lon * _c2Depth
+            slP     = lorb_lo + c2SLBuf
+            tp1     = lorb_lo - orb_range_lon * c2TpMult
+            tp2     = lorb_lo - orb_range_lon * c2TpMult * 2.0
+            tp3     = lorb_lo - orb_range_lon * c2TpMult * 3.0
+            lorb_done := true
+            gTierS  = h1B == -1 and h4B == -1 ? "A" : "B"
+            fStr    = "LORB-C2✓ CASCADE:" + (lonAsianCascade ? "ON" : "off") + " ASIANEXT:" + (lonBreakAsianHi and lonBreakAsianLo ? "ON" : (lonBreakAsianHi or lonBreakAsianLo) ? "half" : "off") + " AR:" + str.tostring(ar_lo, format.mintick) + "-" + str.tostring(ar_hi, format.mintick) + " ASIAN-DIR:" + str.tostring(_asianBias) + " ADR:" + str.tostring(math.round(_adrConsumed * 100)) + "%"
+            alert(f_buildAlert("gold-specialist", "SHORT", entryP, slP, tp1, tp2, tp3,
+                                lorb_hi, lorb_lo, "LORB",
+                                sess_label, gTierS, "asian-cascade", fStr,
+                                math.max(0, _minOfDay - 510)),
+                  alert.freq_once_per_bar)
+            label.new(bar_index, high, "⚡ LORB C2 SHORT",
+                      style=label.style_label_down, color=color.new(color.orange, 5),
+                      textcolor=color.white, size=size.small)
+            if showPosBox
+                f_drawPosBox(entryP, slP, tp3)
+
+// ═══════════════════════════════════════════════════════════════════════
+// SIGNAL H — NY ORB  (template: ny-orb)
+// ─────────────────────────────────────────────────────────────────────
+// Best config locked in: both directions, H1+H4 must align with trade.
+// Wide SL at opposite ORB extreme. TP1 = 0.75 × orb_range from ORB edge.
+// One signal per day.
+// ═══════════════════════════════════════════════════════════════════════
+
+if modNYORB and (nyLive or barstate.isconfirmed) and (not modNYORBP or in_nyorb_trade) and nyorb_locked and not nyorb_done and not na(nyorb_hi) and not na(nyorb_lo) and adr_hard_ok and (not nyADRGuard or _adrConsumed[1] < 0.90)
+    orb_range_ny = nyorb_hi - nyorb_lo
+    if orb_range_ny >= c2MinRangeNY
+        if close > nyorb_hi and (not nyBiasFilter or (h1B == 1 and h4B == 1)) and (not orbNYLonHiFilter or (not na(lon_hi_preny) and close > lon_hi_preny)) and (close - nyorb_hi) >= orb_range_ny * c2MinBreakStr and _nbLiqL
+            // C2 — entry at the break. _c2EffDepth exists because the
+            // trigger above requires (close - nyorb_hi) >= range *
+            // c2MinBreakStr = 0.26, while the entry used range * _c2Depth
+            // = 0.25. 0.26 > 0.25, so the signal was MATHEMATICALLY unable
+            // to fire before price had already passed its own entry - every
+            // time, by construction, which is why the limit never filled and
+            // every C2 logged 'ran past entry'. Taking the max makes the
+            // entry the trigger itself: when the alert fires, price IS there.
+            entryP  = nyorb_hi + orb_range_ny * _c2EffDepth
+            slP     = nyorb_hi - c2SLBuf
+            slDist  = entryP - slP
+            tp1     = nyorb_hi + orb_range_ny * c2TpMult
+            tp2     = nyorb_hi + orb_range_ny * c2TpMult * 2.0
+            tp3     = nyorb_hi + orb_range_ny * c2TpMult * 3.0
+            nyorb_done := true
+            fStr    = "NYORB-C2✓ HTF:" + (nyBiasFilter ? "H1-H4-LONG✓" : "off") + " ADR:" + str.tostring(math.round(_adrConsumed * 100)) + "%"
+            alert(f_buildAlert("gold-specialist", "LONG", entryP, slP, tp1, tp2, tp3,
+                                nyorb_hi, nyorb_lo, "NYORB",
+                                sess_label, "A", "h1+h4", fStr,
+                                math.max(0, _minOfDay - 870)),
+                  alert.freq_once_per_bar)
+            label.new(bar_index, low, "⚡ NYORB C2 LONG",
+                      style=label.style_label_up, color=color.new(color.teal, 5),
+                      textcolor=color.white, size=size.small)
+            if showPosBox
+                f_drawPosBox(entryP, slP, tp3)
+
+        else if close < nyorb_lo and (not nyBiasFilter or (h1B == -1 and h4B == -1)) and (not orbNYLonLoFilter or (not na(lon_lo_preny) and close < lon_lo_preny)) and (nyorb_lo - close) >= orb_range_ny * c2MinBreakStr and _nbLiqS
+            // C2 — SELL LIMIT: retest of broken NY ORB low (now resistance).
+            // Mirror of the long side - see the note there on _c2EffDepth.
+            entryP  = nyorb_lo - orb_range_ny * _c2EffDepth
+            slP     = nyorb_lo + c2SLBuf
+            slDist  = slP - entryP
+            tp1     = nyorb_lo - orb_range_ny * c2TpMult
+            tp2     = nyorb_lo - orb_range_ny * c2TpMult * 2.0
+            tp3     = nyorb_lo - orb_range_ny * c2TpMult * 3.0
+            nyorb_done := true
+            fStr    = "NYORB-C2✓ HTF:" + (nyBiasFilter ? "H1-H4-SHORT✓" : "off") + " ADR:" + str.tostring(math.round(_adrConsumed * 100)) + "%"
+            alert(f_buildAlert("gold-specialist", "SHORT", entryP, slP, tp1, tp2, tp3,
+                                nyorb_hi, nyorb_lo, "NYORB",
+                                sess_label, "A", "h1+h4", fStr,
+                                math.max(0, _minOfDay - 870)),
+                  alert.freq_once_per_bar)
+            label.new(bar_index, high, "⚡ NYORB C2 SHORT",
+                      style=label.style_label_down, color=color.new(color.red, 5),
+                      textcolor=color.white, size=size.small)
+            if showPosBox
+                f_drawPosBox(entryP, slP, tp3)
+
+// ═══════════════════════════════════════════════════════════════════════
+// SIGNAL U — Sydney ORB  (zoneType: SYD)
+// ─────────────────────────────────────────────────────────────────────
+// Identical C2 architecture to M and H: 30-min opening range at the Sydney
+// open, first close outside it is the breakout, a limit rests back at the
+// level shifted by _c2Depth, SL = level ± c2SLBuf, TPs = range × c2TpMult ×
+// {1,2,3}, H1+H4 must align, min-range floor, ADR gate, one signal per session.
+//
+// EVIDENCE, stated honestly: over 3 years U adds +$242 across 19 trades, and
+// ~18 of those 19 land in the last 12 months (see c2MinRangeSYD tooltip). Its
+// entire 3-year contribution is smaller than one average losing trade. This is
+// a one-year, one-regime sample, not a 3-year validation.
+// ═══════════════════════════════════════════════════════════════════════
+
+if modSYD and barstate.isconfirmed and in_syd_trade and syd_locked and not syd_done and not na(syd_hi) and not na(syd_lo) and adr_hard_ok and (not sydADRGuard or _adrConsumed[1] < 0.90)
+    orb_range_syd = syd_hi - syd_lo
+    // Wrap-safe minutes since the ORB locked (the window can cross midnight).
+    _sydMinsIn    = (_minOfDay - (_sydOrbEnd % 1440) + 1440) % 1440
+    if orb_range_syd >= c2MinRangeSYD
+        if close < syd_lo and (not sydBiasFilter or (h1B == -1 and h4B == -1)) and (syd_lo - close) >= orb_range_syd * c2MinBreakStr and _nbBosS
+            // C2 — SELL LIMIT: retest of the broken Sydney low (now resistance).
+            entryP  = syd_lo - orb_range_syd * _c2Depth
+            slP     = syd_lo + c2SLBuf
+            tp1     = syd_lo - orb_range_syd * c2TpMult
+            tp2     = syd_lo - orb_range_syd * c2TpMult * 2.0
+            tp3     = syd_lo - orb_range_syd * c2TpMult * 3.0
+            syd_done := true
+            fStr    = "SYD-C2✓ HTF:" + (sydBiasFilter ? "H1-H4-SHORT✓" : "off") + " ADR:" + str.tostring(math.round(_adrConsumed * 100)) + "%"
+            alert(f_buildAlert("gold-specialist", "SHORT", entryP, slP, tp1, tp2, tp3,
+                                syd_hi, syd_lo, "SYD",
+                                "SYDNEY", "A", "h1+h4", fStr, _sydMinsIn),
+                  alert.freq_once_per_bar)
+            label.new(bar_index, high, "⚡ SYD C2 SHORT",
+                      style=label.style_label_down, color=color.new(color.blue, 5),
+                      textcolor=color.white, size=size.small)
+            if showPosBox
+                f_drawPosBox(entryP, slP, tp3)
+
+        else if close > syd_hi and (not sydBiasFilter or (h1B == 1 and h4B == 1)) and (close - syd_hi) >= orb_range_syd * c2MinBreakStr and _nbBosL
+            // C2 — BUY LIMIT: retest of the broken Sydney high (now support).
+            entryP  = syd_hi + orb_range_syd * _c2Depth
+            slP     = syd_hi - c2SLBuf
+            tp1     = syd_hi + orb_range_syd * c2TpMult
+            tp2     = syd_hi + orb_range_syd * c2TpMult * 2.0
+            tp3     = syd_hi + orb_range_syd * c2TpMult * 3.0
+            syd_done := true
+            fStr    = "SYD-C2✓ HTF:" + (sydBiasFilter ? "H1-H4-LONG✓" : "off") + " ADR:" + str.tostring(math.round(_adrConsumed * 100)) + "%"
+            alert(f_buildAlert("gold-specialist", "LONG", entryP, slP, tp1, tp2, tp3,
+                                syd_hi, syd_lo, "SYD",
+                                "SYDNEY", "A", "h1+h4", fStr, _sydMinsIn),
+                  alert.freq_once_per_bar)
+            label.new(bar_index, low, "⚡ SYD C2 LONG",
+                      style=label.style_label_up, color=color.new(color.blue, 5),
+                      textcolor=color.white, size=size.small)
+            if showPosBox
+                f_drawPosBox(entryP, slP, tp3)
+
+// Psychological level guide lines — persistent array prevents line count blowout
+var array<line> _psych_lines = array.new<line>()
+if barstate.islast
+    for pln in _psych_lines
+        line.delete(pln)
+    array.clear(_psych_lines)
+    for lvl = math.ceil(low / 50) * 50 to math.floor(high / 50) * 50 by 50
+        isMajor = lvl % 100 == 0
+        ln = line.new(bar_index - 60, lvl, bar_index + 20, lvl,
+                      color=isMajor ? color.new(color.purple, 45) : color.new(color.purple, 75),
+                      style=isMajor ? line.style_solid : line.style_dotted,
+                      width=1)
+        array.push(_psych_lines, ln)
+
+// ─── STATUS TABLE ─────────────────────────────────────────────────────
+var table stTbl = na
+
+if showStatusTbl and barstate.islast
+    if na(stTbl)
+        stTbl := table.new(position.top_right, 2, 14,
+                           bgcolor=color.new(color.black, 70),
+                           border_color=color.new(color.gray, 60), border_width=1,
+                           frame_color=color.new(color.gray, 60), frame_width=1)
+
+    adrPct  = math.round(_adrConsumed * 100)
+    adrCol  = _adrConsumed >= 2.50 ? color.red :
+              _adrConsumed >= 1.50 ? color.orange :
+              _adrConsumed >= 0.90 ? color.yellow :
+              _adrConsumed >= 0.75 ? color.lime : color.aqua
+    adrGates = (adr_fvg_ok ? "F" : "f") + (adr_judas_ok ? "J" : "j") + (adr_psych_ok ? "P" : "p")
+    h1Str   = h1B == 1 ? "LONG" : h1B == -1 ? "SHORT" : "NEUT"
+    h4Str   = h4B == 1 ? "LONG" : h4B == -1 ? "SHORT" : "NEUT"
+    h1Col   = h1B == 1 ? color.lime : h1B == -1 ? color.red : color.gray
+    h4Col   = h4B == 1 ? color.lime : h4B == -1 ? color.red : color.gray
+    hdStr   = hdB == 1 ? "LONG" : hdB == -1 ? "SHORT" : "NEUT"
+    hdCol   = hdB == 1 ? color.lime : hdB == -1 ? color.red : color.gray
+    sCol    = in_kz ? color.lime : in_asian ? color.blue : color.gray
+    arStr   = ar_locked and not na(ar_hi) ?
+              str.tostring(ar_hi, format.mintick) + " / " + str.tostring(ar_lo, format.mintick) : "—"
+
+    table.cell(stTbl, 0, 0, "QB GOLD",     text_color=color.new(#D4A017, 0),     text_size=size.tiny, bgcolor=color.new(color.black,55), text_halign=text.align_left)
+    table.cell(stTbl, 1, 0, "XAUUSD · " + timeframe.period + "m", text_color=color.new(color.white,20), text_size=size.tiny, bgcolor=color.new(color.black,55), text_halign=text.align_right)
+
+    table.cell(stTbl, 0, 1, "Session",    text_color=color.new(color.gray,15), text_size=size.tiny, text_halign=text.align_left)
+    table.cell(stTbl, 1, 1, sess_label,   text_color=color.new(sCol,0),        text_size=size.tiny, text_halign=text.align_right)
+
+    table.cell(stTbl, 0, 2, "ADR",        text_color=color.new(color.gray,15), text_size=size.tiny, text_halign=text.align_left)
+    table.cell(stTbl, 1, 2, str.tostring(adrPct) + "% · " + _adrTierStr + " [" + adrGates + "]",
+               text_color=color.new(adrCol,0), text_size=size.tiny, text_halign=text.align_right)
+
+    table.cell(stTbl, 0, 3, "H1 bias",    text_color=color.new(color.gray,15), text_size=size.tiny, text_halign=text.align_left)
+    table.cell(stTbl, 1, 3, h1Str,        text_color=color.new(h1Col,0),       text_size=size.tiny, text_halign=text.align_right)
+
+    table.cell(stTbl, 0, 4, "H4 bias",    text_color=color.new(color.gray,15), text_size=size.tiny, text_halign=text.align_left)
+    table.cell(stTbl, 1, 4, h4Str,        text_color=color.new(h4Col,0),       text_size=size.tiny, text_halign=text.align_right)
+
+    table.cell(stTbl, 0, 5, "D bias",     text_color=color.new(color.gray,15), text_size=size.tiny, text_halign=text.align_left)
+    table.cell(stTbl, 1, 5, hdStr,        text_color=color.new(hdCol,0),       text_size=size.tiny, text_halign=text.align_right)
+
+    table.cell(stTbl, 0, 6, "Asian R",    text_color=color.new(color.gray,15), text_size=size.tiny, text_halign=text.align_left)
+    table.cell(stTbl, 1, 6, arStr,        text_color=color.new(color.aqua,0),  text_size=size.tiny, text_halign=text.align_right)
+
+    fvgCount = array.size(fU)
+    table.cell(stTbl, 0, 7, "FVGs",       text_color=color.new(color.gray,15), text_size=size.tiny, text_halign=text.align_left)
+    table.cell(stTbl, 1, 7, str.tostring(fvgCount) + " live",
+               text_color=color.new(color.white,20), text_size=size.tiny, text_halign=text.align_right)
+
+    keyStr = _nearKeyTime == 1 ? "⚡ LBMA/COMEX" : "—"
+    table.cell(stTbl, 0, 8, "Key time",   text_color=color.new(color.gray,15), text_size=size.tiny, text_halign=text.align_left)
+    table.cell(stTbl, 1, 8, keyStr,       text_color=color.new(_nearKeyTime==1 ? color.orange : color.gray, 0), text_size=size.tiny, text_halign=text.align_right)
+
+    psychStr = psych_done ? "fired" : (adr_psych_ok and adr_hard_ok and in_kz ? "watching" : "off")
+    psychCol = psych_done ? color.purple : (adr_psych_ok and adr_hard_ok and in_kz ? color.lime : color.gray)
+    table.cell(stTbl, 0, 9, "Psych",      text_color=color.new(color.gray,15), text_size=size.tiny, text_halign=text.align_left)
+    table.cell(stTbl, 1, 9, psychStr,     text_color=color.new(psychCol, 0),   text_size=size.tiny, text_halign=text.align_right)
+
+    psychExtStr = psych_ext_done ? "fired" : (adr_psych_ok and adr_hard_ok ? "armed" : "ADR-block")
+    psychExtCol = psych_ext_done ? color.orange : (adr_psych_ok and adr_hard_ok ? color.yellow : color.gray)
+    table.cell(stTbl, 0, 10, "Psych-Ext", text_color=color.new(color.gray,15),   text_size=size.tiny, text_halign=text.align_left)
+    table.cell(stTbl, 1, 10, psychExtStr, text_color=color.new(psychExtCol, 0),   text_size=size.tiny, text_halign=text.align_right)
+
+    frbStr = frb_done ? "fired" : (frb_locked and in_frb_trade and adr_hard_ok ? "watching" : in_frb_window ? "building" : "off")
+    frbCol = frb_done ? color.red : (frb_locked and in_frb_trade and adr_hard_ok ? color.lime : color.gray)
+    table.cell(stTbl, 0, 11, "FRB (M)",  text_color=color.new(color.gray,15), text_size=size.tiny, text_halign=text.align_left)
+    table.cell(stTbl, 1, 11, frbStr,     text_color=color.new(frbCol, 0),     text_size=size.tiny, text_halign=text.align_right)
+
+    nyorbStr = nyorb_done ? "fired" : (nyorb_locked and adr_hard_ok ? "watching" : in_nyorb_window ? "building" : "off")
+    nyorbCol = nyorb_done ? color.teal : (nyorb_locked and adr_hard_ok ? color.lime : color.gray)
+    table.cell(stTbl, 0, 12, "NY ORB (H)", text_color=color.new(color.gray,15),  text_size=size.tiny, text_halign=text.align_left)
+    table.cell(stTbl, 1, 12, nyorbStr,     text_color=color.new(nyorbCol, 0),    text_size=size.tiny, text_halign=text.align_right)
+
+    sydStr = not modSYD ? "off" : syd_done ? "fired" : (syd_locked and in_syd_trade and adr_hard_ok ? "watching" : in_syd_window ? "building" : "idle")
+    sydCol = not modSYD ? color.gray : syd_done ? color.blue : (syd_locked and in_syd_trade and adr_hard_ok ? color.lime : color.gray)
+    table.cell(stTbl, 0, 13, "Sydney (U)", text_color=color.new(color.gray,15),  text_size=size.tiny, text_halign=text.align_left)
+    table.cell(stTbl, 1, 13, sydStr,       text_color=color.new(sydCol, 0),      text_size=size.tiny, text_halign=text.align_right)
+
+// ─── SESSION BACKGROUNDS ──────────────────────────────────────────────
+bgcolor(in_asian   ? color.new(color.blue,   90) : na, title="Asian")
+bgcolor(in_london  ? color.new(color.yellow, 90) : na, title="London KZ")
+bgcolor(in_overlap ? color.new(color.orange, 88) : na, title="NY-Lon Overlap")
+bgcolor(in_sb_win  ? color.new(color.lime,   75) : na, title="Silver Bullet")
