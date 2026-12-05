@@ -295,6 +295,99 @@ def pullback_cont_15m(bars5, ctx):
 
 
 # ═══════════════════════════════════════════════════════════ the placebo
+# ══════════════════════════════════ 8-9. Heikin Ashi, from the video
+def heikin(bars):
+    """Heikin Ashi. THE POINT OF THIS FUNCTION IS THAT ITS OUTPUT IS NOT A
+    PRICE.
+
+        ha_close = (o + h + l + c) / 4          an average of the bar
+        ha_open  = (prev ha_open + prev ha_close) / 2   an average of
+                                                        averages, i.e. a
+                                                        recursion on the
+                                                        PAST
+        ha_high  = max(h, ha_open, ha_close)
+        ha_low   = min(l, ha_open, ha_close)
+
+    ha_open depends only on bars BEFORE this one, so it is a smoother, and
+    it can sit at a level the bar never traded. That is exactly why HA
+    "rides trends" - it stays coloured after price has turned - and exactly
+    why an entry or exit AT an HA price is fiction. Every signal below
+    therefore triggers on HA and FILLS ON THE REAL CLOSE.
+    """
+    out = []
+    for i, b in enumerate(bars):
+        hc = (b['o'] + b['h'] + b['l'] + b['c']) / 4.0
+        if i == 0:
+            ho = (b['o'] + b['c']) / 2.0
+        else:
+            ho = (out[-1]['ho'] + out[-1]['hc']) / 2.0
+        out.append({'ho': ho, 'hc': hc,
+                    'hh': max(b['h'], ho, hc), 'hl': min(b['l'], ho, hc)})
+    return out
+
+
+def _ha_signals(bars5, ctx, side):
+    """THE VIDEO'S RULE, as far as it is actually specified.
+    "How to Trade Gold - Ride Massive Trends Using this Method", The Moving
+    Average, 9 May 2025, 719k views. Description: XAU/USD, 1D for the
+    trend, "the exact entry signal using 1H candles with no bottom wick",
+    Heikin Ashi to stay in the move longer. No stop given, no target given,
+    no backtest claimed, and the disclaimer calls it entertainment.
+
+      TREND  the last COMPLETED daily HA candle is in the trade direction
+      ENTRY  a 1H HA candle in the trade direction with NO WICK against it
+             (ha_low == ha_open for a long, so low >= ha_open)
+      FILL   the REAL 1H close - never the HA close
+      STOP   1.5 x ATR14(1h), the same geometry as swing_trend_4h so the
+             two are comparable
+      TARGET 3R, held up to 4 days ("ride massive trends")
+    """
+    b1 = ctx['1h']
+    bd = ctx['1d']
+    h1 = heikin(b1)
+    hd = heikin(bd)
+    a1 = L.atr(b1, 14)
+
+    # last COMPLETED daily HA state at each 1h bar - no lookahead
+    dstate, k, cur = {}, 0, 0
+    for j in range(len(b1)):
+        while k < len(bd) and bd[k]['i5'] <= b1[j]['i5']:
+            cur = 1 if hd[k]['hc'] > hd[k]['ho'] else -1
+            k += 1
+        dstate[j] = cur
+
+    out = []
+    for j in range(30, len(b1)):
+        if a1[j] <= 0 or dstate[j] != side:
+            continue
+        ha, b = h1[j], b1[j]
+        if side > 0:
+            if not (ha['hc'] > ha['ho'] and b['l'] >= ha['ho']):
+                continue
+        else:
+            if not (ha['hc'] < ha['ho'] and b['h'] <= ha['ho']):
+                continue
+        e = b['c']
+        out.append({'i5': b['i5'], 'side': side, 'entry': e,
+                    'stop': e - side * 1.5 * a1[j],
+                    'tag': 'ha%+d' % side})
+    return out
+
+
+@strategy(target_R=3.0, horizon_hours=96, tf='1h')
+def ha_trend_1h(bars5, ctx):
+    """The video's method, LONG. Daily HA up + a 1H HA candle with no
+    bottom wick. Fills on the real close."""
+    return _ha_signals(bars5, ctx, 1)
+
+
+@strategy(target_R=3.0, horizon_hours=96, tf='1h')
+def ha_trend_1h_short(bars5, ctx):
+    """The mirror. The video only shows longs; direction is never stable on
+    gold ([[bot-orb-below-random]]), so the short leg gets measured too."""
+    return _ha_signals(bars5, ctx, -1)
+
+
 def placebo_for(signals, bars5, seed=17):
     """A DIFFERENT MECHANISM: keep each signal's side and stop DISTANCE, but
     put the entry at a uniformly random bar. Shares the stop geometry and

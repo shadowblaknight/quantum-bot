@@ -271,6 +271,9 @@ BOT_STRATEGY:     ★★ HIS CHALLENGE 5 Dec: "you will be trading the bot
                     bot ORB, live c2SLBuf 50   PASS 16.1%  BLOWN 2.3%
                     bot ORB, c2SLBuf 150       PASS 33.4%  BLOWN 0.3%
                     swing_trend_4h LONG        PASS 46.1%  BLOWN 0.1%
+                  ⚠⚠ CORRECTED 5 Dec, SAME DAY, BY THE OVERLAP CHECK
+                  BELOW: swing's 46.1% assumed ~2.6 positions open at once.
+                  One position at a time it is PASS 23.2%. See OVERLAP.
                   swing_trend_4h is the only thing in the lab that
                   SURVIVES ALL CHECKS: n=372, +0.533 R/trade, t=5.78,
                   edge over a null +0.355 (4.4 sd), 36/36 parameter sets
@@ -288,6 +291,74 @@ BOT_STRATEGY:     ★★ HIS CHALLENGE 5 Dec: "you will be trading the bot
                   setup - it contradicts [gold-direction-not-alignment],
                   which was measured on a different setup. No stable
                   direction rule on the ORB. Cf. [path-dependence].
+HEIKIN_ASHI:      ★★ HE SENT A VIDEO 5 Dec and asked me to analyse it.
+                  "How to Trade Gold - Ride Massive Trends Using this
+                  Method", The Moving Average, 9 May 2025, 719k views,
+                  youtu.be/MKJz4yURCEs. ⚠ I could NOT get the transcript -
+                  only metadata + description. Rules per the description:
+                  XAU/USD, 1D for trend, "the exact entry signal using 1H
+                  candles with no bottom wick", HA to stay in the move
+                  longer. No stop, no target, no backtest claimed, and its
+                  own disclaimer says entertainment.
+                  Built as written in bt/lab/strategies.py (ha_trend_1h),
+                  measured in bt/lab/heikin.py. Entry = daily HA in the
+                  trade direction + a 1H HA candle with no wick against it;
+                  FILLS ON THE REAL CLOSE; stop 1.5 x ATR14(1h); 3R; 96h.
+
+                  >>> ★★★ THE THING THAT MATTERS: AN HA PRICE IS NOT A
+                  PRICE. ha_open = (prev ha_open + prev ha_close)/2, a
+                  recursion on PAST bars, so it is a smoother and it can
+                  sit where price never traded. Measured on 12,799 1h bars:
+                    ha_open ABOVE the bar's high      19.99%
+                    ha_open BELOW the bar's low       26.51%
+                    -> an UNTRADEABLE price on        46.50% OF BARS
+                    mean |ha_close - real close|      $3.65 (worst $137.24)
+                  ★ So put a chart in Heikin Ashi mode and a TradingView
+                  strategy FILLS AT HA PRICES. Same rule, two fills:
+                    at the HA close (what TV shows)  +0.3498 R/tr t 8.15
+                    at the REAL close (what you get) +0.2569 R/tr t 6.08
+                  THE FILL PRICE ALONE INFLATES R/TRADE BY 36%. Same class
+                  as [tv-leverage-bug] and [ghost-label-lookahead]: the
+                  harness lying, not the idea failing.
+
+                  >>> ⚠⚠ OVERLAP - AND IT INDICTS MY OWN PICK, NOT JUST
+                  THE VIDEO. 1,977 signals on 563 weekdays with a 96h
+                  horizon is the SAME MOVE COUNTED ~6 TIMES. Trading one
+                  position at a time, as a human must:
+                    strategy          book          n  R/tr      t   PASS
+                    ha_trend_1h    every sig     1977 +0.257  6.08  47.9%
+                    ha_trend_1h    ONE AT A TIME  333 +0.257  2.50  31.7%
+                    swing_trend_4h every sig      372 +0.534  5.78  46.1%
+                    swing_trend_4h ONE AT A TIME   106 +0.597  3.40  23.2%
+                  R/trade is STABLE - the per-trade edge is real - but t
+                  and P(pass) were inflated by correlated samples. ★ RULE:
+                  A STRATEGY'S P(pass) IS ONLY HONEST ON A ONE-POSITION
+                  BOOK. Both edges still clear their nulls on that book:
+                  ha +0.1677 (4.07 sd), swing +0.3521 (4.25 sd).
+
+                  >>> THE ERA SPLIT DECIDES BETWEEN THEM
+                    ha_trend_1h    2024-25 +0.3561 t 2.79 | 2026 +0.0496
+                                                            t 0.29  DEAD
+                    swing_trend_4h 2024-25 +0.6597 t 3.11 | 2026 +0.4443
+                                                            t 1.41  ALIVE
+                  HA's edge is a 2024-25 artifact. IT DOES NOT GO LIVE.
+
+                  >>> THE VIDEO'S EXIT IS BACKWARDS, and it reproduces
+                  [exit-arm-15r] on a third unrelated setup:
+                    3R target only                 +0.2567  PASS 31.7%
+                    HA FLIP exit, UNARMED (video)  +0.0291  PASS 17.9%
+                    HA flip, armed +1.0R           +0.1094  PASS 24.9%
+                    HA flip, armed +1.5R (my rule) +0.2066  PASS 29.3%
+                  The unarmed flip destroys 89% of the edge and HALVES
+                  P(pass). Arming recovers most of it and NOTHING BEATS
+                  HOLDING TO THE TARGET. ★ And the flip exit RAISES the win
+                  rate 33.0% -> 45.7% while LOWERING P(pass) - tail, not
+                  average, for the third time. The video sells HA as a way
+                  to hold longer; on gold THE HA FLIP IS AN EARLY EXIT.
+
+                  >>> VERDICT: the entry is real but regime-dead, the exit
+                  is harmful, and the published backtests of this method are
+                  inflated ~36% by fictional fills. Stays in the lab.
 THE_FOUR_LINES:   ★ The only thing required before an entry. Write all four
                   in the entry note or do not take the trade:
                     1. what the trade is, and why NOW
