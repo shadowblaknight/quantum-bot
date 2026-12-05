@@ -211,6 +211,83 @@ EXIT_RULE:        ★★ ARM 1.5R. MEASURED 4 Dec, bt/lab/override_cost.py:
                   SHORT side worse (B short -0.1725, t-2.29). The cost
                   concentrates in trend: 2026 cells -0.15 vs -0.01 in
                   2024-25.
+BOT_STRATEGY:     ★★ HIS CHALLENGE 5 Dec: "you will be trading the bot
+                  strategie and see if can surpass it... you have the
+                  advantage of knowladge and futurtest wich the bot never
+                  had and more visual on the chart bot using only the
+                  15 min you can use them all to find the perfect orb."
+                  MEASURED, bt/lab/bot_orb.py + bot_orb_null.py +
+                  bot_orb_which.py. 1,340 of the bot's own ORB signals
+                  rebuilt from api/pine/pine/qb-gold-specialist.pine:
+                  4 sessions (U 22:00, M 07:00, G 08:00, H 14:30), 30m
+                  range, 90m window, break >= 0.26 x range (c2MinBreakStr),
+                  market entry at the break close, stop = broken edge
+                  -/+ c2SLBuf, $1.00 round trip charged.
+
+                  >>> ANSWER 1 - THERE IS NO PERFECT ORB. 16 OF 16 CELLS
+                  (4 sessions x 2 directions x 2 stop widths) are BELOW
+                  their own window-matched null, by 1.5 to 4.9 sd. The
+                  null is the SAME day, SAME session, SAME side, SAME
+                  stop width, entry bar drawn by HASH from the same
+                  window. The ORB break is not a signal, it is a TAX:
+                  it makes you buy an extension, so you pay a worse
+                  price than a bar picked at random from the window.
+                  ★ What the window alone pays at $20 risk, LONG:
+                  H +0.1842 / U +0.1837 / M +0.1416 / G +0.0875 R/trade.
+                  Shorts ~zero everywhere (U -0.03, G -0.00, H -0.02).
+                  ⚠ But +0.18 R/trade for a random long in a
+                  2500->4000 bull tape IS DRIFT, not an edge - the same
+                  +0.249 that swing_trend_4h had to beat. Do not trade it.
+
+                  >>> ANSWER 2 - THE ONE REAL IMPROVEMENT FOR THE BOT,
+                  AND IT IS ARITHMETIC, NOT PREDICTION: c2SLBuf 50 -> 150.
+                   buf  risk$  R/tr @$0  R/tr @$1  cost in R   PASS  BLOWN
+                    50  10.20   -0.0014   -0.1134     0.1120  16.1%   2.3%
+                    75  12.70   +0.0326   -0.0535     0.0861  21.7%   2.4%
+                   100  15.20   +0.0994   +0.0292     0.0702  27.4%   1.6%
+                  *150  20.20   +0.1478   +0.0963     0.0515  33.4%   0.3%
+                   200  25.20   +0.1064   +0.0656     0.0407  30.4%   0.6%
+                   300  35.20   +0.0887   +0.0599     0.0288  27.2%   0.3%
+                  ★ AT THE LIVE BUFFER THE RAW EDGE IS EXACTLY ZERO
+                  (-0.0014) AND THE WHOLE -0.1134 IS THE SPREAD. Two
+                  things fix together when the stop widens:
+                    (a) a FIXED-DOLLAR cost over a BIGGER denominator -
+                        11.2% of risk -> 4.1%;
+                    (b) ★★ THE 2.50-LOT CAP IS A SILENT RISK FILTER.
+                        lot = min(2.50, 4000/(stop x 100)), so the cap
+                        BINDS whenever the stop is tighter than $16.00.
+                        At the bot's $10.20 average it deploys 2.55%,
+                        NOT 4% - under-risking by 36% on every tight
+                        trade, unnoticed. Same class as [tv-leverage-bug].
+                  P(blown) 2.3% -> 0.3% even though risk per trade RISES,
+                  because negative expectancy is what grinds to the floor.
+                  ⚠ HONEST LIMIT: this does not make the ORB a signal.
+                  It stops a below-random entry from bleeding. Still 16/16
+                  below null at 150. Hand it to him as a free fix, never
+                  as a reason to trust the break.
+
+                  >>> ANSWER 3 - WHAT I TRADE INSTEAD, AND IT SURPASSES
+                  THE BOT ON THE ONLY SCORE THAT MATTERS:
+                    bot ORB, live c2SLBuf 50   PASS 16.1%  BLOWN 2.3%
+                    bot ORB, c2SLBuf 150       PASS 33.4%  BLOWN 0.3%
+                    swing_trend_4h LONG        PASS 46.1%  BLOWN 0.1%
+                  swing_trend_4h is the only thing in the lab that
+                  SURVIVES ALL CHECKS: n=372, +0.533 R/trade, t=5.78,
+                  edge over a null +0.355 (4.4 sd), 36/36 parameter sets
+                  positive in BOTH eras. Same instrument, same sessions,
+                  same 4% risk - a different ENTRY. 4h close above the
+                  prior 6 bars' high while above the 4h EMA100, stop
+                  1.5 ATR, target 3R, held up to 4 days.
+                  ⚠ Its own caveat stands: more than half the raw
+                  return is bull drift. Size on the +0.355, not the 0.533.
+
+                  >>> ERA WARNING: on the bot's ORB the DIRECTION SIGN
+                  FLIPS between halves. c2SLBuf 150: LONG 2024-25 +0.151
+                  (t+2.62) / 2026 -0.088; SHORT 2024-25 -0.281 / 2026
+                  +0.201 (t+2.18). So "long only" is NOT safe on this
+                  setup - it contradicts [gold-direction-not-alignment],
+                  which was measured on a different setup. No stable
+                  direction rule on the ORB. Cf. [path-dependence].
 THE_FOUR_LINES:   ★ The only thing required before an entry. Write all four
                   in the entry note or do not take the trade:
                     1. what the trade is, and why NOW
