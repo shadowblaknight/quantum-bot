@@ -359,6 +359,73 @@ HEIKIN_ASHI:      ★★ HE SENT A VIDEO 5 Dec and asked me to analyse it.
                   >>> VERDICT: the entry is real but regime-dead, the exit
                   is harmful, and the published backtests of this method are
                   inflated ~36% by fictional fills. Stays in the lab.
+HA_LIVE_HAZARD:   ⚠⚠⚠ 5 Dec, HE RAN THE BASELINE ON A HEIKIN ASHI
+                  CHART IN TRADINGVIEW and sent 6 screenshots of
+                  fr.tradingview.com/chart/cZ6Av3lg - THE LIVE CHART, the
+                  one carrying alert 5343008269, QB TRIPWIRE and QB FLIP.
+
+                  >>> ★ HIS SCREENSHOTS PROVE IT ARITHMETICALLY. The same
+                  15m bar, both ways:
+                    standard  O 3789.745  H 3796.830  L 3788.855  C 3794.590
+                    HA shown  O 3785.997  H 3796.830  L 3785.997  C 3792.505
+                  (3789.745+3796.830+3788.855+3794.590)/4 = 3792.5025 =
+                  the HA close to the tick. CONFIRMED HA, not inference.
+                  ★★ AND THE HA CANDLE SHOWS A LOW OF 3785.997 WHEN PRICE
+                  NEVER WENT BELOW 3788.855. A $2.86 LOW THAT NEVER HAPPENED,
+                  on the live chart, on the live timeframe.
+
+                  >>> THE HAZARD: the specialist has ZERO ticker.standard()
+                  calls. Neither does the strategy, the tripwire or the
+                  flip. Every request.security(syminfo.tickerid, "D"/"60"/
+                  "240", ...) INHERITS THE CHART'S CANDLE TYPE - so the ADR,
+                  the prior-day high/low, the H1+H4 bias, the ORB range,
+                  the break strength, and entryP / slP / tp1-3 in the alert
+                  payload would ALL be HA values. The webhook would send
+                  them to MetaAPI and it would place REAL orders at prices
+                  that never traded. Measured on the vault:
+                    tf    ha_open is an UNTRADEABLE price   mean |err|
+                    5m              47.17%                    $1.05
+                    15m             46.37%   <-- LIVE          $1.81
+                    1h              46.50%                     $3.65
+                    4h              49.19%                     $7.02
+                    D               52.22%                    $17.48
+                  ★ RULE: THE LIVE CHART MUST BE ON STANDARD CANDLES.
+                  Ask him to confirm it, and to re-check that alert
+                  5343008269 is still Active afterwards.
+
+                  >>> HIS RESULTS, MATCHED PAIRS, 365d 1M USD, TP1 + wide SL
+                  test            candles  tr   win%     PF      P&L    DD
+                  H only          standard 39  89.74%  1.516  +272.14  284
+                  H only          **HA**   38  94.74%  4.351  +875.25  140
+                  full baseline   standard 135 94.81%  2.416 +1286.20  435
+                  full baseline   **HA**   134 94.78%  3.764 +2280.13  238
+                  baseline - G    standard 110 95.45%  2.552  +996.85  268
+                  baseline - G    **HA**   107 97.20%  6.485 +2025.95  140
+                  ★ SAME TRADE COUNT, SAME SIGNALS, AND THE MONEY DOUBLES:
+                  PF x2.87 / x1.56 / x2.54, P&L x3.22 / x1.77 / x2.03, AND
+                  THE DRAWDOWN FALLS EVERY TIME (284->140, 435->238,
+                  268->140). A drawdown that HALVES while the trade list is
+                  unchanged is only possible if the FILLS changed. TV itself
+                  prints "le backtesting sur des graphiques non standard
+                  donne des resultats non realistes" in 3 of his 6 shots.
+                  This INDEPENDENTLY REPRODUCES [heikin-ashi-tested], which
+                  measured +36% on a different setup; his geometry (near
+                  TP1, wide SL) is more sensitive, so he got +77% to +221%.
+
+                  >>> ★ THE ONE REAL THING IN HIS STANDARD-CANDLE COLUMN:
+                  dropping G costs 25 trades and $289 of $1,286 (-22% of the
+                  profit for -19% of the trades) while PF rises 2.416 ->
+                  2.552. G IS DILUTIVE BUT PROFIT-POSITIVE - roughly a wash,
+                  NOT a free cut. My gate-stripped lab had G as the worst
+                  session; his G has all its gates (Asian cascade + hi/lo),
+                  so the two do not contradict. Leave G ON.
+
+                  >>> ⚠ AND THE NUMBER NOBODY SHOULD IGNORE: even the
+                  honest column makes +$1,286 on $1,000,000 over 365 days =
+                  +0.13%, max DD 0.04%. A 94.81% win rate that returns 0.13%
+                  a year means the wins are microscopic and the sizing is
+                  tiny. The win rate is not the product. Cf. [exit-arm-15r]:
+                  judge it on the futuretest, never on win rate or PF.
 THE_FOUR_LINES:   ★ The only thing required before an entry. Write all four
                   in the entry note or do not take the trade:
                     1. what the trade is, and why NOW
