@@ -93,7 +93,8 @@ ACCOUNT:          >>> FRESH $100,000. ACCOUNT #2. HIS WORDS 3 Dec: "this is
                   10:15 when a +2.39R open was given back to a full stop.
                   THE EXIT RULE exists because of that. Read it before you
                   manage anything.
-LAST_RUN_UTC:     2026-12-06 23:12 (tripwire #54; #53 at 23:10 same read)
+LAST_RUN_UTC:     2026-12-06 23:15 (week-open watch: BLIND, twelvedata host blocked by proxy)
+                  prev 23:12 (tripwire #54; #53 at 23:10 same read)
 SPOT_AT_LAST_RUN: 3799.18 (23:10 forming, H 3800.07). Week opened 3785.67 (gap -9 vs Fri
                   3794.59), rallied straight through PDH/prior-week H 3796.83.
 DATA_CACHE:       FTMO 2026-12-07: ADR14 (weekdays) 119.69, MAX_STOP 29.92 (25%).
@@ -1452,6 +1453,8 @@ Sun 23:12 spot 3799.2 - #54 = same PDH 3796.83 poke as #53; 23:10 H3800.07 above
 ---
 
 ## LOG
+
+- **6 Dec 23:15 · SUNDAY WEEK-OPEN WATCH - BLIND, NETWORK BLOCK.** api.twelvedata.com refused by the session egress proxy (connect_rejected, HTTP 403) on both 15m and 1D pulls - a NETWORK BLOCK, not a key problem (key found). No data, no decision, no entry. Context from STATE only: Fri H 3796.83 / Fri L 3630.72; tripwire #54 at 23:12 already read the open as a sweep of 3796.83 that was NOT rejected (price accepted above, 3799.18). Flat, desk open, no resting orders. Fix: allow api.twelvedata.com in this scheduled task's environment.
 
 - **4 Dec 19:37 · DESK - EXIT, LONG CLOSED AT MARKET, -$1,036.35 (-0.26R).** Woken by tripwire #51 (PDH 3778.11 sweep, SHORT mech) - JSON not used; one live 5m x600 pull. The 19:12 long (2.35 @ 3782.00, SL 3765.00) peaked on the **19:25 bar high 3789.51 (+7.5pt, +0.44R)**. Then the **19:30 5m bar (H3785.04 L3776.47) closed 3777.47 - back BELOW PDH**, i.e. the break the trade bought became a sweep+reclaim against it. Three turn signals together: premise death (5m close back through PDH), the full best open profit given back and more, and a 13-pt drop in two bars faster than the grind that paid. My written invalidation (15m close < 3773.32) had not fired yet - the 19:30 15m was still forming - but THE EXIT RULE says judgement governs and a level is not a reason to stay in a trade whose reason is gone; Friday 19:37 with the 21:30 weekend decision ahead made holding for a retest worse, not better. Exit at 3777.59, the 19:35 forming bar's traded price (range 3777.45-3778.03). -4.41pt x 2.35 x $100 = **-$1,036.35**. Equity **$98,963.65**, LOSERS_TODAY 1 = no new trade until the 23:00 roll (the short #51 points at is therefore NOT taken, and would also fail the 141% ADR room veto). MAXLOSS budget $8,963.65 vs 4% risk $3,958.55: two full losses still fit. tf.py not run (raw bars not saved to disk); bars read from the 5m columns and timestamps checked (19:35 = 1796412900).
 
