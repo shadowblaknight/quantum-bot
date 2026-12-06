@@ -93,24 +93,26 @@ ACCOUNT:          >>> FRESH $100,000. ACCOUNT #2. HIS WORDS 3 Dec: "this is
                   10:15 when a +2.39R open was given back to a full stop.
                   THE EXIT RULE exists because of that. Read it before you
                   manage anything.
-LAST_RUN_UTC:     2026-12-06 22:08 (Sunday week-open watch; market still closed, no pull)
-SPOT_AT_LAST_RUN: 3785.53 (20:10 forming). After the 19:30 dip to 3776.47 price
-                  reclaimed PDH 3778.11: 19:40-20:05 closes 3780-3788, H 3789.29 (20:05)
-                  just under day H 3789.51. Day 3630.72-3789.51 = 141% ADR. Desk shut.
+LAST_RUN_UTC:     2026-12-06 23:10 (tripwire #53 doorbell, first run of FTMO day 12-07)
+SPOT_AT_LAST_RUN: 3799.18 (23:10 forming, H 3800.07). Week opened 3785.67 (gap -9 vs Fri
+                  3794.59), rallied straight through PDH/prior-week H 3796.83.
+DATA_CACHE:       FTMO 2026-12-07: ADR14 (weekdays) 119.69, MAX_STOP 29.92 (25%).
+                  PDH 3796.83 (=prior week H, Fri 21:55) / PDL 3630.72 (Fri 08:00).
+                  Calendar Mon 7 Dec USD high-impact: NONE.
 FLIP_WIRE:        PROVEN 2026-12-04 10:20 close 3642.99 (issue #37, flip UP,
                   broke 3642.65, ends 16.3pt DOWN leg). Relay api/desk-tripwire.js
                   delivers QB FLIP payloads. Tripwire roll fix still unproven.
 RESTING_ORDERS:   NONE, and none will ever be posted. Every entry is decided
                   in the moment, at market. The A-E alphabet is retired.
 
-FTMO_DAY:         2026-12-04   <-- rolls at 23:00 UTC (midnight CET). Compute
+FTMO_DAY:         2026-12-07   <-- rolls at 23:00 UTC (midnight CET). Compute
                   as: UTC date, +1 day if the UTC hour is >= 23. If that does
                   not match this line, TRADES_TODAY and LOSERS_TODAY are
                   STALE: treat BOTH as 0 and set this to today.
 OPEN_POSITION:    NONE. Last: LONG 2.35 @ 3782.00 (19:12) CLOSED 19:37 @ 3777.59
                   at market by judgement = -$1,036.35 (-0.26R). See LOG 4 Dec 19:37.
-TRADES_TODAY:     1
-LOSERS_TODAY:     1   <-- desk SHUT for new trades until the 23:00 roll
+TRADES_TODAY:     0
+LOSERS_TODAY:     0   <-- reset at the 12-07 roll; desk OPEN
 BASE_RATES:       ★ EVIDENCE, NOT A GATE (he killed the gate 4 Dec).
                   Measured on 151,849 5m bars, sweep+reclaim only:
                     21:00-03:00 UTC  +0.508 R/trade (t=2.80, n=200)
@@ -1421,7 +1423,6 @@ which the next run reads anyway. **Do not re-derive the day's levels into prose
 every hour.**
 
 ```
-12:55 spot 3650.2 - issue #41 doorbell: 12:40 dip 3643.9 swept no real level; day 110% ADR = ROOM veto, NFP 13:30. Flat 0/0. Aside.
 13:14 spot n/a - hourly: day range >=110% ADR = ROOM veto until 23:00 roll; no TV pull, quota kept for NFP 13:30. Flat 0/0. Aside.
 13:20 spot 3638.2 - tripwire #42: 13:10 low 3631.12 held above day L 3630.72, no real sweep; 110% ADR room veto. Flat 0/0. Aside.
 13:25 spot n/a - tripwire #43 doorbell (PDL reclaim, ~8.6pt stop<band): day >=110% ADR = ROOM veto; NFP 13:30; no TV pull. Flat 0/0. Aside.
@@ -1445,6 +1446,7 @@ every hour.**
 20:14 spot 3785.5 - DESK SHUT (LOSERS_TODAY 1) manage-only, flat; PDH 3778.11 retaken 19:40+, H 3789.3 under day H 3789.5. Aside till 23:00.
 21:10 spot n/a - #52 doorbell after Fri 21:00 close: MARKET CLOSED, desk shut (LOSERS 1), flat into weekend. No TV pull. Aside.
 Sun 6 Dec 22:08 spot n/a - week-open watch fired PRE-OPEN: gold reopens 23:00 UTC. Market closed, no data pull, flat. Exit.
+Sun 23:10 spot 3799.2 - #53 PWH 3796.83 'sweep' 23:05 C3795.83 but 23:10 trades 3800.07 above = acceptance, short stop <4pt. Aside.
 ```
 
 ---
