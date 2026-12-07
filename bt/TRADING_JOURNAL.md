@@ -93,8 +93,8 @@ ACCOUNT:          >>> FRESH $100,000. ACCOUNT #2. HIS WORDS 3 Dec: "this is
                   10:15 when a +2.39R open was given back to a full stop.
                   THE EXIT RULE exists because of that. Read it before you
                   manage anything.
-LAST_RUN_UTC:     2026-12-07 18:16 (#74 tripwire, aside)
-                  prev 18:14 (hourly, aside). TV QUOTA <10% LEFT at 17:50 - later runs may go blind.
+LAST_RUN_UTC:     2026-12-07 18:20 (#75 tripwire, DATA FAILURE - TV quota exhausted, blind)
+                  prev 18:16 (#74 tripwire, aside). prev 18:14 (hourly, aside). TV QUOTA <10% LEFT at 17:50 - later runs may go blind.
 SPOT_AT_LAST_RUN: 3754.5 (18:16). #74 'Asia L 3753.15' poke 18:10 L3751.29 C3754.49: level already broken/accepted all day, day L 3747.50 intact. Prior 18:14: 18:05 L3751.06, 18:10 L3751.29 still above day L 3747.50; no new sweep. Prior 18:10: 3753.4. 17:50-18:05 lows 3750.11-3751.06 held ABOVE day L 3747.50 = no new sweep; 17:30 reclaim 40m old, two-sided veto stands. Prior 17:50: 3754.5. 15m 17:30 O3748.67 L3747.50 C3753.28 reclaimed day L 3750.72 after 15m 17:15
                   C3749.68 accepted below; 17:45 C3754.26. Long = stop ~7.6pt (<13.34, capped 3R ~$5.7k), day H Asia
                   00:30 / L NY 17:30 = two-sided veto. Aside. Prior 17:45: 3753.7. Day L 3750.72 BROKEN: 17:25 C3749.68, 17:30 L3747.50 (new day L), 17:35 C3750.38,
@@ -1444,7 +1444,6 @@ which the next run reads anyway. **Do not re-derive the day's levels into prose
 every hour.**
 
 ```
-08:55 spot 3792.2 - #61 PWH 3796.83 poke 1pt, 08:45 5m closed above; level already taken 00:00 (day H 3823), 1h bull; 3R capped $5.1k. Aside; 3797.83.
 08:56 spot 3792.1 - #62 = same 3796.83 poke as #61; lows rising 3785-3791 under it, 08:45 closed above = no rejection. Aside; 3796.83.
 09:14 spot 3795.2 - hourly: 15m higher lows coiling under PWH 3796.83, 09:05 dip 3788 bought; no sweep+reclaim, short stop ~4pt. Aside; 3797.82.
 09:42 spot 3783.8 - #63 PWH 3796.83 swept 08:50 C3792.25, 09:35 5m flip down; W/D bull vs 5m, 14pt chase, 3R past day L. Aside; 3797.82.
@@ -1468,11 +1467,14 @@ every hour.**
 18:10 spot 3753.4 - #73 17:55/18:00 lows 3750.1 held above day L 3747.50, no new sweep; H Asia/L NY two-sided. Aside; 3747.50.
 18:14 spot 3754.5 - hourly: 18:05-18:10 lows 3751.1-3751.3 above day L, no new sweep; 17:30 reclaim stale, two-sided. Aside; 3747.50.
 18:16 spot 3754.5 - #74 'Asia L' poke 18:10 L3751.29; 3753.15 long since broken, not real; stop 5.6pt caps 3R, two-sided. Aside; 3747.50.
+18:20 spot n/a - #75 tripwire BLIND: TV TOOL_QUOTA_EXCEEDED, no bars, no retry; data failure not market. Aside; cached 3747.50.
 ```
 
 ---
 
 ## LOG
+
+- **7 Dec 18:20 · DESK - DATA FAILURE, stood aside.** Woken by tripwire issue #75 (doorbell only, JSON not used). The single 5m x600 pull was refused with TOOL_QUOTA_EXCEEDED (daily limit + 10-min cooldown); per routine NO retry, no 300-bar fallback. Blind = no decision, no entry - this is the data, not the market. Last known: spot 3754.5 (18:16), day L 3747.50, H Asia / L NY two-sided veto standing. Flat, 0/0, equity $100,000. Expect remaining runs today (incl. 20:00 heartbeat) to be blind until the quota resets.
 
 - **6 Dec 23:15 · SUNDAY WEEK-OPEN WATCH - BLIND, NETWORK BLOCK.** api.twelvedata.com refused by the session egress proxy (connect_rejected, HTTP 403) on both 15m and 1D pulls - a NETWORK BLOCK, not a key problem (key found). No data, no decision, no entry. Context from STATE only: Fri H 3796.83 / Fri L 3630.72; tripwire #54 at 23:12 already read the open as a sweep of 3796.83 that was NOT rejected (price accepted above, 3799.18). Flat, desk open, no resting orders. Fix: allow api.twelvedata.com in this scheduled task's environment.
 
