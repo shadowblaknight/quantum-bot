@@ -93,11 +93,12 @@ ACCOUNT:          >>> FRESH $100,000. ACCOUNT #2. HIS WORDS 3 Dec: "this is
                   10:15 when a +2.39R open was given back to a full stop.
                   THE EXIT RULE exists because of that. Read it before you
                   manage anything.
-LAST_RUN_UTC:     2026-12-07 13:40 (tripwire #66, aside)
-                  prev 13:35 (tripwire #65, aside)
-SPOT_AT_LAST_RUN: 3758.6 (13:40 forming). 13:30 swept day L to 3750.72 C3753.66; 13:35 L3751.48 C3757.54 = 5m reclaim.
-                  Aside: 1h lower highs 3797.8>3784.9>3775.5>3767.0>3765.7, daily failed PWH; long fights HTF.
-                  Stop ~8.9pt -> capped 2.50 lots, 3R = $6.7k < $10k needed.
+LAST_RUN_UTC:     2026-12-07 13:50 (tripwire #67 = QB FLIP UP, aside)
+                  prev 13:40 (tripwire #66, aside)
+SPOT_AT_LAST_RUN: 3769.3 (13:50 forming). Sweep 13:30 L3750.72 (day L), reclaim 13:35 C3757.54,
+                  15m 13:30 C3762.06 held; 13:45 C3769.37 broke 1h LH 3765.7 + London L 3766.49.
+                  Aside: entry now = 12pt chase off reclaim, stop ~19.8 -> 3R 3828.6 past day H 3823
+                  through PWH 3796.83; day H Asia / L NY = two-sided; daily failed PWH.
                   Prior: 12:00-13:10 chop 3754.28-3766.99 under lost
                   London L 3766.49; 13:00 L 3754.28 did NOT take day L 3753.15. Day 12-07: H 3823.34
                   (00:30), L 3753.15 (05:50) = 70.2pt, 59% ADR. London H 3797.82 / L 3754.28.
@@ -1428,7 +1429,6 @@ which the next run reads anyway. **Do not re-derive the day's levels into prose
 every hour.**
 
 ```
-00:40 spot 3810.0 - #55 doorbell: day H 3823.34 (00:30) is a fresh high, not a structural level; 13pt pullback, no sweep+reclaim. Aside; 3796.83.
 01:10 spot 3785.0 - #56+#57 same PWH/PDH 3796.83 failed breakout; short stop past 3823.34 wick ~40pt > 29.92 band. Aside; 3796.83.
 01:14 spot 3761.2 - 01:10 forming 31pt flush through day open 3785.4 to 3757.1, no reclaim; short = chase, stop >29.92. Aside; 3796.83.
 02:15 spot 3772.0 - 01:50 L3754.56 undercut 01:10 low, 01:45 C back above; own-day low not structural, 1h bear after failed PWH. Aside; 3796.83.
@@ -1452,6 +1452,7 @@ every hour.**
 13:14 spot 3763.2 - hourly: 3754-3767 chop under lost London L; 13:00 L3754.28 short of day L, no sweep. Aside; 3753.15/3766.49.
 13:35 spot 3752.5 - #65 day L 3753.15 swept 13:30 (3750.72) C+0.5; 13:35 forming back below, 15m not reclaimed. Aside; 3753.15.
 13:40 spot 3758.6 - #66 13:30 swept day L to 3750.72, 13:35 C3757.54 reclaim; 1h lower highs + failed PWH say down. Aside; 3765.7.
+13:50 spot 3769.3 - #67 flip UP after day-L sweep; long = 12pt chase, 3R past day H thru PWH, H Asia/L NY two-sided. Aside; 3750.72/3796.83.
 ```
 
 ---
