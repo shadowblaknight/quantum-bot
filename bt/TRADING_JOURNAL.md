@@ -1773,3 +1773,85 @@ TradingView runs the copy pasted into his chart. Until he updates it,
 **expect one false doorbell at ~23:00 every night** and check `ext` against
 `lvl` before believing any tripwire: if they are on the wrong side, or tens
 of points apart, it is this bug and not a sweep.
+
+### 7 Dec 14:55 UTC - DESK TAKES A TRADE. LONG 3783.33. And the bot's whole
+### morning is explained by three numbers, none of which are a bug.
+
+**CALL: LONG XAUUSD @ 3783.33 - stop 3749.50 - 1.17 lots - risk $3,958 (4%)**
+
+Equity $98,963.65. Need +$11,036.35 to pass. 1R = $33.83/oz = $3,958.
+  first objective  3823.34  (today's high / Asian high)   = +1.18R  +$4,681
+  PASS level       3877.66  (+$11,036)                    = +2.79R
+  3R               3884.82                                = +$11,874
+
+**WHY, top-down, live:**
+- **1D:** eight up-sessions, 3426.81 -> 3823.34, **+10.4%**. Today higher
+  high AND higher low than Friday. The side that pays on gold is LONG
+  ([gold-direction-not-alignment]); shorts bleed in both regimes.
+- **4h:** close 3783.33 vs **EMA100 3736.95** - above by $46. ATR14(4h)
+  $51.38.
+- **THE SETUP IS A FRESH SWEEP + RECLAIM, the desk's own entry.** Asian low
+  (00:00-07:00) **3753.15**. London took it out - day low **3750.72 at
+  13:30 UTC** - and price has reclaimed **+$32.6 in 85 minutes** to 3783.33.
+  Stop goes **under the swept low**, structural, not inside a number I liked.
+- **The wall is named, not ignored:** 3796.83 (Fri high), 3797.825 (London
+  high) and the bot's own NY break trigger all sit within $1. First
+  objective is a triple level. I am buying $14.5 BELOW it, which is the
+  research-consistent side - [bot-orb-below-random] says buying the break
+  is a tax (16/16 cells below their own null), so I take the position the
+  break-buyers will have to pay me for.
+
+**WHAT I AM NOT DOING:** not taking the NY ORB break at ~3797.9. That is the
+bot's trade and I measured it as negative-expectancy against its own null.
+
+**⚠ THE RISK I AM CHOOSING TO CARRY, written down before the fact:**
+**FOMC Wed 9 Dec 19:00 UTC** (forecast 4.25%) and **CPI Thu 10 Dec 13:30 UTC**
+(core YoY forecast **2.9% vs 2.6% prior** - a jump; headline 3.7% vs 3.7%;
+MoM -0.1% vs +0.4%). A $33.83 stop is 0.66 ATR(4h) and a CPI print moves gold
+$40-60. To reach 3877.66 from here I need ~1-3 days at ADR 118, so **I will
+be holding through both.** A wider 1.5-ATR stop ($77) drops the lot to 0.51
+and pushes 3R to 4100 - unreachable in 4 days. **That is the deadline
+squeeze stated honestly: I cannot have both a robust stop and a reachable
+target, so I take the tight structural stop and carry the news.**
+Per [intervention-costs] the exit is the stop or the target - **no override.**
+
+**⚠ ARITHMETIC OF RUIN:** stopped out -> $95,005.65. One more 1R from there
+-> **$91,048, below the $92,532 floor where 13/13 historical breaches began**
+([ftmo-guard-breach-window]). **This is shot one of two. There is no third.**
+
+---
+
+**THE BOT'S SILENT MORNING - all three sessions correctly declined:**
+
+**U (Sydney 22:00) - THE WEEK OPENED AT 23:00 UTC, NOT 22:00.** Friday's last
+5m bar was 21:55 UTC; the first bar of this week is **Sun 23:00:00**. The
+U ORB window is 22:00-22:30, so **it contained ZERO BARS**. No range, no
+trade, nothing wrong. ★ **This is winter DST and it kills U every Sunday
+night from late Oct to late Mar** - U is a 4-night-a-week signal in winter
+and the ledger will read as if it simply never triggered. Mon-Thu 22:00 is
+fine (the Thu 22:00 4h bar has normal volume), so **tonight's U is live.**
+
+**M (Frankfurt, fires 07:30-11:00) - gated by the Asian high, correctly.**
+ORB 07:00-07:30 was 3763.67-3770.63, **range $6.96** on a day whose ADR is
+118. Break trigger (0.26 x range) = 3772.44, and the **08:00 bar closed
+3776.23 - it DID break.** But `orbAsianHiFilter` demands the breakout bar
+close above the Asian high (00:00-07:00) = **3823.34**, $47 higher. Blocked.
+★ Worth noting it would have been a junk trade anyway: stop 3765.63, risk
+**$10.60**, which is under the $16.00 boundary where the 2.50-lot cap binds -
+so it would have deployed 2.65% not 4% ([bot-orb-below-random]).
+
+**G (London 08:30+) - never triggered at all.** ORB 08:00-08:30 was
+3768.09-3796.00, range $27.91, so it needed a close >= **3803.26** or
+<= **3760.83**. Window closes ran 3772.26-3797.20. Neither side. A clean
+no-signal, not a veto.
+
+**H (NY) - LIVE RIGHT NOW, and the ORB is not what gates it.** 14:30-15:00
+range **3755.255-3789.085 = $33.83**. Break needs 0.26 x range = $8.80:
+  H LONG   5m close >= **3797.88**  (and the London-high gate 3797.825 -
+                                     the two coincide to $0.06)
+  H SHORT  5m close <= **3746.46**  (break binds; London low 3750.72)
+Window **15:00-16:30 UTC**. ADR guard not blocking (day 72.62 of 118.52 =
+61%, limit 90%). H1+H4 both up. **So his bot has a real long trigger $14.5
+overhead, and if it fires its stop is the ORB high less c2SLBuf $5.00 =
+3784.09, risk ~$14, which means the 2.50-lot cap binds again.**
+
