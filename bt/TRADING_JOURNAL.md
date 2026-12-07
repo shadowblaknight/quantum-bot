@@ -93,7 +93,7 @@ ACCOUNT:          >>> FRESH $100,000. ACCOUNT #2. HIS WORDS 3 Dec: "this is
                   10:15 when a +2.39R open was given back to a full stop.
                   THE EXIT RULE exists because of that. Read it before you
                   manage anything.
-LAST_RUN_UTC:     2026-12-07 21:14 (hourly, blind, TV quota still exhausted) / 20:14 (hourly/heartbeat, blind) / 19:14 (hourly, blind) / 19:00 (#77 blind, quota still exhausted) / 18:22 (#76 also blind) / 18:20 (#75 tripwire, DATA FAILURE - TV quota exhausted, blind)
+LAST_RUN_UTC:     2026-12-07 23:14 (hourly, first of FTMO 12-08, BLIND - quota NOT reset at roll) / 21:14 (hourly, blind, TV quota still exhausted) / 20:14 (hourly/heartbeat, blind) / 19:14 (hourly, blind) / 19:00 (#77 blind, quota still exhausted) / 18:22 (#76 also blind) / 18:20 (#75 tripwire, DATA FAILURE - TV quota exhausted, blind)
                   prev 18:16 (#74 tripwire, aside). prev 18:14 (hourly, aside). TV QUOTA <10% LEFT at 17:50 - later runs may go blind.
 SPOT_AT_LAST_RUN: 3754.5 (18:16). #74 'Asia L 3753.15' poke 18:10 L3751.29 C3754.49: level already broken/accepted all day, day L 3747.50 intact. Prior 18:14: 18:05 L3751.06, 18:10 L3751.29 still above day L 3747.50; no new sweep. Prior 18:10: 3753.4. 17:50-18:05 lows 3750.11-3751.06 held ABOVE day L 3747.50 = no new sweep; 17:30 reclaim 40m old, two-sided veto stands. Prior 17:50: 3754.5. 15m 17:30 O3748.67 L3747.50 C3753.28 reclaimed day L 3750.72 after 15m 17:15
                   C3749.68 accepted below; 17:45 C3754.26. Long = stop ~7.6pt (<13.34, capped 3R ~$5.7k), day H Asia
@@ -117,7 +117,8 @@ SPOT_AT_LAST_RUN: 3754.5 (18:16). #74 'Asia L 3753.15' poke 18:10 L3751.29 C3754
                   Prior: 12:00-13:10 chop 3754.28-3766.99 under lost
                   London L 3766.49; 13:00 L 3754.28 did NOT take day L 3753.15. Day 12-07: H 3823.34
                   (00:30), L 3753.15 (05:50) = 70.2pt, 59% ADR. London H 3797.82 / L 3754.28.
-DATA_CACHE:       FTMO 2026-12-07: ADR14 (weekdays) 119.69, MAX_STOP 29.92 (25%).
+DATA_CACHE:       STALE - still FTMO 2026-12-07 (12-08 1D/calendar NOT pulled, quota). Next run with quota MUST pull them.
+                  FTMO 2026-12-07: ADR14 (weekdays) 119.69, MAX_STOP 29.92 (25%).
                   PDH 3796.83 (=prior week H, Fri 21:55) / PDL 3630.72 (Fri 08:00).
                   Calendar Mon 7 Dec USD high-impact: NONE.
 FLIP_WIRE:        PROVEN 2026-12-04 10:20 close 3642.99 (issue #37, flip UP,
@@ -126,14 +127,14 @@ FLIP_WIRE:        PROVEN 2026-12-04 10:20 close 3642.99 (issue #37, flip UP,
 RESTING_ORDERS:   NONE, and none will ever be posted. Every entry is decided
                   in the moment, at market. The A-E alphabet is retired.
 
-FTMO_DAY:         2026-12-07   <-- rolls at 23:00 UTC (midnight CET). Compute
+FTMO_DAY:         2026-12-08   <-- rolls at 23:00 UTC (midnight CET). Compute
                   as: UTC date, +1 day if the UTC hour is >= 23. If that does
                   not match this line, TRADES_TODAY and LOSERS_TODAY are
                   STALE: treat BOTH as 0 and set this to today.
 OPEN_POSITION:    NONE. Last: LONG 2.35 @ 3782.00 (19:12) CLOSED 19:37 @ 3777.59
                   at market by judgement = -$1,036.35 (-0.26R). See LOG 4 Dec 19:37.
 TRADES_TODAY:     0
-LOSERS_TODAY:     0   <-- reset at the 12-07 roll; desk OPEN
+LOSERS_TODAY:     0   <-- reset at the 12-08 roll; desk OPEN
 BASE_RATES:       ★ EVIDENCE, NOT A GATE (he killed the gate 4 Dec).
                   Measured on 151,849 5m bars, sweep+reclaim only:
                     21:00-03:00 UTC  +0.508 R/trade (t=2.80, n=200)
@@ -1444,7 +1445,6 @@ which the next run reads anyway. **Do not re-derive the day's levels into prose
 every hour.**
 
 ```
-11:40 spot 3774.3 - #64 = QB FLIP UP 11:35 (broke 3772.7), not a sweep; base 3766.5-3775.5 mid-range. Aside; 3753.15/3797.82.
 12:14 spot 3759.9 - hourly: London L 3766.49 lost, accepted below; 12:00 L3754.69 short of day L. Aside; 3753.15.
 13:14 spot 3763.2 - hourly: 3754-3767 chop under lost London L; 13:00 L3754.28 short of day L, no sweep. Aside; 3753.15/3766.49.
 13:35 spot 3752.5 - #65 day L 3753.15 swept 13:30 (3750.72) C+0.5; 13:35 forming back below, 15m not reclaimed. Aside; 3753.15.
@@ -1468,11 +1468,14 @@ every hour.**
 19:14 spot n/a - hourly BLIND: TV daily quota exhausted (TOOL_QUOTA_EXCEEDED), no retry; data not market. Flat, aside; cached 3747.50.
 20:14 spot n/a - hourly BLIND: TV daily quota still exhausted, no retry; data not market. Flat, aside; cached 3747.50.
 21:14 spot n/a - hourly BLIND: TV quota still exhausted (5th run), no retry; data not market. Flat, aside; cached 3747.50.
+23:14 spot n/a - FTMO 12-08 first run BLIND: quota still exhausted after roll, no retry; no 1D/calendar. Flat, aside; cached 12-07 levels.
 ```
 
 ---
 
 ## LOG
+
+**7 Dec 23:14 UTC - DATA FAILURE, first run of FTMO 2026-12-08.** 5m pull refused TOOL_QUOTA_EXCEEDED; no retry (10-min cooldown). The TV daily quota did NOT reset at the 23:00 roll - blind since 18:20 (7 runs). No bars, no 1D, no calendar: DATA_CACHE is still 12-07 and marked STALE. Flat, no position, no decision possible. This is the data, not the market.
 
 - **7 Dec 18:20 · DESK - DATA FAILURE, stood aside.** Woken by tripwire issue #75 (doorbell only, JSON not used). The single 5m x600 pull was refused with TOOL_QUOTA_EXCEEDED (daily limit + 10-min cooldown); per routine NO retry, no 300-bar fallback. Blind = no decision, no entry - this is the data, not the market. Last known: spot 3754.5 (18:16), day L 3747.50, H Asia / L NY two-sided veto standing. Flat, 0/0, equity $100,000. Expect remaining runs today (incl. 20:00 heartbeat) to be blind until the quota resets.
 
