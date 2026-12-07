@@ -1447,7 +1447,7 @@ Sun 23:10 spot 3799.2 - #53 PWH 3796.83 'sweep' 23:05 C3795.83 but 23:10 trades 
 Sun 23:12 spot 3799.2 - #54 = same PDH 3796.83 poke as #53; 23:10 H3800.07 above PDH, 15m accepting = no short. Aside.
 00:14 spot 3817.8 - one-way rally from 3785.4 through PDH/PWH 3796.83 to 3819.9; breakout, no sweep+reclaim. Aside; 3796.83.
 00:40 spot 3810.0 - #55 doorbell: day H 3823.34 (00:30) is a fresh high, not a structural level; 13pt pullback, no sweep+reclaim. Aside; 3796.83.
-01:10 spot 3785.0 - #57: PDH 3796.83 breakout failed (00:45 15m C3793.8) but short stop past 3823.3 wick ~40pt > 29.92 band; day L 3785 no reclaim. Aside.
+01:10 spot 3785.0 - #56+#57 same PWH/PDH 3796.83 failed breakout; short stop past 3823.34 wick ~40pt > 29.92 band. Aside; 3796.83.
 ```
 
 ---
