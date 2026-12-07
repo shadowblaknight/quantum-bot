@@ -93,7 +93,7 @@ ACCOUNT:          >>> FRESH $100,000. ACCOUNT #2. HIS WORDS 3 Dec: "this is
                   10:15 when a +2.39R open was given back to a full stop.
                   THE EXIT RULE exists because of that. Read it before you
                   manage anything.
-LAST_RUN_UTC:     2026-12-07 20:14 (hourly/heartbeat, blind, TV daily quota exhausted) / 19:14 (hourly, blind) / 19:00 (#77 blind, quota still exhausted) / 18:22 (#76 also blind) / 18:20 (#75 tripwire, DATA FAILURE - TV quota exhausted, blind)
+LAST_RUN_UTC:     2026-12-07 21:14 (hourly, blind, TV quota still exhausted) / 20:14 (hourly/heartbeat, blind) / 19:14 (hourly, blind) / 19:00 (#77 blind, quota still exhausted) / 18:22 (#76 also blind) / 18:20 (#75 tripwire, DATA FAILURE - TV quota exhausted, blind)
                   prev 18:16 (#74 tripwire, aside). prev 18:14 (hourly, aside). TV QUOTA <10% LEFT at 17:50 - later runs may go blind.
 SPOT_AT_LAST_RUN: 3754.5 (18:16). #74 'Asia L 3753.15' poke 18:10 L3751.29 C3754.49: level already broken/accepted all day, day L 3747.50 intact. Prior 18:14: 18:05 L3751.06, 18:10 L3751.29 still above day L 3747.50; no new sweep. Prior 18:10: 3753.4. 17:50-18:05 lows 3750.11-3751.06 held ABOVE day L 3747.50 = no new sweep; 17:30 reclaim 40m old, two-sided veto stands. Prior 17:50: 3754.5. 15m 17:30 O3748.67 L3747.50 C3753.28 reclaimed day L 3750.72 after 15m 17:15
                   C3749.68 accepted below; 17:45 C3754.26. Long = stop ~7.6pt (<13.34, capped 3R ~$5.7k), day H Asia
@@ -1444,7 +1444,6 @@ which the next run reads anyway. **Do not re-derive the day's levels into prose
 every hour.**
 
 ```
-11:14 spot 3768.5 - hourly: 10:30 broke 3771.84 to 3766.49, no close back above = acceptance; mid-range. Aside; 3753.15/3797.82.
 11:40 spot 3774.3 - #64 = QB FLIP UP 11:35 (broke 3772.7), not a sweep; base 3766.5-3775.5 mid-range. Aside; 3753.15/3797.82.
 12:14 spot 3759.9 - hourly: London L 3766.49 lost, accepted below; 12:00 L3754.69 short of day L. Aside; 3753.15.
 13:14 spot 3763.2 - hourly: 3754-3767 chop under lost London L; 13:00 L3754.28 short of day L, no sweep. Aside; 3753.15/3766.49.
@@ -1468,6 +1467,7 @@ every hour.**
 19:00 spot n/a - #77 QB FLIP DOWN doorbell (flip, not sweep); TV daily quota still exhausted, blind, no retry. Flat. Aside; cached 3747.50.
 19:14 spot n/a - hourly BLIND: TV daily quota exhausted (TOOL_QUOTA_EXCEEDED), no retry; data not market. Flat, aside; cached 3747.50.
 20:14 spot n/a - hourly BLIND: TV daily quota still exhausted, no retry; data not market. Flat, aside; cached 3747.50.
+21:14 spot n/a - hourly BLIND: TV quota still exhausted (5th run), no retry; data not market. Flat, aside; cached 3747.50.
 ```
 
 ---
