@@ -93,9 +93,9 @@ ACCOUNT:          >>> FRESH $100,000. ACCOUNT #2. HIS WORDS 3 Dec: "this is
                   10:15 when a +2.39R open was given back to a full stop.
                   THE EXIT RULE exists because of that. Read it before you
                   manage anything.
-LAST_RUN_UTC:     2026-12-07 06:10 (tripwire #60, aside)
-                  prev 05:14 (hourly, aside)
-SPOT_AT_LAST_RUN: 3770.0 (06:10 forming). 05:40-06:00 wicked day/Asia L 3754.56 to 3753.15 (05:50), every close back above; 06:00 C3760.17, 06:05 C3769.76 impulse.
+LAST_RUN_UTC:     2026-12-07 06:14 (hourly, aside)
+                  prev 06:10 (tripwire #60, aside)
+SPOT_AT_LAST_RUN: 3771.5 (06:10 forming, H3771.55 at box top 3772). 05:40-06:00 wicked day/Asia L 3754.56 to 3753.15 (05:50), every close back above; 06:00 C3760.17, 06:05 C3769.76 impulse.
                   Day 12-07: H 3823.34 (00:30), L 3753.15 (05:50). Long stop ~17.9 fit band, but 1h lower highs since failed PWH + 06-08 window -0.36R base = aside.
                   Overhead: box top 3772.0, 3781.2 (03:00 LH), PDH/PWH 3796.83. tf.py not run (raw bars not saved to disk).
 DATA_CACHE:       FTMO 2026-12-07: ADR14 (weekdays) 119.69, MAX_STOP 29.92 (25%).
@@ -1425,7 +1425,6 @@ which the next run reads anyway. **Do not re-derive the day's levels into prose
 every hour.**
 
 ```
-16:30 spot 3753.1 - #47 Asia H 3754.54 swept 16:20 (3760.6), 16:25 C3752.8 back in; but 15m 16:00 closed above + 1h bull impulse = HTF up. Aside.
 16:36 spot ~3750.1 (cached) - #48 = same Asia H 3754.54 sweep as #47; day 115% ADR ROOM veto + PDL taken; no TV pull. Flat 0/0. Aside.
 17:14 spot n/a (cached) - hourly: day 3630.7-3760.6 = 115% ADR ROOM veto + PDL taken = two-sided until 23:00; no TV pull. Flat 0/0. Aside.
 17:45 spot 3760.7 - #49 = QB FLIP DOWN off NY H 3773.3 (17:35 C3760.35), not a sweep; PDH 3778.11 untaken; 126% ADR room veto. Aside.
@@ -1449,6 +1448,7 @@ Sun 23:12 spot 3799.2 - #54 = same PDH 3796.83 poke as #53; 23:10 H3800.07 above
 04:14 spot 3767.5 - hourly: 03:35-04:10 boxed 3763.5-3772.0 mid-range; no structural level touched. Aside; 3754.56/3796.83.
 05:14 spot 3765.3 - hourly: 03:35-05:10 still boxed 3762.2-3772.0 mid-range; no structural level touched. Aside; 3754.56/3796.83.
 06:10 spot 3770.0 - #60 Asia L 3754.56 swept 05:50 (3753.15), 06:00-06:05 reclaim; long vs 1h lower highs in 06-08 window. Aside; 3772/3781.2.
+06:14 spot 3771.5 - same #60 long now a 17pt chase into box top 3772, stop ~19.5, 3R 3830 > day H 3823; 1h LH. Aside; 3772/3781.2.
 ```
 
 ---
