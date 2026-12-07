@@ -93,7 +93,7 @@ ACCOUNT:          >>> FRESH $100,000. ACCOUNT #2. HIS WORDS 3 Dec: "this is
                   10:15 when a +2.39R open was given back to a full stop.
                   THE EXIT RULE exists because of that. Read it before you
                   manage anything.
-LAST_RUN_UTC:     2026-12-07 08:55 (tripwire #61, aside)
+LAST_RUN_UTC:     2026-12-07 08:55 (tripwires #61+#62, aside)
                   prev 08:14 (hourly, aside)
 SPOT_AT_LAST_RUN: 3792.2 (08:55 forming). #61 'PWH 3796.83 sweep': 08:45 5m CLOSED ABOVE (H3797.57 C3797.20),
                   08:50 H3797.83 C3792.25 back below; 15m 08:45 still forming at read. 3796.83 was already taken
@@ -1426,7 +1426,6 @@ which the next run reads anyway. **Do not re-derive the day's levels into prose
 every hour.**
 
 ```
-18:14 spot ~3760.7 (cached) - hourly: day >=126% ADR ROOM veto + PDL taken = two-sided until 23:00; no TV pull. Flat 0/0. Aside.
 18:50 spot ~3765.9 (cached) - #50 = QB FLIP UP payload (broke 3763.19), not a sweep; day >=126% ADR ROOM veto + PDL taken; no TV pull. Flat 0/0. Aside.
 19:14 spot 3785.2 - PDH 3778.11 broken 19:05 C3782.6, no reclaim = breakout not sweep; PDL+PDH both taken, 138% ADR room veto. Aside.
 19:37 spot 3777.6 - #51 PDH swept 3789.5, 19:30 C3777.47 back below = long premise dead; EXITED 3777.59 -$1,036. LOSERS 1, shut till 23:00.
@@ -1450,6 +1449,7 @@ Sun 23:12 spot 3799.2 - #54 = same PDH 3796.83 poke as #53; 23:10 H3800.07 above
 07:14 spot 3765.8 - hourly: boxed 3761.5-3773.5 mid-range since 06:10; #60 reclaim >60m stale, no new sweep. Aside; 3753.15/3781.2.
 08:14 spot 3788.8 - 08:00-08:10 impulse up through box top 3773.5 & LH 3781.2 = breakout, no sweep+reclaim; long = chase. Aside; 3796.83.
 08:55 spot 3792.2 - #61 PWH 3796.83 poke 1pt, 08:45 5m closed above; level already taken 00:00 (day H 3823), 1h bull; 3R capped $5.1k. Aside; 3797.83.
+08:56 spot 3792.1 - #62 = same 3796.83 poke as #61; lows rising 3785-3791 under it, 08:45 closed above = no rejection. Aside; 3796.83.
 ```
 
 ---
