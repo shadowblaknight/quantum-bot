@@ -93,10 +93,10 @@ ACCOUNT:          >>> FRESH $100,000. ACCOUNT #2. HIS WORDS 3 Dec: "this is
                   10:15 when a +2.39R open was given back to a full stop.
                   THE EXIT RULE exists because of that. Read it before you
                   manage anything.
-LAST_RUN_UTC:     2026-12-07 00:40 (tripwire #55, aside: no structural sweep)
-                  prev 00:14 (hourly, aside: PDH breakout, no sweep)
-SPOT_AT_LAST_RUN: 3810.02 (00:40 forming). Day 12-07: O 3785.67, L 3785.42 (23:00),
-                  H 3823.34 (00:30), pulling back. PDH/PWH 3796.83 broken and ACCEPTED - breakout.
+LAST_RUN_UTC:     2026-12-07 01:10 (tripwire #57, aside: PDH failed-breakout short, stop 40pt > 29.92)
+                  prev 00:40 (tripwire #55, aside)
+SPOT_AT_LAST_RUN: 3785.03 (01:10 forming). Day 12-07: H 3823.34 (00:30), L 3785.01 (01:10).
+                  PDH/PWH 3796.83 breakout FAILED: 00:45 15m C3793.80 back below, now at day open/low.
 DATA_CACHE:       FTMO 2026-12-07: ADR14 (weekdays) 119.69, MAX_STOP 29.92 (25%).
                   PDH 3796.83 (=prior week H, Fri 21:55) / PDL 3630.72 (Fri 08:00).
                   Calendar Mon 7 Dec USD high-impact: NONE.
@@ -1424,7 +1424,6 @@ which the next run reads anyway. **Do not re-derive the day's levels into prose
 every hour.**
 
 ```
-13:31 spot n/a - tripwire #44 doorbell (PDL reclaim, ~7.9pt stop<band): day >=110% ADR = ROOM veto; NFP bar; no TV pull. Flat 0/0. Aside.
 13:42 spot 3713.4 - NFP +66 spike to 3713.7 mid-range (<day H 3754.5, PDH 3778.1), no structural sweep; 1st 15m unclosed; 110% ADR. Aside.
 13:57 spot 3712.5 - NFP 15m C3710.1: L3638.1 held PDL 3637.8, H3713.7 far below Asia H 3754.5; neither sweep nor acceptance, mid-range, 110% ADR. Aside.
 14:14 spot n/a - hourly: day >=110% ADR = ROOM veto until 23:00 roll; no TV pull, quota kept. Flat 0/0. Aside.
@@ -1448,6 +1447,7 @@ Sun 23:10 spot 3799.2 - #53 PWH 3796.83 'sweep' 23:05 C3795.83 but 23:10 trades 
 Sun 23:12 spot 3799.2 - #54 = same PDH 3796.83 poke as #53; 23:10 H3800.07 above PDH, 15m accepting = no short. Aside.
 00:14 spot 3817.8 - one-way rally from 3785.4 through PDH/PWH 3796.83 to 3819.9; breakout, no sweep+reclaim. Aside; 3796.83.
 00:40 spot 3810.0 - #55 doorbell: day H 3823.34 (00:30) is a fresh high, not a structural level; 13pt pullback, no sweep+reclaim. Aside; 3796.83.
+01:10 spot 3785.0 - #57: PDH 3796.83 breakout failed (00:45 15m C3793.8) but short stop past 3823.3 wick ~40pt > 29.92 band; day L 3785 no reclaim. Aside.
 ```
 
 ---
