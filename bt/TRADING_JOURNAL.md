@@ -93,12 +93,12 @@ ACCOUNT:          >>> FRESH $100,000. ACCOUNT #2. HIS WORDS 3 Dec: "this is
                   10:15 when a +2.39R open was given back to a full stop.
                   THE EXIT RULE exists because of that. Read it before you
                   manage anything.
-LAST_RUN_UTC:     2026-12-07 07:14 (hourly, aside)
-                  prev 06:14 (hourly, aside)
-SPOT_AT_LAST_RUN: 3765.8 (07:10 forming). 06:10-07:10 boxed 3761.5-3773.5 mid-range; 06:15 H3773.50 poked box top 3772, no follow.
-                  #60 Asia-L sweep (05:50 L3753.15, reclaim 05:55-06:00) now >60m old = stale.
-                  Day 12-07: H 3823.34 (00:30), L 3753.15 (05:50) = 70.2pt, 59% ADR.
-                  Overhead: 3773.5/3781.2 (03:00 LH), PDH/PWH 3796.83. Below: 3753.15 day L. tf.py not run (raw bars not saved).
+LAST_RUN_UTC:     2026-12-07 08:14 (hourly, aside)
+                  prev 07:14 (hourly, aside)
+SPOT_AT_LAST_RUN: 3788.8 (08:10 forming, H3789.62). 08:00-08:10 impulse up out of the 3761.5-3773.5 box,
+                  through 03:00 LH 3781.2 = BREAKOUT, not a sweep. Next overhead PDH/PWH 3796.83, then day H 3823.34.
+                  Day 12-07: H 3823.34 (00:30), L 3753.15 (05:50) = 70.2pt, 59% ADR. #60 Asia-L sweep long long stale.
+                  tf.py not run (raw bars not saved to disk; read from 5m columns, 08:10 = t1796631000 checked).
 DATA_CACHE:       FTMO 2026-12-07: ADR14 (weekdays) 119.69, MAX_STOP 29.92 (25%).
                   PDH 3796.83 (=prior week H, Fri 21:55) / PDL 3630.72 (Fri 08:00).
                   Calendar Mon 7 Dec USD high-impact: NONE.
@@ -1426,7 +1426,6 @@ which the next run reads anyway. **Do not re-derive the day's levels into prose
 every hour.**
 
 ```
-17:14 spot n/a (cached) - hourly: day 3630.7-3760.6 = 115% ADR ROOM veto + PDL taken = two-sided until 23:00; no TV pull. Flat 0/0. Aside.
 17:45 spot 3760.7 - #49 = QB FLIP DOWN off NY H 3773.3 (17:35 C3760.35), not a sweep; PDH 3778.11 untaken; 126% ADR room veto. Aside.
 18:14 spot ~3760.7 (cached) - hourly: day >=126% ADR ROOM veto + PDL taken = two-sided until 23:00; no TV pull. Flat 0/0. Aside.
 18:50 spot ~3765.9 (cached) - #50 = QB FLIP UP payload (broke 3763.19), not a sweep; day >=126% ADR ROOM veto + PDL taken; no TV pull. Flat 0/0. Aside.
@@ -1450,6 +1449,7 @@ Sun 23:12 spot 3799.2 - #54 = same PDH 3796.83 poke as #53; 23:10 H3800.07 above
 06:10 spot 3770.0 - #60 Asia L 3754.56 swept 05:50 (3753.15), 06:00-06:05 reclaim; long vs 1h lower highs in 06-08 window. Aside; 3772/3781.2.
 06:14 spot 3771.5 - same #60 long now a 17pt chase into box top 3772, stop ~19.5, 3R 3830 > day H 3823; 1h LH. Aside; 3772/3781.2.
 07:14 spot 3765.8 - hourly: boxed 3761.5-3773.5 mid-range since 06:10; #60 reclaim >60m stale, no new sweep. Aside; 3753.15/3781.2.
+08:14 spot 3788.8 - 08:00-08:10 impulse up through box top 3773.5 & LH 3781.2 = breakout, no sweep+reclaim; long = chase. Aside; 3796.83.
 ```
 
 ---
