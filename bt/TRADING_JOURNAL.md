@@ -93,10 +93,10 @@ ACCOUNT:          >>> FRESH $100,000. ACCOUNT #2. HIS WORDS 3 Dec: "this is
                   10:15 when a +2.39R open was given back to a full stop.
                   THE EXIT RULE exists because of that. Read it before you
                   manage anything.
-LAST_RUN_UTC:     2026-12-07 02:15 (hourly, aside: 01:50 low 3754.56 bounce, own-day low not structural)
-                  prev 01:14 (hourly, aside)
-SPOT_AT_LAST_RUN: 3771.99 (02:10 forming). Day 12-07: H 3823.34 (00:30), L 3754.56 (01:50).
-                  Day range 68.8 = 57% ADR. 01:00 1h O3788.3 C3766.9 bearish; bounce to 3777. Sun open/low 3785.4 broken by a 31pt 5m flush.
+LAST_RUN_UTC:     2026-12-07 03:05 (#58 tripwire = QB FLIP UP broke 3774.4, not a sweep; aside)
+                  prev 02:15 (hourly, aside)
+SPOT_AT_LAST_RUN: 3777.9 (03:05 forming; 03:00 H3781.21 C3778.59). Day 12-07: H 3823.34 (00:30), L 3754.56 (01:50).
+                  Day range 68.8 = 57% ADR. 02:00-03:00 grind up 3766->3781 off 3754.56; next real level PDH/PWH 3796.83. 01:00 1h O3788.3 C3766.9 bearish; bounce to 3777. Sun open/low 3785.4 broken by a 31pt 5m flush.
                   PDH/PWH 3796.83 breakout FAILED: 00:45 15m C3793.80 back below, now at day open/low.
 DATA_CACHE:       FTMO 2026-12-07: ADR14 (weekdays) 119.69, MAX_STOP 29.92 (25%).
                   PDH 3796.83 (=prior week H, Fri 21:55) / PDL 3630.72 (Fri 08:00).
@@ -1425,7 +1425,6 @@ which the next run reads anyway. **Do not re-derive the day's levels into prose
 every hour.**
 
 ```
-14:14 spot n/a - hourly: day >=110% ADR = ROOM veto until 23:00 roll; no TV pull, quota kept. Flat 0/0. Aside.
 14:33 spot 3725.6 - NY open: LIVE_WATCH trig B printed (14:20 L3706.96, 14:25 C3716.41) but market now 3725.6 = 27pt stop to 3698.7 >26.82 fresh fail; trig A (5m C>3731.38+hold) not hit; no structural NY sweep; UMich 15:00. Flat 0/0. Aside.
 15:14 spot 3723.0 - no structural sweep; chop box 3717-3735, 15m rising lows broke (15:00 L3717.3); 3721 limit void (pre-set). Aside; NY H 3735.55.
 15:25 spot ~3712.6 - issue #45 = QB FLIP DOWN payload (broke NY box L 3717.3), not a sweep; flat so moot; 110% ADR room veto; no TV pull. Aside.
@@ -1449,6 +1448,7 @@ Sun 23:12 spot 3799.2 - #54 = same PDH 3796.83 poke as #53; 23:10 H3800.07 above
 01:10 spot 3785.0 - #56+#57 same PWH/PDH 3796.83 failed breakout; short stop past 3823.34 wick ~40pt > 29.92 band. Aside; 3796.83.
 01:14 spot 3761.2 - 01:10 forming 31pt flush through day open 3785.4 to 3757.1, no reclaim; short = chase, stop >29.92. Aside; 3796.83.
 02:15 spot 3772.0 - 01:50 L3754.56 undercut 01:10 low, 01:45 C back above; own-day low not structural, 1h bear after failed PWH. Aside; 3796.83.
+03:05 spot 3777.9 - #58 = QB FLIP UP (03:00 C3778.59 broke 3774.4), not a sweep; 3754.56 own-day low, reclaim >60m old. Aside; 3796.83.
 ```
 
 ---
