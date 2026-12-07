@@ -93,11 +93,11 @@ ACCOUNT:          >>> FRESH $100,000. ACCOUNT #2. HIS WORDS 3 Dec: "this is
                   10:15 when a +2.39R open was given back to a full stop.
                   THE EXIT RULE exists because of that. Read it before you
                   manage anything.
-LAST_RUN_UTC:     2026-12-07 12:14 (hourly, aside)
-                  prev 11:40 (#64 doorbell, aside)
-SPOT_AT_LAST_RUN: 3759.9 (12:10 forming). One 5m x600 pull. 11:45-12:00 closed below London L 3766.49
-                  (acceptance, no reclaim); 12:00 L 3754.69 did NOT take day L 3753.15. Day 12-07: H 3823.34
-                  (00:30), L 3753.15 (05:50) = 70.2pt, 59% ADR. London H 3797.82 / L 3766.49.
+LAST_RUN_UTC:     2026-12-07 13:14 (hourly, aside)
+                  prev 12:14 (hourly, aside)
+SPOT_AT_LAST_RUN: 3763.2 (13:10 forming). One 5m x600 pull. 12:00-13:10 chop 3754.28-3766.99 under lost
+                  London L 3766.49; 13:00 L 3754.28 did NOT take day L 3753.15. Day 12-07: H 3823.34
+                  (00:30), L 3753.15 (05:50) = 70.2pt, 59% ADR. London H 3797.82 / L 3754.28.
 DATA_CACHE:       FTMO 2026-12-07: ADR14 (weekdays) 119.69, MAX_STOP 29.92 (25%).
                   PDH 3796.83 (=prior week H, Fri 21:55) / PDL 3630.72 (Fri 08:00).
                   Calendar Mon 7 Dec USD high-impact: NONE.
@@ -1425,8 +1425,6 @@ which the next run reads anyway. **Do not re-derive the day's levels into prose
 every hour.**
 
 ```
-Sun 6 Dec 22:08 spot n/a - week-open watch fired PRE-OPEN: gold reopens 23:00 UTC. Market closed, no data pull, flat. Exit.
-Sun 23:10 spot 3799.2 - #53 PWH 3796.83 'sweep' 23:05 C3795.83 but 23:10 trades 3800.07 above = acceptance, short stop <4pt. Aside.
 Sun 23:12 spot 3799.2 - #54 = same PDH 3796.83 poke as #53; 23:10 H3800.07 above PDH, 15m accepting = no short. Aside.
 00:14 spot 3817.8 - one-way rally from 3785.4 through PDH/PWH 3796.83 to 3819.9; breakout, no sweep+reclaim. Aside; 3796.83.
 00:40 spot 3810.0 - #55 doorbell: day H 3823.34 (00:30) is a fresh high, not a structural level; 13pt pullback, no sweep+reclaim. Aside; 3796.83.
@@ -1450,6 +1448,7 @@ Sun 23:12 spot 3799.2 - #54 = same PDH 3796.83 poke as #53; 23:10 H3800.07 above
 11:14 spot 3768.5 - hourly: 10:30 broke 3771.84 to 3766.49, no close back above = acceptance; mid-range. Aside; 3753.15/3797.82.
 11:40 spot 3774.3 - #64 = QB FLIP UP 11:35 (broke 3772.7), not a sweep; base 3766.5-3775.5 mid-range. Aside; 3753.15/3797.82.
 12:14 spot 3759.9 - hourly: London L 3766.49 lost, accepted below; 12:00 L3754.69 short of day L. Aside; 3753.15.
+13:14 spot 3763.2 - hourly: 3754-3767 chop under lost London L; 13:00 L3754.28 short of day L, no sweep. Aside; 3753.15/3766.49.
 ```
 
 ---
