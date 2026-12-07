@@ -93,9 +93,10 @@ ACCOUNT:          >>> FRESH $100,000. ACCOUNT #2. HIS WORDS 3 Dec: "this is
                   10:15 when a +2.39R open was given back to a full stop.
                   THE EXIT RULE exists because of that. Read it before you
                   manage anything.
-LAST_RUN_UTC:     2026-12-07 14:14 (hourly, aside)
-                  prev 14:10 (tripwire #68, aside)
-SPOT_AT_LAST_RUN: 3752.8 (14:10 forming L3752.60, day L 3750.72 not retaken). Prior 14:10: 3754.3. 13:50 5m fell 3769.7->3758.6, flip UP fully given back;
+LAST_RUN_UTC:     2026-12-07 14:20 (tripwire #69, aside)
+                  prev 14:14 (hourly, aside)
+SPOT_AT_LAST_RUN: 3759.1 (14:20). 14:15 L3751.53 C3759.14 = higher low, day L 3750.72 NOT retaken;
+                  15m 14:00 C3751.87 closed BELOW Asia L 3753.15 = acceptance, 15m vetoes. Prior 14:14: 3752.8. 13:50 5m fell 3769.7->3758.6, flip UP fully given back;
                   15m 13:45 C3757.71, 14:05 L3752.06 pressing day L 3750.72, no new sweep.
                   Prior 13:50: 3769.3. Sweep 13:30 L3750.72 (day L), reclaim 13:35 C3757.54,
                   15m 13:30 C3762.06 held; 13:45 C3769.37 broke 1h LH 3765.7 + London L 3766.49.
@@ -1431,7 +1432,6 @@ which the next run reads anyway. **Do not re-derive the day's levels into prose
 every hour.**
 
 ```
-02:15 spot 3772.0 - 01:50 L3754.56 undercut 01:10 low, 01:45 C back above; own-day low not structural, 1h bear after failed PWH. Aside; 3796.83.
 03:05 spot 3777.9 - #58 = QB FLIP UP (03:00 C3778.59 broke 3774.4), not a sweep; 3754.56 own-day low, reclaim >60m old. Aside; 3796.83.
 03:14 spot 3770.2 - 03:00 push to 3781.2 faded back to 3770; mid-range, no structural sweep+reclaim. Aside; 3796.83.
 03:42 spot 3768.5 - #59 doorbell: 03:20 lower high 3778.8 fading mid-range 3766-3781; no structural level swept. Aside; 3754.56/3796.83.
@@ -1455,6 +1455,7 @@ every hour.**
 13:50 spot 3769.3 - #67 flip UP after day-L sweep; long = 12pt chase, 3R past day H thru PWH, H Asia/L NY two-sided. Aside; 3750.72/3796.83.
 14:10 spot 3754.3 - #68 13:35 reclaim given back (13:50 -11pt), 14:05 L3752 short of 3750.72; H Asia/L NY two-sided. Aside; 3750.72.
 14:14 spot 3752.8 - hourly: 14:10 L3752.6 grinding at day L, no new sweep/reclaim; 13:35 reclaim stale & given back, two-sided. Aside; 3750.72.
+14:20 spot 3759.1 - #69 14:15 L3751.53 C3759.14 'Asia L' poke, but 15m 14:00 closed below 3753.15; day L untouched, two-sided. Aside; 3750.72.
 ```
 
 ---
