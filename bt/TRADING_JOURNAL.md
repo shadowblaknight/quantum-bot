@@ -93,9 +93,9 @@ ACCOUNT:          >>> FRESH $100,000. ACCOUNT #2. HIS WORDS 3 Dec: "this is
                   10:15 when a +2.39R open was given back to a full stop.
                   THE EXIT RULE exists because of that. Read it before you
                   manage anything.
-LAST_RUN_UTC:     2026-12-07 04:14 (hourly, aside)
-                  prev 03:42 (#59 tripwire, aside)
-SPOT_AT_LAST_RUN: 3767.5 (04:10 forming; 03:35-04:10 boxed 3763.52-3771.99, 03:50 L3763.52 above day L). Day 12-07: H 3823.34 (00:30), L 3754.56 (01:50).
+LAST_RUN_UTC:     2026-12-07 05:14 (hourly, aside)
+                  prev 04:14 (hourly, aside)
+SPOT_AT_LAST_RUN: 3765.3 (05:10 forming; 03:35-05:10 boxed 3762.17-3771.99, 04:45 L3762.17 above day L). Day 12-07: H 3823.34 (00:30), L 3754.56 (01:50).
                   Day range 68.8 = 57% ADR. Mid-range drift since 02:00 between 3754.56 and 3781.2; next real levels PDH/PWH 3796.83 above, day L 3754.56 below.
                   01:00 1h bearish after failed PWH breakout (00:45 15m C3793.80 back below). tf.py not run (raw bars not saved to disk).
 DATA_CACHE:       FTMO 2026-12-07: ADR14 (weekdays) 119.69, MAX_STOP 29.92 (25%).
@@ -1425,7 +1425,6 @@ which the next run reads anyway. **Do not re-derive the day's levels into prose
 every hour.**
 
 ```
-16:10 spot ~3754 - issue #46 doorbell (Asia H 3754.54 short): day 3630.7-3755 = 110% ADR ROOM veto, PDL also taken = two-sided. Aside.
 16:14 spot ~3754 (cached) - hourly: day 3630.7-3755 >=110% ADR ROOM veto + PDL taken = two-sided; no TV pull. Flat 0/0. Aside.
 16:30 spot 3753.1 - #47 Asia H 3754.54 swept 16:20 (3760.6), 16:25 C3752.8 back in; but 15m 16:00 closed above + 1h bull impulse = HTF up. Aside.
 16:36 spot ~3750.1 (cached) - #48 = same Asia H 3754.54 sweep as #47; day 115% ADR ROOM veto + PDL taken; no TV pull. Flat 0/0. Aside.
@@ -1449,6 +1448,7 @@ Sun 23:12 spot 3799.2 - #54 = same PDH 3796.83 poke as #53; 23:10 H3800.07 above
 03:14 spot 3770.2 - 03:00 push to 3781.2 faded back to 3770; mid-range, no structural sweep+reclaim. Aside; 3796.83.
 03:42 spot 3768.5 - #59 doorbell: 03:20 lower high 3778.8 fading mid-range 3766-3781; no structural level swept. Aside; 3754.56/3796.83.
 04:14 spot 3767.5 - hourly: 03:35-04:10 boxed 3763.5-3772.0 mid-range; no structural level touched. Aside; 3754.56/3796.83.
+05:14 spot 3765.3 - hourly: 03:35-05:10 still boxed 3762.2-3772.0 mid-range; no structural level touched. Aside; 3754.56/3796.83.
 ```
 
 ---
