@@ -93,9 +93,10 @@ ACCOUNT:          >>> FRESH $100,000. ACCOUNT #2. HIS WORDS 3 Dec: "this is
                   10:15 when a +2.39R open was given back to a full stop.
                   THE EXIT RULE exists because of that. Read it before you
                   manage anything.
-LAST_RUN_UTC:     2026-12-07 13:14 (hourly, aside)
-                  prev 12:14 (hourly, aside)
-SPOT_AT_LAST_RUN: 3763.2 (13:10 forming). One 5m x600 pull. 12:00-13:10 chop 3754.28-3766.99 under lost
+LAST_RUN_UTC:     2026-12-07 13:35 (tripwire #65, aside)
+                  prev 13:14 (hourly, aside)
+SPOT_AT_LAST_RUN: 3752.5 (13:35 forming). 13:30 swept day L to 3750.72, C3753.66 (+0.5), 13:35 back below = no reclaim.
+                  Prior: 12:00-13:10 chop 3754.28-3766.99 under lost
                   London L 3766.49; 13:00 L 3754.28 did NOT take day L 3753.15. Day 12-07: H 3823.34
                   (00:30), L 3753.15 (05:50) = 70.2pt, 59% ADR. London H 3797.82 / L 3754.28.
 DATA_CACHE:       FTMO 2026-12-07: ADR14 (weekdays) 119.69, MAX_STOP 29.92 (25%).
@@ -1425,7 +1426,6 @@ which the next run reads anyway. **Do not re-derive the day's levels into prose
 every hour.**
 
 ```
-Sun 23:12 spot 3799.2 - #54 = same PDH 3796.83 poke as #53; 23:10 H3800.07 above PDH, 15m accepting = no short. Aside.
 00:14 spot 3817.8 - one-way rally from 3785.4 through PDH/PWH 3796.83 to 3819.9; breakout, no sweep+reclaim. Aside; 3796.83.
 00:40 spot 3810.0 - #55 doorbell: day H 3823.34 (00:30) is a fresh high, not a structural level; 13pt pullback, no sweep+reclaim. Aside; 3796.83.
 01:10 spot 3785.0 - #56+#57 same PWH/PDH 3796.83 failed breakout; short stop past 3823.34 wick ~40pt > 29.92 band. Aside; 3796.83.
@@ -1449,6 +1449,7 @@ Sun 23:12 spot 3799.2 - #54 = same PDH 3796.83 poke as #53; 23:10 H3800.07 above
 11:40 spot 3774.3 - #64 = QB FLIP UP 11:35 (broke 3772.7), not a sweep; base 3766.5-3775.5 mid-range. Aside; 3753.15/3797.82.
 12:14 spot 3759.9 - hourly: London L 3766.49 lost, accepted below; 12:00 L3754.69 short of day L. Aside; 3753.15.
 13:14 spot 3763.2 - hourly: 3754-3767 chop under lost London L; 13:00 L3754.28 short of day L, no sweep. Aside; 3753.15/3766.49.
+13:35 spot 3752.5 - #65 day L 3753.15 swept 13:30 (3750.72) C+0.5; 13:35 forming back below, 15m not reclaimed. Aside; 3753.15.
 ```
 
 ---
