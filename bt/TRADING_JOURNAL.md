@@ -93,10 +93,10 @@ ACCOUNT:          >>> FRESH $100,000. ACCOUNT #2. HIS WORDS 3 Dec: "this is
                   10:15 when a +2.39R open was given back to a full stop.
                   THE EXIT RULE exists because of that. Read it before you
                   manage anything.
-LAST_RUN_UTC:     2026-12-06 23:15 (week-open watch: BLIND, twelvedata host blocked by proxy)
-                  prev 23:12 (tripwire #54; #53 at 23:10 same read)
-SPOT_AT_LAST_RUN: 3799.18 (23:10 forming, H 3800.07). Week opened 3785.67 (gap -9 vs Fri
-                  3794.59), rallied straight through PDH/prior-week H 3796.83.
+LAST_RUN_UTC:     2026-12-07 00:14 (hourly, aside: PDH breakout, no sweep)
+                  prev 6 Dec 23:15 (week-open watch BLIND)
+SPOT_AT_LAST_RUN: 3817.79 (00:10 forming). Day 12-07: O 3785.67, L 3785.42 (23:00),
+                  H 3819.86 (00:05). PDH/PWH 3796.83 broken and ACCEPTED - breakout.
 DATA_CACHE:       FTMO 2026-12-07: ADR14 (weekdays) 119.69, MAX_STOP 29.92 (25%).
                   PDH 3796.83 (=prior week H, Fri 21:55) / PDL 3630.72 (Fri 08:00).
                   Calendar Mon 7 Dec USD high-impact: NONE.
@@ -1424,7 +1424,6 @@ which the next run reads anyway. **Do not re-derive the day's levels into prose
 every hour.**
 
 ```
-13:20 spot 3638.2 - tripwire #42: 13:10 low 3631.12 held above day L 3630.72, no real sweep; 110% ADR room veto. Flat 0/0. Aside.
 13:25 spot n/a - tripwire #43 doorbell (PDL reclaim, ~8.6pt stop<band): day >=110% ADR = ROOM veto; NFP 13:30; no TV pull. Flat 0/0. Aside.
 13:31 spot n/a - tripwire #44 doorbell (PDL reclaim, ~7.9pt stop<band): day >=110% ADR = ROOM veto; NFP bar; no TV pull. Flat 0/0. Aside.
 13:42 spot 3713.4 - NFP +66 spike to 3713.7 mid-range (<day H 3754.5, PDH 3778.1), no structural sweep; 1st 15m unclosed; 110% ADR. Aside.
@@ -1448,6 +1447,7 @@ every hour.**
 Sun 6 Dec 22:08 spot n/a - week-open watch fired PRE-OPEN: gold reopens 23:00 UTC. Market closed, no data pull, flat. Exit.
 Sun 23:10 spot 3799.2 - #53 PWH 3796.83 'sweep' 23:05 C3795.83 but 23:10 trades 3800.07 above = acceptance, short stop <4pt. Aside.
 Sun 23:12 spot 3799.2 - #54 = same PDH 3796.83 poke as #53; 23:10 H3800.07 above PDH, 15m accepting = no short. Aside.
+00:14 spot 3817.8 - one-way rally from 3785.4 through PDH/PWH 3796.83 to 3819.9; breakout, no sweep+reclaim. Aside; 3796.83.
 ```
 
 ---
