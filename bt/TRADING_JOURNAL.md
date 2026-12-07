@@ -93,9 +93,9 @@ ACCOUNT:          >>> FRESH $100,000. ACCOUNT #2. HIS WORDS 3 Dec: "this is
                   10:15 when a +2.39R open was given back to a full stop.
                   THE EXIT RULE exists because of that. Read it before you
                   manage anything.
-LAST_RUN_UTC:     2026-12-07 17:50 (tripwire #72, aside)
-                  prev 17:45 (#71, aside). TV QUOTA <10% LEFT at 17:50 - later runs may go blind.
-SPOT_AT_LAST_RUN: 3754.5 (17:50). 15m 17:30 O3748.67 L3747.50 C3753.28 reclaimed day L 3750.72 after 15m 17:15
+LAST_RUN_UTC:     2026-12-07 18:10 (tripwire #73, aside)
+                  prev 17:50 (#72, aside). TV QUOTA <10% LEFT at 17:50 - later runs may go blind.
+SPOT_AT_LAST_RUN: 3753.4 (18:10). 17:50-18:05 lows 3750.11-3751.06 held ABOVE day L 3747.50 = no new sweep; 17:30 reclaim 40m old, two-sided veto stands. Prior 17:50: 3754.5. 15m 17:30 O3748.67 L3747.50 C3753.28 reclaimed day L 3750.72 after 15m 17:15
                   C3749.68 accepted below; 17:45 C3754.26. Long = stop ~7.6pt (<13.34, capped 3R ~$5.7k), day H Asia
                   00:30 / L NY 17:30 = two-sided veto. Aside. Prior 17:45: 3753.7. Day L 3750.72 BROKEN: 17:25 C3749.68, 17:30 L3747.50 (new day L), 17:35 C3750.38,
                   17:40 C3753.28 back above. 15m 17:15 closed 3749.68 BELOW = acceptance, 3 closes below; vetoed.
@@ -1444,7 +1444,6 @@ which the next run reads anyway. **Do not re-derive the day's levels into prose
 every hour.**
 
 ```
-06:14 spot 3771.5 - same #60 long now a 17pt chase into box top 3772, stop ~19.5, 3R 3830 > day H 3823; 1h LH. Aside; 3772/3781.2.
 07:14 spot 3765.8 - hourly: boxed 3761.5-3773.5 mid-range since 06:10; #60 reclaim >60m stale, no new sweep. Aside; 3753.15/3781.2.
 08:14 spot 3788.8 - 08:00-08:10 impulse up through box top 3773.5 & LH 3781.2 = breakout, no sweep+reclaim; long = chase. Aside; 3796.83.
 08:55 spot 3792.2 - #61 PWH 3796.83 poke 1pt, 08:45 5m closed above; level already taken 00:00 (day H 3823), 1h bull; 3R capped $5.1k. Aside; 3797.83.
@@ -1468,6 +1467,7 @@ every hour.**
 17:14 spot 3761.4 - hourly: 16:00-17:10 boxed 3754.1-3763.9, day L 3750.72 never swept; no sweep+reclaim. Aside; 3750.72.
 17:45 spot 3753.7 - #71 day L 3750.72 broke 17:25 (L3747.50 17:30), 17:40 reclaim; 15m 17:15 closed below=acceptance, two-sided. Aside; 3747.50.
 17:50 spot 3754.5 - #72 15m 17:30 reclaimed day L after 17:15 accepted below; stop 7.6pt caps 3R ~$5.7k; H Asia/L NY two-sided. Aside; 3747.50.
+18:10 spot 3753.4 - #73 17:55/18:00 lows 3750.1 held above day L 3747.50, no new sweep; H Asia/L NY two-sided. Aside; 3747.50.
 ```
 
 ---
