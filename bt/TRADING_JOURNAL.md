@@ -93,7 +93,7 @@ ACCOUNT:          >>> FRESH $100,000. ACCOUNT #2. HIS WORDS 3 Dec: "this is
                   10:15 when a +2.39R open was given back to a full stop.
                   THE EXIT RULE exists because of that. Read it before you
                   manage anything.
-LAST_RUN_UTC:     2026-12-07 23:14 (hourly, first of FTMO 12-08, BLIND - quota NOT reset at roll) / 21:14 (hourly, blind, TV quota still exhausted) / 20:14 (hourly/heartbeat, blind) / 19:14 (hourly, blind) / 19:00 (#77 blind, quota still exhausted) / 18:22 (#76 also blind) / 18:20 (#75 tripwire, DATA FAILURE - TV quota exhausted, blind)
+LAST_RUN_UTC:     2026-12-07 23:40 (#78 tripwire, BLIND - TV quota still exhausted) / 23:14 (hourly, first of FTMO 12-08, BLIND - quota NOT reset at roll) / 21:14 (hourly, blind, TV quota still exhausted) / 20:14 (hourly/heartbeat, blind) / 19:14 (hourly, blind) / 19:00 (#77 blind, quota still exhausted) / 18:22 (#76 also blind) / 18:20 (#75 tripwire, DATA FAILURE - TV quota exhausted, blind)
                   prev 18:16 (#74 tripwire, aside). prev 18:14 (hourly, aside). TV QUOTA <10% LEFT at 17:50 - later runs may go blind.
 SPOT_AT_LAST_RUN: 3754.5 (18:16). #74 'Asia L 3753.15' poke 18:10 L3751.29 C3754.49: level already broken/accepted all day, day L 3747.50 intact. Prior 18:14: 18:05 L3751.06, 18:10 L3751.29 still above day L 3747.50; no new sweep. Prior 18:10: 3753.4. 17:50-18:05 lows 3750.11-3751.06 held ABOVE day L 3747.50 = no new sweep; 17:30 reclaim 40m old, two-sided veto stands. Prior 17:50: 3754.5. 15m 17:30 O3748.67 L3747.50 C3753.28 reclaimed day L 3750.72 after 15m 17:15
                   C3749.68 accepted below; 17:45 C3754.26. Long = stop ~7.6pt (<13.34, capped 3R ~$5.7k), day H Asia
@@ -1445,7 +1445,6 @@ which the next run reads anyway. **Do not re-derive the day's levels into prose
 every hour.**
 
 ```
-12:14 spot 3759.9 - hourly: London L 3766.49 lost, accepted below; 12:00 L3754.69 short of day L. Aside; 3753.15.
 13:14 spot 3763.2 - hourly: 3754-3767 chop under lost London L; 13:00 L3754.28 short of day L, no sweep. Aside; 3753.15/3766.49.
 13:35 spot 3752.5 - #65 day L 3753.15 swept 13:30 (3750.72) C+0.5; 13:35 forming back below, 15m not reclaimed. Aside; 3753.15.
 13:40 spot 3758.6 - #66 13:30 swept day L to 3750.72, 13:35 C3757.54 reclaim; 1h lower highs + failed PWH say down. Aside; 3765.7.
@@ -1469,6 +1468,7 @@ every hour.**
 20:14 spot n/a - hourly BLIND: TV daily quota still exhausted, no retry; data not market. Flat, aside; cached 3747.50.
 21:14 spot n/a - hourly BLIND: TV quota still exhausted (5th run), no retry; data not market. Flat, aside; cached 3747.50.
 23:14 spot n/a - FTMO 12-08 first run BLIND: quota still exhausted after roll, no retry; no 1D/calendar. Flat, aside; cached 12-07 levels.
+23:40 spot n/a - #78 tripwire doorbell BLIND: TV TOOL_QUOTA_EXCEEDED, no retry, no bars to verify; data not market. Flat, aside; cached 12-07 levels.
 ```
 
 ---
