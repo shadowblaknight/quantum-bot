@@ -93,13 +93,12 @@ ACCOUNT:          >>> FRESH $100,000. ACCOUNT #2. HIS WORDS 3 Dec: "this is
                   10:15 when a +2.39R open was given back to a full stop.
                   THE EXIT RULE exists because of that. Read it before you
                   manage anything.
-LAST_RUN_UTC:     2026-12-07 09:42 (tripwire #63, aside)
-                  prev 09:14 (hourly, aside)
-SPOT_AT_LAST_RUN: 3783.8 (09:40 forming). tf.py run. PWH/PDH 3796.83 swept 08:45-08:50 (H3797.82), 08:50 5m
-                  C3792.25 back below, 15m 08:45 C3794.66 (no acceptance). 09:35 C3784.4 broke 5m higher lows.
-                  Short at 3783.8 = 15.5pt stop, but a 14pt chase; W/D bull (PWH broken this week, Fri closed at
-                  highs) vs 5m bear = frames disagree; 3R 3737 sits beyond day L 3753.15 (swept and held 05:50).
-                  Day 12-07: H 3823.34 (00:30), L 3753.15 (05:50) = 70.2pt, 59% ADR. London H 3797.82.
+LAST_RUN_UTC:     2026-12-07 10:14 (hourly, aside)
+                  prev 09:42 (tripwire #63, aside)
+SPOT_AT_LAST_RUN: 3780.6 (10:10 forming). One 5m pull, tf.py run on last 24 bars. After PWH 3796.83 sweep
+                  (08:50 H3797.82, stale) price fell to 09:50 L3771.84 (old box top 3773.5, not structural),
+                  now bouncing 3780. 1h 09:00 bear bar H3795.94 L3771.84 C3776.68. Day 12-07: H 3823.34 (00:30),
+                  L 3753.15 (05:50) = 70.2pt, 59% ADR. London H 3797.82 / L 3771.84.
 DATA_CACHE:       FTMO 2026-12-07: ADR14 (weekdays) 119.69, MAX_STOP 29.92 (25%).
                   PDH 3796.83 (=prior week H, Fri 21:55) / PDL 3630.72 (Fri 08:00).
                   Calendar Mon 7 Dec USD high-impact: NONE.
@@ -1427,7 +1426,6 @@ which the next run reads anyway. **Do not re-derive the day's levels into prose
 every hour.**
 
 ```
-19:37 spot 3777.6 - #51 PDH swept 3789.5, 19:30 C3777.47 back below = long premise dead; EXITED 3777.59 -$1,036. LOSERS 1, shut till 23:00.
 20:14 spot 3785.5 - DESK SHUT (LOSERS_TODAY 1) manage-only, flat; PDH 3778.11 retaken 19:40+, H 3789.3 under day H 3789.5. Aside till 23:00.
 21:10 spot n/a - #52 doorbell after Fri 21:00 close: MARKET CLOSED, desk shut (LOSERS 1), flat into weekend. No TV pull. Aside.
 Sun 6 Dec 22:08 spot n/a - week-open watch fired PRE-OPEN: gold reopens 23:00 UTC. Market closed, no data pull, flat. Exit.
@@ -1451,6 +1449,7 @@ Sun 23:12 spot 3799.2 - #54 = same PDH 3796.83 poke as #53; 23:10 H3800.07 above
 08:56 spot 3792.1 - #62 = same 3796.83 poke as #61; lows rising 3785-3791 under it, 08:45 closed above = no rejection. Aside; 3796.83.
 09:14 spot 3795.2 - hourly: 15m higher lows coiling under PWH 3796.83, 09:05 dip 3788 bought; no sweep+reclaim, short stop ~4pt. Aside; 3797.82.
 09:42 spot 3783.8 - #63 PWH 3796.83 swept 08:50 C3792.25, 09:35 5m flip down; W/D bull vs 5m, 14pt chase, 3R past day L. Aside; 3797.82.
+10:14 spot 3780.6 - hourly: PWH fade ran to 09:50 L3771.84 (non-structural), bouncing mid-range; no sweep+reclaim <60m. Aside; 3753.15/3797.82.
 ```
 
 ---
