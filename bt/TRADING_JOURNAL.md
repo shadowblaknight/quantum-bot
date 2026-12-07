@@ -93,9 +93,10 @@ ACCOUNT:          >>> FRESH $100,000. ACCOUNT #2. HIS WORDS 3 Dec: "this is
                   10:15 when a +2.39R open was given back to a full stop.
                   THE EXIT RULE exists because of that. Read it before you
                   manage anything.
-LAST_RUN_UTC:     2026-12-07 16:14 (hourly, aside)
-                  prev 15:46 (tripwire #70, aside)
-SPOT_AT_LAST_RUN: 3756.8 (16:14). 1h 15:00 C3757.18 gave back the whole 14:00 up leg (O3757.65);
+LAST_RUN_UTC:     2026-12-07 17:14 (hourly, aside)
+                  prev 16:14 (hourly, aside)
+SPOT_AT_LAST_RUN: 3761.4 (17:14). 16:00-17:10 boxed 3754.09-3763.9, 5m lows never below 3754.08;
+                  day L 3750.72 NOT swept. No sweep+reclaim. Prior 16:14: 3756.8. 1h 15:00 C3757.18 gave back the whole 14:00 up leg (O3757.65);
                   15:55-16:10 lows 3754.09-3756.66 drifting toward day L 3750.72, NOT swept. No sweep+reclaim.
                   Prior 15:46: 3762.0. #70 = QB FLIP DOWN 15:40 (C3764.2 broke 3769.02), ends 14:15-14:55 up leg;
                   14:55 H3789.09 (no structural level) -> 15:40 L3761.73, 15:45 forming 3762.0. No sweep; day L 3750.72 below.
@@ -1439,7 +1440,6 @@ which the next run reads anyway. **Do not re-derive the day's levels into prose
 every hour.**
 
 ```
-04:14 spot 3767.5 - hourly: 03:35-04:10 boxed 3763.5-3772.0 mid-range; no structural level touched. Aside; 3754.56/3796.83.
 05:14 spot 3765.3 - hourly: 03:35-05:10 still boxed 3762.2-3772.0 mid-range; no structural level touched. Aside; 3754.56/3796.83.
 06:10 spot 3770.0 - #60 Asia L 3754.56 swept 05:50 (3753.15), 06:00-06:05 reclaim; long vs 1h lower highs in 06-08 window. Aside; 3772/3781.2.
 06:14 spot 3771.5 - same #60 long now a 17pt chase into box top 3772, stop ~19.5, 3R 3830 > day H 3823; 1h LH. Aside; 3772/3781.2.
@@ -1463,6 +1463,7 @@ every hour.**
 15:14 spot 3778.4 - hourly: 14:15 higher low ran to 14:55 H3789.1; no structural sweep <60m, long = 28pt chase. Aside; 3796.83/3750.72.
 15:46 spot 3762.0 - #70 = QB FLIP DOWN 15:40 (broke 3769.02), not a sweep; 14:55 H3789 non-structural, short = chase. Aside; 3750.72.
 16:14 spot 3756.8 - hourly: 1h 15:00 gave back 14:00 leg, 16:05 L3754.1 drifting at day L, not swept. Aside; 3750.72.
+17:14 spot 3761.4 - hourly: 16:00-17:10 boxed 3754.1-3763.9, day L 3750.72 never swept; no sweep+reclaim. Aside; 3750.72.
 ```
 
 ---
