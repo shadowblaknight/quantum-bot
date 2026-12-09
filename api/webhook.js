@@ -1179,14 +1179,61 @@ async function processSignalBackground({ p, assetId, pineTicker, dedupeKey, entr
     // measure the chase against 25% of the stop instead of against the
     // distance to the actual exit, and would take trades that have already
     // run past the target this engine closes at.
+    //   dladder   ★★ THE SECOND WAY HIS $900 LOCK DIED. Found 9 Dec 2026, in
+    //             live money. 'dladder' had NO CASE here, so it inherited
+    //             ratchet's fall-through above -- on the stated reasoning that
+    //             rungs are anchored to the ORB LEVEL and a late entry
+    //             "leaves reach untouched". That is true for ratchet and
+    //             FALSE for the dollar ladder, which anchors every rung to
+    //             `position.openPrice` and denominates it in DOLLARS via
+    //             volume x contractSize. A chase hurts it THREE ways at once:
+    //             it moves zero up, it widens the stop, and the wider stop
+    //             shrinks the lot -- which pushes EVERY dollar rung further
+    //             away in price. Position 191193670: signal 3787.444 filled
+    //             3796.80, and the identical move to 3804.87 was +$1,394 at
+    //             the signalled 0.80 lot (rung 1 ARMS, locks $900) against
+    //             +$557 at the chased 0.69 (rung 0, no stop move). Solving
+    //             for the fill that still locks gives <= 3791.40, i.e. <= 39.6
+    //             pips. This guard allowed 81.3 against a ~130-pip budget.
+    //             ★ The target is RUNG 1, not dladFinal: $4,000 is 580 pips
+    //             out and would bound nothing. And it is a FRACTION of that
+    //             room, not the whole of it -- rung 1 sat 125 pips away and
+    //             the 81-pip chase still clears the full room.
+    // ★★★ AND THE REAL LESSON: this is the SAME BUG as 1 Dec (see the broker-TP
+    // switch ~line 792), which capped every win at ~$500 and banked $492.71
+    // against the same $900 floor. That fix was correct and it held -- this
+    // trade ran PAST TP1. But a second path to the same outcome sat 350 lines
+    // away in a sibling switch. WHEN A MODE IS ADDED, EVERY `_exitMode ===`
+    // SITE NEEDS THE CASE. Fixing the one that fired is not the fix.
+    const _dladUsdPerPt = _exitMode === 'dladder'
+      ? (finalLot || 0) * ((assetMeta && assetMeta.contractSize) || 0)
+      : 0;
+    const _dladStepUsd = (_qbSet && _qbSet.dladStep) || 0;
+    // Distance from the SIGNAL entry to rung 1, at the SIGNALLED lot. Both
+    // have to be the signal's own numbers: the market resize happens after
+    // this guard, and sizing off the chased lot would measure the chase
+    // against a rung the chase itself had already moved.
+    const _dladRungRoom = (_dladUsdPerPt > 0 && _dladStepUsd > 0)
+      ? _dladStepUsd / _dladUsdPerPt
+      : null;
+    const _dladRung1 = _dladRungRoom != null
+      ? (isLong ? rEntry + _dladRungRoom : rEntry - _dladRungRoom)
+      : null;
+
     const _exitTgt = _exitMode === 'tp1'      ? finalTP1
                    : _exitMode === 'staircase' ? _stairTP
+                   : _exitMode === 'dladder'  ? _dladRung1
                    : _exitMode === 'final-tp' ? (_bTP3 != null ? _bTP3 : (_bTP2 != null ? _bTP2 : finalTP1))
                    : null;   // ratchet: uncapped, fall through to the stop-based budget
     const _room = (_exitTgt != null && isFinite(_exitTgt))
       ? Math.abs(_exitTgt - rEntry) : null;
+    // Only dladder takes a fraction of its room; every other mode keeps the
+    // whole of it, exactly as before (x 1.0 is a no-op for them).
+    const _roomFrac = _exitMode === 'dladder'
+      ? ((_qbSet && _qbSet.dladDriftFrac) || 0.25)
+      : 1.0;
     const _budget = _room != null
-      ? Math.max(_room, pipSz * 5)
+      ? Math.max(_room * _roomFrac, pipSz * 5)
       : Math.max(Math.abs(rEntry - rSL) * 0.25, pipSz * 10);
 
     if (_drift >= _budget && !(_restingOK && _canLimit)) {
@@ -1199,11 +1246,17 @@ async function processSignalBackground({ p, assetId, pineTicker, dedupeKey, entr
       });
       // Name the constraint that actually fired. Saying "TP1" in ratchet mode
       // would describe a target the position does not have.
-      const _skipWhy = _room != null
-        ? (_exitMode === 'tp1' ? 'TP1'
-           : _exitMode === 'staircase' ? ('rung ' + ((_qbSet && _qbSet.stairFinal) || 4))
-           : 'TP3') + ' is already behind'
-        : 'that is past 25% of the stop';
+      // dladder does not say "already behind": rung 1 is usually still AHEAD
+      // of price. What has gone is the ROOM to reach it at a size that pays
+      // the lock, so it names the lock he actually asked for.
+      const _skipWhy = _exitMode === 'dladder'
+        ? ('the chase would put the $' + Math.round((_qbSet && _qbSet.dladLock) || 900)
+           + ' lock out of reach')
+        : _room != null
+          ? (_exitMode === 'tp1' ? 'TP1'
+             : _exitMode === 'staircase' ? ('rung ' + ((_qbSet && _qbSet.stairFinal) || 4))
+             : 'TP3') + ' is already behind'
+          : 'that is past 25% of the stop';
       try {
         await sendOnce(`webhook-ranpast:${dedupeKey}`,
           `\u26a0\ufe0f <b>Signal SKIPPED \u2014 ${pineTicker}</b>\n\n` +
