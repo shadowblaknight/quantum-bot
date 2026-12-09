@@ -1444,7 +1444,6 @@ which the next run reads anyway. **Do not re-derive the day's levels into prose
 every hour.**
 
 ```
-23:27 spot ???? - #97 PDL-reclaim doorbell, BLIND: 5m pull refused TOOL_QUOTA_EXCEEDED, cannot verify, no entry. Aside; 3754.93.
 23:35 spot ???? - #98 doorbell, BLIND again: 5m pull refused (quota cooldown), no retry, no entry. Aside; 3754.93.
 23:45 spot ???? - #99 doorbell, BLIND 3rd run: 5m refused, DAILY TV quota spent, no retry, no entry. Aside; 3754.93.
 23:50 spot ???? - #100 doorbell, BLIND 4th run: 5m refused TOOL_QUOTA_EXCEEDED (cooldown), no retry, no entry. Aside; 3754.93.
@@ -1467,6 +1466,7 @@ every hour.**
 06:41 spot 3755.5 - #110 PDL doorbell: 06:30 closed below, 06:35 reclaim 0.6pt; 15m unclosed, 5pt stop, 4th poke of stale PDL. Aside; 3754.93/3736.67.
 06:45 spot 3755.8 - #111 doorbell: 15m 06:30 reclaimed PDL, but 5th poke of stale level, no displacement; QUOTA <10%. Aside; 3751.25.
 07:14 spot 3760.1 - hourly: 07:05 dipped to 3750.0 under 06:35 L, closed below PDL; 07:10 pop unclosed, 10.6pt stop. Aside; 3754.93/3736.67.
+07:15 spot 3758.7 - #112 doorbell: 07:10 C3760.0 reclaimed PDL off 07:05 L3750.0 (intraday low, stale PDL), 9.2pt stop <13.34, 3R past day H. Aside; 3750.01.
 07:16 spot 3758.8 - #113 PDL doorbell: 07:05 L3750.0 sweep, 07:10 C3760.0 reclaim; 7th poke, 9.3pt stop, buying box top 3760.6. Aside; 3750.01.
 ```
 
