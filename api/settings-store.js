@@ -217,31 +217,10 @@ const DEFAULTS = {
   //            touch measures +18.74 R against the close's +25.93 - a wick
   //            arms a rung the bar then gives back, the same lesson as the
   //            arm-on-bar-1 bug. Left FALSE.
-  // dladDriftFrac
-  //          - the MOST of the distance to rung 1 that an entry chase may
-  //            eat. THE CHASE EATS THE RUNG: this mode anchors every rung to
-  //            the FILL and denominates it in DOLLARS (volume x contractSize),
-  //            so drift hurts three ways at once - it moves zero up, it widens
-  //            the stop, and the wider stop shrinks the lot, which pushes
-  //            EVERY dollar rung further away in price. 9 Dec 2026, position
-  //            191193670: signal 3787.444 filled at 3796.80, and the move to
-  //            3804.87 went from +$1,394 (rung 1 ARMS, locks $900) at the
-  //            signalled 0.80 lot to +$557 (nothing) at the chased 0.69.
-  //            Bounding by the WHOLE room does not work - rung 1 sat 125 pips
-  //            out and the chase was 81. 0.25 is the fraction webhook.js
-  //            already uses for its stop-based fall-through, and on the four
-  //            real routings on record it separates cleanly, measured on the
-  //            drift the GUARD sees (not the later fill slip): 1 Dec 2.2% and
-  //            27 Nov 6.8% are taken, 9 Dec 64.7% and 4 Dec 144.7% skipped.
-  //            The threshold sits in a gap about 9x wide rather than on top
-  //            of a sample. WARNING four routings is a safe bound, NOT a
-  //            measurement - it wants a real sweep before anyone trusts 0.25
-  //            as optimal rather than merely as better than unbounded.
   dladStep: 1000,
   dladLock: 900,
   dladFinal: 3000,
   dladTouch: false,
-  dladDriftFrac: 0.25,
 
   // tgMode - HOW MUCH TELEGRAM. "telegram has too much notification i want
   //          somthing new and clean", 2026-11-28, and the count was the
@@ -472,11 +451,6 @@ function sanitize(s) {
     // $3,000 cap scores +27.44 R, no cap +26.48, his $5,000 +25.93.
     dladFinal: clampNum(base.dladFinal, 0, 100000, DEFAULTS.dladFinal),
     dladTouch: base.dladTouch === true,
-    // Floor 0.05 so a fat-fingered 0 cannot wave every chase through, ceiling
-    // 1.0 because past the whole distance to rung 1 the lock is unreachable
-    // by construction - the case this setting exists to stop.
-    dladDriftFrac: clampNum(
-      base.dladDriftFrac, 0.05, 1.0, DEFAULTS.dladDriftFrac),
     tgMode: ['card', 'verbose'].includes(base.tgMode)
       ? base.tgMode : DEFAULTS.tgMode,
     staircaseSince: (typeof base.staircaseSince === 'string'
