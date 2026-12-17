@@ -442,6 +442,108 @@ function bankLots(volume, pct) {
     eq('a grid that does not divide 1 evenly still floors at rung 1',
        Math.max(1, Math.floor(1.0 / 0.3) * 0.3) - 0.5, 0.5);
   }
+  // ───────────────────────────────────────────────────────────────────────────
+  // THE DOLLAR LADDER vs THE PINE TP GRID - the scale mismatch that killed it
+  //
+  // 2026-12-17. His complaint: "the dollar ladder did not work ... they banked
+  // only 100$ and 200$". It is not a tuning problem. The ladder arms on
+  // FLOATING DOLLARS while `hitRungs` is populated by the Pine TP grid, and on
+  // gold the two live on different scales by a factor of ~14. Until today the
+  // retrace emergency lock was not excluded for the ladder, so TP1 landing in
+  // `hitRungs` parked the stop a stopBuffer behind price long before rung 1
+  // could arm. These are his REAL fills, reproduced from the geometry alone.
+  // ───────────────────────────────────────────────────────────────────────────
+  console.log('\n=== THE LADDER / TP1 SCALE MISMATCH (2026-12-17) ===');
+  {
+    // his live settings, read from production 2026-12-17
+    const DLAD_STEP = 2000;      // rung 1 = $2,000 of FLOATING profit
+    const LOT       = 0.70;      // ~0.70 lot on gold
+    const USD_PER_PT = LOT * 100;        // contractSize 100 -> $70/pt
+    const RISK_USD  = 4000;              // 4% of ~$100k = 1R
+
+    // the Pine geometry, from qb-gold-specialist.pine
+    const C2_TP_MULT   = 0.75;   // TP1 = level + range x 0.75
+    const C2_BREAK_STR = 0.26;   // market/live-fire entry = level + range x 0.26
+    const tp1FromEntry = (range) => range * (C2_TP_MULT - C2_BREAK_STR);
+
+    eq('TP1 sits range x 0.49 from a break-trigger entry',
+       tp1FromEntry(1), 0.49, 1e-12);
+
+    // rung 1 in PRICE terms
+    const rung1Pts = DLAD_STEP / USD_PER_PT;
+    eq('rung 1 needs $28.57 of move at 0.70 lot',
+       Math.round(rung1Pts * 100) / 100, 28.57);
+
+    // HIS TWO FILLS, 16 Dec 2026 - both XAUUSD SHORT, exitMode 'dladder'
+    const fills = [
+      { label: '08:30 SHORT 3669.50->3667.45', move: 2.05, banked: 137.91, wantR: 0.034 },
+      { label: '08:45 SHORT 3666.29->3663.15', move: 3.14, banked: 231.66, wantR: 0.058 },
+    ];
+    for (const f of fills) {
+      // the move each trade actually made implies the ORB range it came from
+      const impliedRange = f.move / (C2_TP_MULT - C2_BREAK_STR);
+      is(`${f.label}: exit is at the TP1 distance of a $${impliedRange.toFixed(1)} range`,
+         impliedRange > 3 && impliedRange < 7, true);
+      is('  that is a plausible Frankfurt/London 30-min opening range',
+         impliedRange < 8.5, true);
+      // and it is nowhere near rung 1
+      is(`  rung 1 was ${(rung1Pts / f.move).toFixed(1)}x further away than the exit`,
+         rung1Pts / f.move > 9, true);
+      eq('  banked as a fraction of 1R',
+         Math.round((f.banked / RISK_USD) * 1000) / 1000, f.wantR);
+      // the gross move at 0.70 lot, less the few dollars of cost
+      is('  banked reconciles to the move at $70/pt',
+         Math.abs(f.move * USD_PER_PT - f.banked) < 12, true);
+      is('  so the ladder could not possibly have armed',
+         f.move < rung1Pts, true);
+    }
+
+    // the ratio that is the whole defect
+    const typicalTp1 = tp1FromEntry(5.5);   // mid of the implied ranges
+    is('TP1 fires ~14x earlier than rung 1 on a typical M/G range',
+       Math.round(rung1Pts / typicalTp1) >= 10, true);
+
+    // ── LEAK 3: the Pine TP3 backstop is a FULL MARKET CLOSE ──
+    // TP3 = level + range x 3 x c2TpMult, so from a break-trigger entry it is
+    // range x (2.25 - 0.26) = range x 1.99. That is the level that capped every
+    // good ladder trade - the answer to "it did not make bigger wins".
+    const DLAD_FINAL = 5000;
+    const tp3FromEntry = (range) => range * (3 * C2_TP_MULT - C2_BREAK_STR);
+    eq('TP3 sits range x 1.99 from a break-trigger entry',
+       Math.round(tp3FromEntry(1) * 100) / 100, 1.99);
+    const tp3Usd = tp3FromEntry(5.5) * USD_PER_PT;
+    eq('  = $766 on a $5.5 M/G range at 0.70 lot',
+       Math.round(tp3Usd), 766);
+    is('  which is BELOW rung 1, so the ladder never armed even on a winner',
+       tp3Usd < DLAD_STEP, true);
+    eq('  and it capped the trade at this % of his $5,000 final',
+       Math.round((tp3Usd / DLAD_FINAL) * 1000) / 10, 15.3);
+    is('  so TP3 shut every good trade at ~15% of the target he chose',
+       tp3Usd / DLAD_FINAL < 0.2, true);
+
+    // ── and the guards themselves, asserted in the source ──
+    const fs = require('fs');
+    const MT = fs.readFileSync(require('path').join(__dirname, 'manage-trades.js'), 'utf8');
+    is('retrace emergency lock excludes the ladder',
+       /hitRungs\.length > 0 && !_osOK && !_stairOK && !_dladOK/.test(MT), true);
+    is('the independent ATR trail excludes the ladder',
+       /USE_TRAILING_STOP && !_osOK && !_stairOK && !_dladOK/.test(MT), true);
+    is('the 30-min scalp breakeven excludes the ladder',
+       /isScalp && USE_SL_RATCHET && !_osOK && !_stairOK && !_dladOK/.test(MT), true);
+    is('the TP3 full-close backstop excludes the ladder',
+       MT.includes('!RATCHET_MODE && !_osOK && !_dladOwnsFinal && finalTouched'), true);
+    is('TP3 no longer even sets finalTouched for the ladder',
+       MT.includes('i === finalIdx && !_stairOK && !_osOK && !_dladOwnsFinal'), true);
+    is('the final guard is conditional, so dladFinal 0 keeps its backstop',
+       /_dladOwnsFinal = _dladOK && _dladFinalPrice != null/.test(MT), true);
+    is('every path the oneshot is excluded from excludes the ladder too',
+       (MT.match(/!_dladOK|!_dladOwnsFinal/g) || []).length
+         >= (MT.match(/!_osOK/g) || []).length, true);
+    // the ladder's own branch must still be the thing that moves the stop
+    is('the ladder still owns its rung logic',
+       /\} else if \(_dladOK\) \{/.test(MT), true);
+  }
+
   console.log(`\n${fails === 0 ? 'ALL CHECKS PASSED' : fails + ' CHECK(S) FAILED'}`);
   process.exit(fails === 0 ? 0 : 1);
 })();

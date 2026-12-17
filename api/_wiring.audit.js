@@ -139,13 +139,31 @@ chk(/_stairOK\s*=\s*STAIR_MODE[\s\S]{0,120}_stairSpecialist\s*&&\s*_stairEven/.t
 chk(WH.includes('isSpecialist') && /_exitMode === 'staircase' && isSpecialist/.test(WH),
     'webhook staircase TP is specialist-only');
 
-console.log('\n=== 9. neither engine is hijacked by the legacy stop logic ===');
-chk(/hitRungs\.length > 0 && !_osOK && !_stairOK/.test(MT),
-    'retrace emergency lock EXCLUDES both engines');
-chk(MT.includes('!RATCHET_MODE && !_osOK && finalTouched'),
-    'final-TP backstop close excludes oneshot');
-chk(MT.includes('i === finalIdx && !_stairOK && !_osOK'),
-    'tp3 is a rung, not the close, for both engines');
+console.log('\n=== 9. no fixed-stop engine is hijacked by the legacy stop logic ===');
+// ★★★ 2026-12-17: this section used to assert the TWO-engine pattern
+// (!_osOK && !_stairOK) and therefore CERTIFIED THE DEFECT that killed his
+// dollar ladder. The ladder shipped 2026-11-28 as section 10g and nobody
+// extended section 9, so for three weeks the audit passed 182/0 while the
+// retrace lock closed every ladder trade at the Pine TP1 distance. An
+// exclusion list is not a fact about two engines - it is a fact about every
+// engine that parks a DELIBERATE, FIXED stop, and a new one must be added
+// here on the day it ships.
+chk(/hitRungs\.length > 0 && !_osOK && !_stairOK && !_dladOK/.test(MT),
+    'retrace emergency lock EXCLUDES all three fixed-stop engines');
+chk(MT.includes('!RATCHET_MODE && !_osOK && !_dladOwnsFinal && finalTouched'),
+    'final-TP backstop close excludes oneshot AND the ladder');
+chk(MT.includes('i === finalIdx && !_stairOK && !_osOK && !_dladOwnsFinal'),
+    'tp3 is a rung, not the close, for all three engines');
+// ★★★ 2026-12-17: the TP3 backstop is a FULL MARKET CLOSE, not a stop move,
+// so it was the most expensive of the three ladder leaks. Pine TP3 sits
+// range x 1.99 from the entry (~$770 at 0.70 lot on an M/G range) against a
+// dladFinal of $5,000 - it capped every good ladder trade at ~15% of its own
+// target. The guard is deliberately `_dladOwnsFinal`, not `_dladOK`: at
+// dladFinal 0 the ladder has NO broker target, so the backstop must stay on.
+chk(/_dladOwnsFinal = _dladOK && _dladFinalPrice != null/.test(MT),
+    'the ladder-owns-its-final guard is derived, not assumed');
+chk(MT.includes('_dladOK\n      ? _dladFinalPrice') || /\?\s*_dladFinalPrice/.test(MT),
+    'the broker take-profit for the ladder IS dladFinal, so the backstop is redundant');
 chk(/\} else if \(_osOK\) \{/.test(MT),
     'oneshot without sigma falls through to NOTHING, not the cascade');
 chk(MT.includes('state.osLockPx'), 'the lock price is frozen in state, not recomputed');
@@ -153,10 +171,22 @@ chk(MT.includes('state.osLockPx'), 'the lock price is frozen in state, not recom
 // HIS RULE, 2026-11-13: nothing may move the stop before TP1. There are FOUR
 // modifyPosition call sites in this file, not one, and auditing only the
 // `chosen` path missed two of them. All three automatic ones are checked.
-chk(/USE_TRAILING_STOP && !_osOK && !_stairOK/.test(MT),
-    'the independent ATR trail excludes both engines');
-chk(/isScalp && USE_SL_RATCHET && !_osOK && !_stairOK/.test(MT),
-    'the 30-min scalp breakeven excludes both engines');
+chk(/USE_TRAILING_STOP && !_osOK && !_stairOK && !_dladOK/.test(MT),
+    'the independent ATR trail excludes all three fixed-stop engines');
+chk(/isScalp && USE_SL_RATCHET && !_osOK && !_stairOK && !_dladOK/.test(MT),
+    'the 30-min scalp breakeven excludes all three fixed-stop engines');
+// ★ The ladder must appear in EVERY automatic stop-mover, not just the ones
+// that happen to reach gold today. Count them rather than trusting the three
+// regexes above to have found them all: every `!_osOK` in this file guards a
+// path that moves or closes on a stop, and each one needs the ladder beside
+// it unless it is deliberately ladder-agnostic.
+{
+  const osGuards   = (MT.match(/!_osOK/g)          || []).length;
+  const dladGuards = (MT.match(/!_dladOK|!_dladOwnsFinal/g) || []).length;
+  chk(dladGuards >= osGuards,
+      'every path the oneshot is excluded from now excludes the ladder too',
+      `!_osOK x${osGuards}, ladder-guarded x${dladGuards}`);
+}
 chk(/cleared >= 1/.test(MT),
     'the staircase moves the stop only once a whole rung is CLEARED');
 chk(MT.includes('(_osOK && _osSigma) || _stairOK'),
