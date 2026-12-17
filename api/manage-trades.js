@@ -2254,6 +2254,33 @@ async function forceRecordFromHistory(positionIds, overrides = {}) {
   return results;
 }
 
+// ─── THE FAST SWEEP, 2026-12-17 ─────────────────────────────────────────────
+// HIS REQUIREMENT: "now we have to work on the signal speed because any delay
+// will cost us money because i did happen before twice and we lost so now the
+// trade management has to have no delays or we will be fucked."
+//
+// Vercel cron fires at most ONCE A MINUTE — the `* * * * *` in vercel.json is
+// already the platform floor — and a single pass per invocation takes a few
+// seconds, so the position is UNWATCHED for the remaining ~55. That window is
+// not cosmetic. Until a rung clears, the trade still sits on its ORIGINAL
+// stop, so a spike that reaches the rung and gives it back inside the same
+// minute banks NOTHING. Once a stop or target IS placed the broker enforces it
+// with zero delay, so the whole of the delay is in how late we notice.
+// Sweeping inside the invocation is the only lever that does not need a cron
+// the platform will not give.
+//
+// ★ IT COSTS COMPUTE, SO IT RUNS ONLY WHEN THERE IS SOMETHING TO WATCH. The
+// first pass always runs; if it reports openCount 0 the function returns
+// immediately, exactly as before. That is the overwhelming majority of
+// minutes. Compute is spent only while a real position is live — which is
+// precisely when the delay is what costs him money.
+// MANAGE_SWEEP_MS=0 disables the sweep with an env var, no deploy needed.
+const MANAGE_SWEEP_MS        = Number(process.env.MANAGE_SWEEP_MS || 5000);
+// Below vercel.json's maxDuration of 60s for this function on purpose: the
+// platform KILLS the invocation at 60, and being killed mid-modify is worse
+// than one missed pass.
+const MANAGE_SWEEP_BUDGET_MS = Number(process.env.MANAGE_SWEEP_BUDGET_MS || 50000);
+
 module.exports = async (req, res) => {
   if (applyCors(req, res)) return;
   try {
@@ -2329,8 +2356,36 @@ module.exports = async (req, res) => {
       if (req.query.dedupeKey) overrides.dedupeKey = String(req.query.dedupeKey).trim();
       return res.status(200).json({ ok: true, results: await forceRecordFromHistory(rawIds, overrides) });
     }
-    const result = await runManageTick();
-    return res.status(200).json(result);
+    // ── THE FAST SWEEP. See the note above the constants. ──────────────
+    const _sweepT0 = Date.now();
+    let result = await runManageTick();
+    let _sweeps = 1;
+    // The first pass's duration is the estimate for the next one, so a slow
+    // MetaAPI call shortens the sweep instead of overrunning maxDuration.
+    let _passMs = Date.now() - _sweepT0;
+    if (MANAGE_SWEEP_MS > 0 && result && result.openCount > 0) {
+      while (Date.now() - _sweepT0 + MANAGE_SWEEP_MS + _passMs
+             < MANAGE_SWEEP_BUDGET_MS) {
+        await new Promise((r) => setTimeout(r, MANAGE_SWEEP_MS));
+        const _p0 = Date.now();
+        // runManageTick is already required to be safe to repeat — the cron
+        // has always called it on a fixed interval, every TP is guarded by
+        // state.tpsHit, every stop move by an improves-only check, and every
+        // notification by sendOnce. Sweeping changes the RATE, not the
+        // contract.
+        const _r = await runManageTick();
+        _passMs = Date.now() - _p0;
+        _sweeps += 1;
+        // The LAST pass is the current truth, so it is what gets returned.
+        if (_r) result = _r;
+        // Nothing left to watch — stop paying for passes.
+        if (!_r || !(_r.openCount > 0)) break;
+      }
+    }
+    return res.status(200).json({
+      ...result, sweeps: _sweeps, sweptMs: Date.now() - _sweepT0,
+      sweepEveryMs: MANAGE_SWEEP_MS,
+    });
   } catch (e) {
     return res.status(500).json({ error: e.message });
   }

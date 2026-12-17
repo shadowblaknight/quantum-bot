@@ -109,6 +109,8 @@ orbNYLonLoFilter = input.bool(true, "H SHORT) Require close below London session
 G_C2 = "C2 — OCO (Signal M + H)"
 c2SLBuf    = input.float(50.0, "SL beyond C2 level (pts)",         group=G_C2, step=0.5,
               tooltip="Stop loss placed this many pts beyond the C2 structural level, not from the C1 close.\nFor FRB SHORT retest at frb_lo, SL = frb_lo + 40.\n\n★ CHANGED 76 -> 40 ON 2026-10-18, and it is a SIZING DECISION, not a free parameter. The live lot is risk-based:\n  lot = (capital x riskPct) / (entry-SL distance x $100/pt)\nEntry sits 0.25 x range inside the level, so entry-to-SL is 40 + ~4 = ~44 pts.\nAt 4% of ~$100k that is $4,004 / (44 x 100) = ~0.9 LOTS, against 0.50 at the old 76.\n⚠ TWO STOPS IN ONE DAY IS 8% AND BREACHES THE FTMO 5% DAILY CAP. That is unchanged by the tighter stop - the lot grows to hold the dollar risk constant.\n\n⚠ THE OLD SWEEP IN THIS TOOLTIP ARGUED FOR 80 AND IS SUPERSEDED. It was measured with c2MinBreakStr 0 and the 5-pt min-range floors:\n   40 pts: WR 89.28%  PF 1.343\n   80 pts: WR 97.94%  PF 4.412  <- the old pick\n40 only works in the NEW package - break strength 0.26 and the floors at 0. Do not move this number without re-reading those two.\n\n⚠ PF IS NOT COMPARABLE ACROSS STOPS in the Tester: percent_of_equity gives every stop the SAME position size, so a wider stop simply makes each loss bigger in dollars. Compare net P&L and max DD at a FIXED stop, or compare netR.")
+c2LiveFire    = input.bool(true,  "C2 LIVE FIRE - M/G/H/U fire the instant price trades the trigger, not at the candle close", group=G_C2,
+                tooltip="DEFAULT ON since 2026-12-15. RENAMED from the old H-only switch on purpose: a renamed input gets a fresh id, so a false saved against the old name cannot survive the paste. OFF = unchanged: the signal waits for barstate.isconfirmed, so on a 15m chart it can be up to 15 minutes behind the move. 4 Dec 2026: price crossed at ~16:03 and the alert went out at 16:15 with price 18 points past the entry.\n\nON = the alert fires mid-candle, the moment the break threshold is touched. alert.freq_once_per_bar already caps it at one per bar.\n\nCOST: a poke that closes back under will still have alerted you. That is exactly the protection barstate.isconfirmed was buying. The webhook dedupes identical payloads, and entry/SL/TP are all derived from the locked ORB so a re-fire carries the same numbers.")
 c2MinBreakStr = input.float(0.26, "C2 min break strength (x ORB range)", group=G_C2, minval=0.0, maxval=1.00, step=0.01,
               tooltip="The signal bar must close at least this far BEYOND the ORB level, measured in range units. 0.26 means a break of a 20-pt range has to close 5.2 pts clear of it.\n\n★ ADDED 2026-10-18 after he found it by hand over 3 years in the Tester. It is the filter that pays for the tighter stop.\n\n⚠ THE SEPTEMBER REJECTION OF THIS INPUT WAS WRONG BY RANGE, NOT BY DIRECTION. That test swept 0.00 / 0.10 / 0.15 only and concluded monotonically worse. The curve declines, bottoms somewhere around 0.15-0.40, then RECOVERS - it simply never crossed 0.25.\n\n★ METHOD NOTE: a monotonic verdict is only valid over the range actually swept. Say the range in the conclusion.\n\nNote it interacts with the retest depth: at depth 0.25 a break weaker than 0.25 closes INSIDE the resting limit and fills instantly, while anything above it needs a genuine pullback. Every trade past 0.26 is therefore a real retest.")
 c2MinRangeFRB = input.float(0.0, "M) Min Frankfurt ORB range (pts)", group=G_C2, step=1.0,
@@ -122,6 +124,11 @@ c2RetestDepth = input.float(0.25, "Partial retest depth (× ORB range)", group=G
 
 // Clamped so the limit can never sit at or past its own target.
 _c2Depth = math.min(c2RetestDepth, c2TpMult * 0.9)
+// The entry can never sit behind the trigger that produces it. c2MinBreakStr
+// is the break the signal DEMANDS; the entry must be at least that far out or
+// it is stale on arrival. Keeping _c2Depth as the floor preserves the old
+// behaviour whenever the depth is already the larger of the two.
+_c2EffDepth = math.max(_c2Depth, c2MinBreakStr)
 
 G_SYD = "U — Sydney ORB"
 sydOpenHr     = input.int(22, "U) Sydney open (UTC hour)", group=G_SYD, minval=18, maxval=23,
@@ -1007,14 +1014,14 @@ if modPsychExt and barstate.isconfirmed and not in_kz and adr_psych_ok and adr_h
 // One signal per day.
 // ═══════════════════════════════════════════════════════════════════════
 
-if modFRB and barstate.isconfirmed and in_frb_trade and frb_locked and not frb_done and not na(frb_hi) and not na(frb_lo) and adr_hard_ok and (not frbADRGuard or _adrConsumed[1] < 0.90)
+if modFRB and (c2LiveFire or barstate.isconfirmed) and in_frb_trade and frb_locked and not frb_done and not na(frb_hi) and not na(frb_lo) and adr_hard_ok and (not frbADRGuard or _adrConsumed[1] < 0.90)
     orb_range_frb = frb_hi - frb_lo
     if orb_range_frb >= c2MinRangeFRB
         if close < frb_lo and (not frbBiasFilter or (h1B == -1 and h4B == -1)) and not na(ar_lo_prefrb) and close < ar_lo_prefrb and (frb_lo - close) >= orb_range_frb * c2MinBreakStr and _nbPreS and (not nbVetoOn or (_atr14d > 0 and orb_range_frb / _atr14d >= nbVetoMin))
             // C2 — SELL LIMIT: retest of broken FRB low (now resistance).
             // Depth drops the limit toward price so a shallow bounce fills it;
             // SL/TP stay on the ORB level, so only the entry price moves.
-            entryP  = frb_lo - orb_range_frb * _c2Depth
+            entryP  = frb_lo - orb_range_frb * _c2EffDepth
             slP     = frb_lo + c2SLBuf
             slDist  = slP - entryP
             tp1     = frb_lo - orb_range_frb * c2TpMult
@@ -1036,7 +1043,7 @@ if modFRB and barstate.isconfirmed and in_frb_trade and frb_locked and not frb_d
         else if close > frb_hi and (not frbBiasFilter or (h1B == 1 and h4B == 1)) and not na(ar_hi_prefrb) and close > ar_hi_prefrb and (close - frb_hi) >= orb_range_frb * c2MinBreakStr and _nbPreL and (not nbVetoOn or (_atr14d > 0 and orb_range_frb / _atr14d >= nbVetoMin))
             // C2 — BUY LIMIT: retest of broken FRB high (now support).
             // Depth lifts the limit toward price so a shallow pullback fills it.
-            entryP  = frb_hi + orb_range_frb * _c2Depth
+            entryP  = frb_hi + orb_range_frb * _c2EffDepth
             slP     = frb_hi - c2SLBuf
             slDist  = entryP - slP
             tp1     = frb_hi + orb_range_frb * c2TpMult
@@ -1077,12 +1084,12 @@ if modFRB and barstate.isconfirmed and in_frb_trade and frb_locked and not frb_d
 // these alerts are dropped with a silent 200. Chart labels still draw.
 // ═══════════════════════════════════════════════════════════════════════
 
-if modORB and barstate.isconfirmed and in_lorb_trade and lorb_locked and not lorb_done and not na(lorb_hi) and not na(lorb_lo) and adr_hard_ok and (not lonADRGuard or _adrConsumed[1] < 0.90)
+if modORB and (c2LiveFire or barstate.isconfirmed) and in_lorb_trade and lorb_locked and not lorb_done and not na(lorb_hi) and not na(lorb_lo) and adr_hard_ok and (not lonADRGuard or _adrConsumed[1] < 0.90)
     orb_range_lon = lorb_hi - lorb_lo
     if orb_range_lon >= c2MinRangeLON
         if close > lorb_hi and (not lonAsianCascade or _asianBias >= 0) and (not lonBreakAsianHi or (not na(ar_hi) and close > ar_hi)) and (close - lorb_hi) >= orb_range_lon * c2MinBreakStr and _nbPreL and (not nbVetoOn or (_atr14d > 0 and orb_range_lon / _atr14d >= nbVetoMin))
             // C2 — BUY LIMIT: retest of the broken London ORB high (now support).
-            entryP  = lorb_hi + orb_range_lon * _c2Depth
+            entryP  = lorb_hi + orb_range_lon * _c2EffDepth
             slP     = lorb_hi - c2SLBuf
             tp1     = lorb_hi + orb_range_lon * c2TpMult
             tp2     = lorb_hi + orb_range_lon * c2TpMult * 2.0
@@ -1103,7 +1110,7 @@ if modORB and barstate.isconfirmed and in_lorb_trade and lorb_locked and not lor
 
         else if close < lorb_lo and (not lonAsianCascade or _asianBias <= 0) and (not lonBreakAsianLo or (not na(ar_lo) and close < ar_lo)) and (lorb_lo - close) >= orb_range_lon * c2MinBreakStr and _nbPreS and (not nbVetoOn or (_atr14d > 0 and orb_range_lon / _atr14d >= nbVetoMin))
             // C2 — SELL LIMIT: retest of the broken London ORB low (now resistance).
-            entryP  = lorb_lo - orb_range_lon * _c2Depth
+            entryP  = lorb_lo - orb_range_lon * _c2EffDepth
             slP     = lorb_lo + c2SLBuf
             tp1     = lorb_lo - orb_range_lon * c2TpMult
             tp2     = lorb_lo - orb_range_lon * c2TpMult * 2.0
@@ -1130,13 +1137,19 @@ if modORB and barstate.isconfirmed and in_lorb_trade and lorb_locked and not lor
 // One signal per day.
 // ═══════════════════════════════════════════════════════════════════════
 
-if modNYORB and barstate.isconfirmed and (not modNYORBP or in_nyorb_trade) and nyorb_locked and not nyorb_done and not na(nyorb_hi) and not na(nyorb_lo) and adr_hard_ok and (not nyADRGuard or _adrConsumed[1] < 0.90)
+if modNYORB and (c2LiveFire or barstate.isconfirmed) and (not modNYORBP or in_nyorb_trade) and nyorb_locked and not nyorb_done and not na(nyorb_hi) and not na(nyorb_lo) and adr_hard_ok and (not nyADRGuard or _adrConsumed[1] < 0.90)
     orb_range_ny = nyorb_hi - nyorb_lo
     if orb_range_ny >= c2MinRangeNY
         if close > nyorb_hi and (not nyBiasFilter or (h1B == 1 and h4B == 1)) and (not orbNYLonHiFilter or (not na(lon_hi_preny) and close > lon_hi_preny)) and (close - nyorb_hi) >= orb_range_ny * c2MinBreakStr and _nbLiqL
-            // C2 — BUY LIMIT: retest of broken NY ORB high (now support).
-            // Depth lifts the limit toward price so a shallow pullback fills it.
-            entryP  = nyorb_hi + orb_range_ny * _c2Depth
+            // C2 — entry at the break. _c2EffDepth exists because the
+            // trigger above requires (close - nyorb_hi) >= range *
+            // c2MinBreakStr = 0.26, while the entry used range * _c2Depth
+            // = 0.25. 0.26 > 0.25, so the signal was MATHEMATICALLY unable
+            // to fire before price had already passed its own entry - every
+            // time, by construction, which is why the limit never filled and
+            // every C2 logged 'ran past entry'. Taking the max makes the
+            // entry the trigger itself: when the alert fires, price IS there.
+            entryP  = nyorb_hi + orb_range_ny * _c2EffDepth
             slP     = nyorb_hi - c2SLBuf
             slDist  = entryP - slP
             tp1     = nyorb_hi + orb_range_ny * c2TpMult
@@ -1157,8 +1170,8 @@ if modNYORB and barstate.isconfirmed and (not modNYORBP or in_nyorb_trade) and n
 
         else if close < nyorb_lo and (not nyBiasFilter or (h1B == -1 and h4B == -1)) and (not orbNYLonLoFilter or (not na(lon_lo_preny) and close < lon_lo_preny)) and (nyorb_lo - close) >= orb_range_ny * c2MinBreakStr and _nbLiqS
             // C2 — SELL LIMIT: retest of broken NY ORB low (now resistance).
-            // Depth drops the limit toward price so a shallow bounce fills it.
-            entryP  = nyorb_lo - orb_range_ny * _c2Depth
+            // Mirror of the long side - see the note there on _c2EffDepth.
+            entryP  = nyorb_lo - orb_range_ny * _c2EffDepth
             slP     = nyorb_lo + c2SLBuf
             slDist  = slP - entryP
             tp1     = nyorb_lo - orb_range_ny * c2TpMult
@@ -1191,14 +1204,14 @@ if modNYORB and barstate.isconfirmed and (not modNYORBP or in_nyorb_trade) and n
 // a one-year, one-regime sample, not a 3-year validation.
 // ═══════════════════════════════════════════════════════════════════════
 
-if modSYD and barstate.isconfirmed and in_syd_trade and syd_locked and not syd_done and not na(syd_hi) and not na(syd_lo) and adr_hard_ok and (not sydADRGuard or _adrConsumed[1] < 0.90)
+if modSYD and (c2LiveFire or barstate.isconfirmed) and in_syd_trade and syd_locked and not syd_done and not na(syd_hi) and not na(syd_lo) and adr_hard_ok and (not sydADRGuard or _adrConsumed[1] < 0.90)
     orb_range_syd = syd_hi - syd_lo
     // Wrap-safe minutes since the ORB locked (the window can cross midnight).
     _sydMinsIn    = (_minOfDay - (_sydOrbEnd % 1440) + 1440) % 1440
     if orb_range_syd >= c2MinRangeSYD
         if close < syd_lo and (not sydBiasFilter or (h1B == -1 and h4B == -1)) and (syd_lo - close) >= orb_range_syd * c2MinBreakStr and _nbBosS
             // C2 — SELL LIMIT: retest of the broken Sydney low (now resistance).
-            entryP  = syd_lo - orb_range_syd * _c2Depth
+            entryP  = syd_lo - orb_range_syd * _c2EffDepth
             slP     = syd_lo + c2SLBuf
             tp1     = syd_lo - orb_range_syd * c2TpMult
             tp2     = syd_lo - orb_range_syd * c2TpMult * 2.0
@@ -1217,7 +1230,7 @@ if modSYD and barstate.isconfirmed and in_syd_trade and syd_locked and not syd_d
 
         else if close > syd_hi and (not sydBiasFilter or (h1B == 1 and h4B == 1)) and (close - syd_hi) >= orb_range_syd * c2MinBreakStr and _nbBosL
             // C2 — BUY LIMIT: retest of the broken Sydney high (now support).
-            entryP  = syd_hi + orb_range_syd * _c2Depth
+            entryP  = syd_hi + orb_range_syd * _c2EffDepth
             slP     = syd_hi - c2SLBuf
             tp1     = syd_hi + orb_range_syd * c2TpMult
             tp2     = syd_hi + orb_range_syd * c2TpMult * 2.0

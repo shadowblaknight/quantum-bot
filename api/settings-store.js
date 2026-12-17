@@ -32,6 +32,37 @@ const DEFAULTS = {
   // NOTE this is only the FALLBACK. getTradeSettings() reads Redis first,
   // so a value saved from the control panel overrides this.
 
+  // ── FIXED LOT + RISK CEILING, 2026-12-17 ──────────────────────────────────
+  // HIS SPEC: "i want to work with a fix 1 lot ... and i want to risk between
+  // 2K - 2.5k. I know the math is wrong and that will make the stop 25 or 30
+  // point close but i can't afford to lose 4k every time i loose."
+  //
+  // lotMode 'risk'  — the historical behaviour, unchanged. The DOLLAR risk is
+  //                   held at riskPct and the LOT floats with the stop:
+  //                   lot = (capital x riskPct) / (stopDistance x $/pt).
+  //         'fixed' — the LOT is held at fixedLot and the dollar risk would
+  //                   otherwise float with the stop. maxRiskUsd caps it.
+  //
+  // ★★★ maxRiskUsd IS NOT OPTIONAL, AND IT ONLY EVER SHRINKS THE LOT.
+  // A fixed lot removes the risk governor, and on gold that is dangerous in
+  // the direction he did NOT ask for: contractSize is 100, so at fixedLot
+  // 1.00 a 25-pt stop risks $2,500 — but the stop the live Pine actually
+  // sends is c2SLBuf 50 plus a quarter range, about 52 pts, which risks
+  // ~$5,200. That is MORE than the 4% this replaces, and two in one day is
+  // 10.4% against an FTMO 5% daily cap. The ceiling removes that failure mode
+  // by construction:
+  //     lot = min(fixedLot, maxRiskUsd / (stopDistance x $/pt))
+  // so the lot is his number whenever the stop is tight enough to afford it,
+  // and smaller whenever it is not. It can never be larger.
+  //   stop 25 -> 1.00 lot, risk $2,500   (the config he asked for)
+  //   stop 52 -> 0.48 lot, risk $2,500   (same loss, stop UNCHANGED)
+  // The second row matters: it hands him the $2,500 max loss he actually
+  // asked for WITHOUT the 25-pt stop his own book measured as net-negative
+  // and 71-76% worse on drawdown — see the stop25-rejected note.
+  lotMode: 'risk',
+  fixedLot: 1.00,
+  maxRiskUsd: 2500,
+
   // 'ratchet'  — NO take-profit is ever placed. The stop ratchets one rung
   //              behind price, forever: reach rung n, stop moves to rung n-1.
   //              A runner is never capped; it exits only when the stop catches
@@ -453,6 +484,27 @@ function sanitize(s) {
     dladTouch: base.dladTouch === true,
     tgMode: ['card', 'verbose'].includes(base.tgMode)
       ? base.tgMode : DEFAULTS.tgMode,
+    // ── FIXED LOT. An unknown mode falls back to 'risk', so a typo or an
+    // older control panel can only ever leave sizing where it already was.
+    lotMode: ['risk', 'fixed'].includes(base.lotMode)
+      ? base.lotMode : DEFAULTS.lotMode,
+    // 0.01 is the broker minimum. 5.00 is a deliberate hard ceiling: at
+    // gold's contractSize 100 that is $500 a point, and anything above it is
+    // a fat finger rather than a position.
+    fixedLot: clampNum(base.fixedLot, 0.01, 5.00, DEFAULTS.fixedLot),
+    // ★ 0 AND BELOW FALL BACK TO THE DEFAULT RATHER THAN CLAMPING TO IT.
+    // Caught by _staircase.test.js, and it is a real trap: clampNum sees
+    // Number.isFinite(0) === true and pushes 0 UP to the floor of 100, so a
+    // zero or missing ceiling would become a $100 ceiling - which on gold
+    // sizes EVERY order down to the 0.01-lot broker minimum. That is safe in
+    // the sense that it cannot lose money, and useless in the sense that it
+    // cannot make any, with nothing anywhere reporting why. A zero ceiling
+    // almost always means "unset", never "risk nothing", so it reads as
+    // unset. Genuine values still clamp into [100, 20000], so the fixed-lot
+    // mode is never left un-governed on either path.
+    maxRiskUsd: Number(base.maxRiskUsd) > 0
+      ? clampNum(base.maxRiskUsd, 100, 20000, DEFAULTS.maxRiskUsd)
+      : DEFAULTS.maxRiskUsd,
     staircaseSince: (typeof base.staircaseSince === 'string'
       && /^\d{4}-\d{2}-\d{2}$/.test(base.staircaseSince))
       ? base.staircaseSince : DEFAULTS.staircaseSince,

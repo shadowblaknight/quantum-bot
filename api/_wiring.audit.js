@@ -524,6 +524,88 @@ chk(SS.LOOK === 14, 'lookback is 14 days, as the backtest');
 chk(MT.includes("require('./session-sigma')"), 'manage-trades imports it');
 chk(MT.includes('oneshot-no-sigma'), 'a sigma failure is reported, not guessed around');
 
+console.log('\n=== 13. fixed lot: the ceiling IS the safety property ===');
+{
+  const SET = R('settings-store.js');
+  const DF  = R('dashboard-feed.js');
+  const _S  = require('./settings-store.js');
+
+  // A key missing from DEFAULTS is a key that reads `undefined` on a store
+  // that has never been written - which silently disables the mode.
+  chk(_S.DEFAULTS.lotMode === 'risk',
+      "lotMode DEFAULTS to 'risk', so deploying this changes no live size",
+      `= ${_S.DEFAULTS.lotMode}`);
+  chk(typeof _S.DEFAULTS.fixedLot === 'number' && _S.DEFAULTS.fixedLot > 0,
+      'fixedLot has a numeric default', `= ${_S.DEFAULTS.fixedLot}`);
+  chk(typeof _S.DEFAULTS.maxRiskUsd === 'number' && _S.DEFAULTS.maxRiskUsd > 0,
+      'maxRiskUsd has a numeric default', `= ${_S.DEFAULTS.maxRiskUsd}`);
+
+  // ★★★ THE ONE ASSERTION THIS SECTION EXISTS FOR.
+  // A fixed lot with no ceiling RAISES risk on the live geometry instead of
+  // lowering it: 1.00 lot against the live ~52-pt gold stop is $5,200, against
+  // the $4,000 that riskPct 4% buys today. min() is the whole difference
+  // between what he asked for and an FTMO breach.
+  chk(/_want = Math\.min\(_settings\.fixedLot, _ceiling\)/.test(WH),
+      'the lot is min(fixedLot, ceiling) - the ceiling can only SHRINK it');
+  chk(/_ceiling = _settings\.maxRiskUsd \/ _dollarPerLot/.test(WH),
+      "the ceiling is derived from THIS trade's stop, not a constant");
+  chk(/Math\.floor\(_want \/ _cfg\.lotStep\)/.test(WH),
+      'the lot rounds DOWN to the step, so realised risk never exceeds the cap');
+  chk(/_settings\.lotMode === 'fixed'/.test(WH),
+      "the fixed path is gated on lotMode, so 'risk' behaves exactly as before");
+
+  // A clamp that admitted 0 would read as "no ceiling" and reintroduce the
+  // un-governed mode this section exists to prevent.
+  // Two parts, because the guard and the clamp are on separate lines: 0 must
+  // reach the DEFAULT (clampNum would push it up to the $100 floor, which
+  // sizes every gold order to the 0.01-lot minimum), and a real value must
+  // still be clamped into the band.
+  chk(/Number\(base\.maxRiskUsd\) > 0/.test(SET)
+      && /clampNum\(base\.maxRiskUsd, 100, 20000, DEFAULTS\.maxRiskUsd\)/
+           .test(SET),
+      'maxRiskUsd 0 falls back to the default, not to a $100 ceiling');
+  chk(/lotMode: \['risk', 'fixed'\]\.includes\(base\.lotMode\)/.test(SET),
+      'an unknown lotMode falls back rather than disabling the governor');
+  chk(/fixedLot: clampNum\(base\.fixedLot, 0\.01, 5\.00/.test(SET),
+      'fixedLot is clamped to 5.00 - above that is a fat finger, not a size');
+
+  // ★ UNSETTABLE IS DEAD. This is exactly how tgMode 'card' shipped as the
+  // code default and then sat unused for weeks behind a stored 'verbose'.
+  for (const k of ['lotMode', 'fixedLot', 'maxRiskUsd']) {
+    chk(DF.includes(`body.${k} !== undefined`),
+        `set-settings accepts ${k}, so the panel can actually reach it`);
+  }
+}
+
+console.log('\n=== 14. the fast sweep: no delay, no runaway invocation ===');
+{
+  chk(/const MANAGE_SWEEP_MS\s+= Number\(process\.env\.MANAGE_SWEEP_MS \|\| 5000\)/
+        .test(MT),
+      'the sweep interval is env-overridable, so it dies without a deploy');
+  chk(/MANAGE_SWEEP_MS > 0 && result && result\.openCount > 0/.test(MT),
+      'the sweep runs ONLY with a position open - an idle minute costs 1 pass');
+  chk(/_passMs = Date\.now\(\) - _p0/.test(MT),
+      'each pass re-estimates its cost, so a slow broker shortens the sweep');
+  chk(/if \(!_r \|\| !\(_r\.openCount > 0\)\) break/.test(MT),
+      'the sweep stops the moment the last position closes');
+
+  // The budget must stay under the platform's own kill time: being terminated
+  // mid-modify leaves a real stop half-moved, which is worse than one missed
+  // pass. And the cron must still be the 1-minute floor it assumes.
+  const vj = JSON.parse(fs.readFileSync(
+    path.join(__dirname, '..', 'vercel.json'), 'utf8'));
+  const maxDur = ((vj.functions || {})['api/manage-trades.js'] || {}).maxDuration;
+  const m = MT.match(
+    /MANAGE_SWEEP_BUDGET_MS = Number\(process\.env\.MANAGE_SWEEP_BUDGET_MS \|\| (\d+)\)/);
+  chk(!!m && maxDur > 0 && Number(m[1]) < maxDur * 1000,
+      'the sweep budget is under vercel.json maxDuration for this function',
+      `budget ${m && m[1]} ms vs maxDuration ${maxDur} s`);
+  const cron = (vj.crons || []).find((c) => c.path === '/api/manage-trades');
+  chk(!!cron && cron.schedule === '* * * * *',
+      'the cron is still the 1-minute floor the sweep is compensating for',
+      cron && cron.schedule);
+}
+
 console.log(`\n${fails === 0
   ? 'WIRING AUDIT: ALL LINKS PRESENT'
   : `WIRING AUDIT: ${fails} BROKEN LINK(S)`}`);

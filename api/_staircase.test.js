@@ -544,6 +544,101 @@ function bankLots(volume, pct) {
        /\} else if \(_dladOK\) \{/.test(MT), true);
   }
 
+  // ═══ FIXED LOT + THE RISK CEILING (2026-12-17) ═══════════════════════════
+  // HIS SPEC: "i want to work with a fix 1 lot and bank min 1K $ per trade
+  // lader starts from 1000$ instead of 900$ once it hits between 1150$ and
+  // 1300$ because now it's a fix 1 lot, and i want to risk between 2K - 2.5k.
+  // I know the math is wrong and that will make the stop 25 or 30 point close
+  // but i can't afford to lose 4k every time i loose."
+  {
+    console.log('\n=== FIXED LOT: his 1.00 lot, and the ceiling under it ===');
+    const { getAssetById } = require('./asset-registry.js');
+    const G = getAssetById('gold');
+    const LOT_STEP = 0.01;
+
+    // The exact expression webhook.js evaluates, reproduced so this test fails
+    // if the formula is ever changed without the test being changed with it.
+    const perLot   = (stopPts) => (stopPts / G.pipSize) * G.dollarPerPipPerLot;
+    const sizeFixed = (stopPts, fixedLot, maxRiskUsd) => {
+      const want = Math.min(fixedLot, maxRiskUsd / perLot(stopPts));
+      return Math.max(0.01, Math.floor(want / LOT_STEP) * LOT_STEP);
+    };
+
+    eq('gold is $100 a point (contractSize)', G.contractSize, 100);
+    eq('$10 per 0.1 pip per lot', G.dollarPerPipPerLot, 10);
+
+    // ── HIS CONFIG. Stop 25 pays for exactly the lot he asked for.
+    const lotA = sizeFixed(25, 1.00, 2500);
+    eq('stop 25: the lot is his fixed 1.00', lotA, 1.00);
+    eq('stop 25: and the loss is his $2,500', lotA * perLot(25), 2500, 1);
+
+    // ── THE LIVE PINE STOP, UNCHANGED: c2SLBuf 50 + a quarter of an $8 range.
+    // ★★★ THIS IS WHY THE CEILING EXISTS AT ALL. Without it a fixed 1.00 lot
+    // here risks $5,200 - MORE than the $4,000 that riskPct 4% buys today - so
+    // "fix 1 lot" on its own would have RAISED the loss he asked to cut.
+    eq('1.00 lot on the LIVE 52-pt stop would risk $5,200, worse than today',
+       perLot(52), 5200, 1);
+    const lotB = sizeFixed(52, 1.00, 2500);
+    eq('so the ceiling cuts the lot to 0.48', lotB, 0.48);
+    eq('and the loss comes back to his $2,500', lotB * perLot(52), 2496, 5);
+    is('the ceiling can never RAISE the lot', lotB <= 1.00, true);
+
+    // Rounding DOWN to the lot step is what keeps a cap a cap.
+    is('every stop from 20 to 120 pts lands UNDER the cap',
+       [20, 25, 30, 40, 52, 60, 76, 100, 120]
+         .every((s) => sizeFixed(s, 1.00, 2500) * perLot(s) <= 2500 + 1e-6),
+       true);
+    is('risk mode is untouched when lotMode is not fixed',
+       Math.floor((4000 / perLot(52)) / LOT_STEP) * LOT_STEP, 0.76);
+
+    // ── THE LADDER AT 1.00 LOT: what his dollars cost in PRICE.
+    const usdPerPrice = 1.00 * G.contractSize;        // $100 a point
+    eq('rung 1 arms at $1,200 = 12.00 pts of move', 1200 / usdPerPrice, 12.00);
+    eq('and banks $1,000 = 10.00 pts', 1000 / usdPerPrice, 10.00);
+    eq('so the giveback is a flat $200 at every rung', 1200 - 1000, 200);
+    is('the arm sits INSIDE the stop (0.48R), so rung 1 is reachable',
+       (1200 / usdPerPrice) / 25 < 1.0, true);
+
+    // Against the live config the arm moves 2.4x closer in price. That is the
+    // whole reason his $1,000 bank is reachable where the live step was not.
+    eq('live arm: $2,000 at 0.70 lot = 28.57 pts of gold',
+       2000 / (0.70 * 100), 28.5714, 1e-3);
+    eq('his arm:  $1,200 at 1.00 lot = 12.00 pts',
+       1200 / (1.00 * 100), 12.00);
+
+    // ── THE REAL CLAMPS, through settings-store's own sanitiser.
+    const { sanitizeForTest, DEFAULTS } = require('./settings-store.js');
+    // is(), not eq(): eq is Math.abs(got - want) <= tol, which is NaN on a
+    // string and reports FAIL for two IDENTICAL strings.
+    is("lotMode defaults to 'risk'", sanitizeForTest({}).lotMode, 'risk');
+    is('an unknown lotMode falls back to risk',
+       sanitizeForTest({ lotMode: 'yolo' }).lotMode, 'risk');
+    is("his 'fixed' survives", sanitizeForTest({ lotMode: 'fixed' }).lotMode,
+       'fixed');
+    eq('maxRiskUsd 0 is REFUSED - it would read as "no ceiling"',
+       sanitizeForTest({ maxRiskUsd: 0 }).maxRiskUsd, DEFAULTS.maxRiskUsd);
+    eq('his $2,500 ceiling survives',
+       sanitizeForTest({ maxRiskUsd: 2500 }).maxRiskUsd, 2500);
+    eq('a 50-lot fat finger is clamped to 5.00',
+       sanitizeForTest({ fixedLot: 50 }).fixedLot, 5.00);
+    eq('his 1.00 lot survives', sanitizeForTest({ fixedLot: 1.00 }).fixedLot,
+       1.00);
+
+    // ── HIS LADDER NUMBERS THROUGH THE SAME SANITISER.
+    // ⚠ dladLock is clamped to 95% of dladStep, so the PAIR has to be checked
+    // together or his $1,000 bank is silently cut without an error anywhere.
+    const L = sanitizeForTest({ dladStep: 1200, dladLock: 1000,
+                                dladFinal: 5000 });
+    eq('his arm $1,200 survives', L.dladStep, 1200);
+    eq('his bank $1,000 survives (95% of 1,200 is 1,140)', L.dladLock, 1000);
+    is('an arm under $1,053 would silently cut his $1,000 bank',
+       sanitizeForTest({ dladStep: 1050, dladLock: 1000 }).dladLock < 1000,
+       true);
+    is('which is why his 1,150-1,300 band is safe and below it is not',
+       sanitizeForTest({ dladStep: 1150, dladLock: 1000 }).dladLock === 1000,
+       true);
+  }
+
   console.log(`\n${fails === 0 ? 'ALL CHECKS PASSED' : fails + ' CHECK(S) FAILED'}`);
   process.exit(fails === 0 ? 0 : 1);
 })();

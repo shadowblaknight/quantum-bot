@@ -287,6 +287,12 @@ async function actionSetSettings(body) {
   if (body.dladFinal !== undefined)     patch.dladFinal = body.dladFinal;
   if (body.dladTouch !== undefined)     patch.dladTouch = body.dladTouch;
   if (body.tgMode !== undefined)        patch.tgMode = body.tgMode;
+  // FIXED LOT. These three decide the size of a real order, so they are
+  // patchable for the same reason riskPct is — he has to be able to change
+  // his own risk without a deploy.
+  if (body.lotMode !== undefined)       patch.lotMode = body.lotMode;
+  if (body.fixedLot !== undefined)      patch.fixedLot = body.fixedLot;
+  if (body.maxRiskUsd !== undefined)    patch.maxRiskUsd = body.maxRiskUsd;
   if (body.stairQ !== undefined)        patch.stairQ = body.stairQ;
   // THE ONE-SHOT
   if (body.osArm !== undefined)         patch.osArm = body.osArm;

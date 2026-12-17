@@ -734,9 +734,40 @@ async function processSignalBackground({ p, assetId, pineTicker, dedupeKey, entr
         const _dollarPerLot = (_slDist / assetMeta.pipSize) * assetMeta.dollarPerPipPerLot * _fxMult;
         const _cfg = _LOT_CFG[assetId] || { minLot: 0.01, maxLot: 50.0, lotStep: 0.01 };
         if (_riskDollars > 0 && _dollarPerLot > 0) {
+          // ── FIXED LOT + RISK CEILING, 2026-12-17 ──────────────────────
+          // HIS SPEC: "a fix 1 lot ... and i want to risk between 2K - 2.5k".
+          // Those two are only simultaneously true at ONE stop distance, so
+          // this cannot be a bare lot override — it is a lot with a ceiling.
+          //   _raw      the risk-mode lot: spends riskPct exactly
+          //   _ceiling  the largest lot maxRiskUsd can pay for at THIS stop
+          //
+          // ★★★ min() OF THE THREE, NEVER max(). If the Pine sends a stop too
+          // wide to afford his lot, the LOT gives way — never the loss. On
+          // gold a fixed 1.00 lot against the live ~52-pt stop would risk
+          // ~$5,200, more than the 4% it replaces; the ceiling cuts it to
+          // 0.48 for the same $2,500 he asked for. Nothing on this path can
+          // raise risk above maxRiskUsd, so the mode stays safe even if the
+          // Pine geometry moves underneath it.
+          // The Math.floor to lotStep below rounds DOWN, so the realised
+          // risk is always <= maxRiskUsd and never a cent over.
           const _raw = _riskDollars / _dollarPerLot;
+          let _want = _raw;
+          if (_settings.lotMode === 'fixed') {
+            const _ceiling = _settings.maxRiskUsd / _dollarPerLot;
+            _want = Math.min(_settings.fixedLot, _ceiling);
+            decision.lotSizing = {
+              mode: 'fixed',
+              fixedLot: _settings.fixedLot,
+              maxRiskUsd: _settings.maxRiskUsd,
+              stopDistance: Math.round(_slDist * 100) / 100,
+              dollarPerLot: Math.round(_dollarPerLot),
+              ceilingLot: Math.floor(_ceiling * 100) / 100,
+              riskModeLot: Math.floor(_raw * 100) / 100,
+              cappedByRisk: _ceiling < _settings.fixedLot,
+            };
+          }
           decision.finalLot = Math.max(_cfg.minLot, Math.min(_cfg.maxLot,
-            Math.floor(_raw / _cfg.lotStep) * _cfg.lotStep));
+            Math.floor(_want / _cfg.lotStep) * _cfg.lotStep));
         }
       }
     } catch (_) {}
