@@ -128,7 +128,13 @@ _c2Depth = math.min(c2RetestDepth, c2TpMult * 0.9)
 // is the break the signal DEMANDS; the entry must be at least that far out or
 // it is stale on arrival. Keeping _c2Depth as the floor preserves the old
 // behaviour whenever the depth is already the larger of the two.
-_c2EffDepth = math.max(_c2Depth, c2MinBreakStr)
+// ★ AND CLAMPED THE SAME WAY _c2Depth IS, 2026-12-17. math.max alone drops
+// the "never at or past its own target" invariant stated above: at
+// c2MinBreakStr > c2TpMult * 0.9 the entry would sit beyond TP1 and the trade
+// would open already past its first target. Safe at the live 0.26 against
+// 0.75, but this is now wired into all four signals instead of NY alone, so
+// the guard belongs here rather than in the live input values.
+_c2EffDepth = math.min(math.max(_c2Depth, c2MinBreakStr), c2TpMult * 0.9)
 
 G_SYD = "U — Sydney ORB"
 sydOpenHr     = input.int(22, "U) Sydney open (UTC hour)", group=G_SYD, minval=18, maxval=23,

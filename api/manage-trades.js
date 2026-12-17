@@ -2279,7 +2279,25 @@ const MANAGE_SWEEP_MS        = Number(process.env.MANAGE_SWEEP_MS || 5000);
 // Below vercel.json's maxDuration of 60s for this function on purpose: the
 // platform KILLS the invocation at 60, and being killed mid-modify is worse
 // than one missed pass.
-const MANAGE_SWEEP_BUDGET_MS = Number(process.env.MANAGE_SWEEP_BUDGET_MS || 50000);
+// ★ THE BUDGET IS DERIVED, NOT CHOSEN. The platform kills this function at
+// vercel.json's maxDuration and the kill lands mid-flight, so the sweep has
+// to be able to start one more pass, sleep, then absorb one WORST-CASE broker
+// timeout and still finish inside the limit. Picking 45s by hand failed
+// exactly that arithmetic (45 + 5 + 14 = 64 > 60) and the audit caught it.
+// Both mirrors below are asserted against their real sources in audit §15, so
+// changing vercel.json or broker.js without changing this is a FAIL, not a
+// silent overrun.
+const MANAGE_MAX_DURATION_MS = 60000;   // mirrors vercel.json functions entry
+const MANAGE_WORST_BROKER_MS = 14000;   // mirrors broker.js BROKER_TIMEOUT_MS
+const MANAGE_SWEEP_BUDGET_MS = Number(process.env.MANAGE_SWEEP_BUDGET_MS
+  || (MANAGE_MAX_DURATION_MS - MANAGE_SWEEP_MS - MANAGE_WORST_BROKER_MS));
+// ⚠ RESIDUAL, AND IT IS NOT ZERO. A 41s budget against a 60s cron leaves the
+// last ~19s of each minute covered only by the next invocation's first pass,
+// so the worst-case blind window is ~5s for most of the minute and ~20s once
+// per minute - against ~57s before. Closing it completely means raising
+// maxDuration for this function in vercel.json (120s would cover the whole
+// minute with overlap), which is a billing and plan-tier decision, not a code
+// one: Vercel caps Node functions at 60s on Hobby and 300s on Pro.
 
 module.exports = async (req, res) => {
   if (applyCors(req, res)) return;
@@ -2360,11 +2378,15 @@ module.exports = async (req, res) => {
     const _sweepT0 = Date.now();
     let result = await runManageTick();
     let _sweeps = 1;
-    // The first pass's duration is the estimate for the next one, so a slow
-    // MetaAPI call shortens the sweep instead of overrunning maxDuration.
-    let _passMs = Date.now() - _sweepT0;
+    // ★ THE WORST PASS SEEN, NOT THE LAST ONE. Using the last pass is a real
+    // overrun: a 2s pass sets the estimate to 2s, the check lets another pass
+    // start at t=40s, and if THAT one hits a 14s broker timeout the
+    // invocation crosses 60s and the platform kills it mid-flight. The worst
+    // observed duration is the only estimate that cannot be talked down by a
+    // lucky pass.
+    let _worstPassMs = Date.now() - _sweepT0;
     if (MANAGE_SWEEP_MS > 0 && result && result.openCount > 0) {
-      while (Date.now() - _sweepT0 + MANAGE_SWEEP_MS + _passMs
+      while (Date.now() - _sweepT0 + MANAGE_SWEEP_MS + _worstPassMs
              < MANAGE_SWEEP_BUDGET_MS) {
         await new Promise((r) => setTimeout(r, MANAGE_SWEEP_MS));
         const _p0 = Date.now();
@@ -2374,7 +2396,7 @@ module.exports = async (req, res) => {
         // notification by sendOnce. Sweeping changes the RATE, not the
         // contract.
         const _r = await runManageTick();
-        _passMs = Date.now() - _p0;
+        _worstPassMs = Math.max(_worstPassMs, Date.now() - _p0);
         _sweeps += 1;
         // The LAST pass is the current truth, so it is what gets returned.
         if (_r) result = _r;
@@ -2384,7 +2406,7 @@ module.exports = async (req, res) => {
     }
     return res.status(200).json({
       ...result, sweeps: _sweeps, sweptMs: Date.now() - _sweepT0,
-      sweepEveryMs: MANAGE_SWEEP_MS,
+      sweepEveryMs: MANAGE_SWEEP_MS, worstPassMs: _worstPassMs,
     });
   } catch (e) {
     return res.status(500).json({ error: e.message });

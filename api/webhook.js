@@ -835,23 +835,38 @@ async function processSignalBackground({ p, assetId, pineTicker, dedupeKey, entr
   // one thing TP1 was pre-empting.
   // The price uses the SAME expression as manage-trades (volume x
   // contractSize) so the two can never disagree about where a dollar is.
-  // It is computed off the SIGNAL entry, while manage-trades uses the real
-  // fill; the gap is sub-point at a ~39pt distance, and this order is only a
-  // GAP BACKSTOP — the primary $3,000 exit is manage-trades' own live-price
-  // close, and its first modify overwrites this with the fill-exact price.
+  // ⚠ THE "SUB-POINT" CLAIM THAT USED TO BE HERE WAS WRONG, 2026-12-17.
+  // The gap between the signal entry and the fill is not rounding - on MARKET
+  // routing it is the CHASE, measured live at ~7.9 pts (modelled 7.87 against
+  // 7.89 paid). At 1.00 lot that is $790 of a $5,000 target, and it is short
+  // in a fixed direction every time: a LONG fills ABOVE the signal entry, so
+  // entry + 50pts is NEARER than the fill + 50pts, and the position closes
+  // early. The anchor is therefore re-derived from the PROBED price for
+  // market routing further down, which cuts the residual to real slippage
+  // (~0.4 pts). What remains true: this order is only a GAP BACKSTOP - the
+  // primary exit is manage-trades' own live-price close, and its first modify
+  // overwrites this with the fill-exact price (verified: the chosen-stop
+  // modify passes finalTPPrice, which is derived from position.openPrice).
+  // That self-heal fires at rung 1, which price must reach FIRST because the
+  // final sits far beyond it - so only a gap straight through both can hit
+  // the un-healed target.
   // dladFinal 0 means NO target, which the measurements support (+26.48 R);
   // it must still never fall through to TP1.
   // A function of the LOT, because the lot is resized later for market entries
   // and $3,000 is a different distance at 0.77 lot than at 0.78. Recomputed
   // after that resize - see the rTP refresh below it.
-  const _dladTPForLot = (lot) => {
+  // `anchor` defaults to the signal entry, which is all a LIMIT routing can
+  // know; market routing passes the probed price instead - see the re-anchor
+  // below the lot resize.
+  const _dladTPForLot = (lot, anchor) => {
     if (_exitMode !== 'dladder') return null;
+    const _a = (anchor != null && isFinite(anchor)) ? anchor : entry;
     const _dUsdPerPt = (lot || 0) * ((assetMeta && assetMeta.contractSize) || 0);
     const _dFinal = (_qbSet && _qbSet.dladFinal) || 0;
-    if (!(_dFinal > 0) || !(_dUsdPerPt > 0) || !isFinite(entry)) return null;
+    if (!(_dFinal > 0) || !(_dUsdPerPt > 0) || !isFinite(_a)) return null;
     return p.direction === 'LONG'
-      ? entry + _dFinal / _dUsdPerPt
-      : entry - _dFinal / _dUsdPerPt;
+      ? _a + _dFinal / _dUsdPerPt
+      : _a - _dFinal / _dUsdPerPt;
   };
   const _dladTP = _dladTPForLot(finalLot);
 
@@ -1417,15 +1432,24 @@ async function processSignalBackground({ p, assetId, pineTicker, dedupeKey, entr
           });
         } catch (_) {}
         finalLot = +_scaled.toFixed(2);
-        // The LADDER's target is a DOLLAR amount, so it moves when the lot
-        // does: $3,000 is 38.46 pts at 0.78 lot and 38.96 pts at 0.77. Every
-        // other mode's target is a price and is unaffected, so only dladder
-        // refreshes here.
-        const _dladRe = _dladTPForLot(finalLot);
-        if (_dladRe != null) {
-          rTP = _roundTick(_dladRe, pipSz, isLong ? 'down' : 'up');
-        }
       }
+    }
+    // ★ RE-ANCHOR THE LADDER TARGET ON THE PRICE WE WILL ACTUALLY FILL AT.
+    // Two separate reasons this has to run, and it runs OUTSIDE the resize
+    // branch above because only one of them involves the lot changing:
+    //   1. the target is a DOLLAR amount, so its distance moves with the lot
+    //      ($3,000 is 38.46 pts at 0.78 lot and 38.96 at 0.77), and
+    //   2. its ANCHOR is the fill, not the signal entry - the market chase is
+    //      ~7.9 pts, which at 1.00 lot is $790 of a $5,000 target, short in
+    //      the same direction every time.
+    // Reason 2 applies to EVERY market-routed ladder order, including the
+    // ones where the lot did not change at all, which is why the old
+    // placement inside `if (_scaled < finalLot)` could not fix it - and why
+    // it re-derived from `entry` and would not have fixed it there either.
+    // Every other exit mode's target is a price, so nothing else moves here.
+    const _dladRe = _dladTPForLot(finalLot, _dbgProbed);
+    if (_dladRe != null) {
+      rTP = _roundTick(_dladRe, pipSz, isLong ? 'down' : 'up');
     }
   }
 

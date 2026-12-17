@@ -584,7 +584,7 @@ console.log('\n=== 14. the fast sweep: no delay, no runaway invocation ===');
       'the sweep interval is env-overridable, so it dies without a deploy');
   chk(/MANAGE_SWEEP_MS > 0 && result && result\.openCount > 0/.test(MT),
       'the sweep runs ONLY with a position open - an idle minute costs 1 pass');
-  chk(/_passMs = Date\.now\(\) - _p0/.test(MT),
+  chk(/_worstPassMs = Math\.max\(_worstPassMs, Date\.now\(\) - _p0\)/.test(MT),
       'each pass re-estimates its cost, so a slow broker shortens the sweep');
   chk(/if \(!_r \|\| !\(_r\.openCount > 0\)\) break/.test(MT),
       'the sweep stops the moment the last position closes');
@@ -595,15 +595,95 @@ console.log('\n=== 14. the fast sweep: no delay, no runaway invocation ===');
   const vj = JSON.parse(fs.readFileSync(
     path.join(__dirname, '..', 'vercel.json'), 'utf8'));
   const maxDur = ((vj.functions || {})['api/manage-trades.js'] || {}).maxDuration;
-  const m = MT.match(
-    /MANAGE_SWEEP_BUDGET_MS = Number\(process\.env\.MANAGE_SWEEP_BUDGET_MS \|\| (\d+)\)/);
-  chk(!!m && maxDur > 0 && Number(m[1]) < maxDur * 1000,
-      'the sweep budget is under vercel.json maxDuration for this function',
-      `budget ${m && m[1]} ms vs maxDuration ${maxDur} s`);
+  // The budget is no longer a literal - it is derived from the mirrored
+  // maxDuration, and section 15 checks both the mirror and the arithmetic.
+  // All that belongs here is that the derivation is actually in use.
+  chk(/MANAGE_MAX_DURATION_MS - MANAGE_SWEEP_MS - MANAGE_WORST_BROKER_MS/.test(MT),
+      'the sweep budget is DERIVED from maxDuration, not a hand-picked number'),
+  chk(maxDur > 0, 'vercel.json declares a maxDuration for this function',
+      `${maxDur} s`);
   const cron = (vj.crons || []).find((c) => c.path === '/api/manage-trades');
   chk(!!cron && cron.schedule === '* * * * *',
       'the cron is still the 1-minute floor the sweep is compensating for',
       cron && cron.schedule);
+}
+
+console.log('\n=== 15. the four bugs found reviewing this branch ===');
+{
+  // A. The sweep's headroom must not be talked down by one lucky fast pass.
+  chk(/_worstPassMs = Math\.max\(_worstPassMs, Date\.now\(\) - _p0\)/.test(MT),
+      'the sweep sizes its headroom on the WORST pass, not the last one');
+  chk(!/let _passMs = /.test(MT),
+      'the last-pass estimate is gone, not merely shadowed');
+  {
+    const vj = JSON.parse(fs.readFileSync(
+      path.join(__dirname, '..', 'vercel.json'), 'utf8'));
+    const maxDur = ((vj.functions || {})['api/manage-trades.js'] || {}).maxDuration;
+    // The budget is DERIVED in manage-trades, so what has to be checked is
+    // that its two mirrored constants still match their real sources - and
+    // then that the derived arithmetic actually closes.
+    const mirror = Number((MT.match(/MANAGE_MAX_DURATION_MS = (\d+)/) || [])[1]);
+    chk(mirror === maxDur * 1000,
+        'the mirrored maxDuration matches vercel.json for this function',
+        `mirror ${mirror} ms vs vercel.json ${maxDur * 1000} ms`);
+    const BR = R('broker.js');
+    const brokerMs = Number(
+      (BR.match(/BROKER_TIMEOUT_MS\s*=\s*parseInt\([^)]*\)\s*\|\|\s*(\d+)/)
+        || [])[1]);
+    const brMirror = Number((MT.match(/MANAGE_WORST_BROKER_MS = (\d+)/) || [])[1]);
+    chk(brokerMs > 0 && brMirror >= brokerMs,
+        'the mirrored broker timeout is at least the real one',
+        `mirror ${brMirror} ms vs broker.js ${brokerMs} ms`);
+    const s = Number((MT.match(/MANAGE_SWEEP_MS \|\| (\d+)\)/) || [])[1]);
+    // One sleep PLUS one worst-case broker timeout has to fit in the gap
+    // between the budget and the platform's kill, or the invocation dies
+    // mid-flight - which is the whole reason the budget is not maxDuration.
+    const b = mirror - s - brMirror;
+    chk(s > 0 && b > 0 && b + s + brMirror <= maxDur * 1000,
+        'budget + one sleep + a worst-case broker timeout fits in maxDuration',
+        `${b} + ${s} + ${brMirror} <= ${maxDur * 1000}`);
+    // A budget that had collapsed to almost nothing would pass the line above
+    // and quietly disable the sweep, so the floor is checked too.
+    chk(b >= 20000, 'and the budget is still long enough to be worth sweeping',
+        `${b} ms`);
+  }
+
+  // B. The ladder target is anchored on the price we will FILL at, and the
+  // re-anchor runs for every market order, not only the resized ones.
+  chk(/const _dladTPForLot = \(lot, anchor\) =>/.test(WH),
+      'the ladder target helper takes an anchor instead of closing over entry');
+  chk(/_dladTPForLot\(finalLot, _dbgProbed\)/.test(WH),
+      'market routing anchors the ladder target on the PROBED fill price');
+  {
+    // Structural, not textual: the re-anchor has to sit OUTSIDE the
+    // `if (_scaled < finalLot)` branch, because a market order whose lot did
+    // not change still fills ~8 pts from the signal entry.
+    const reanchor = WH.indexOf('_dladTPForLot(finalLot, _dbgProbed)');
+    const resize   = WH.indexOf('if (_scaled < finalLot) {');
+    const closeRes = WH.indexOf('finalLot = +_scaled.toFixed(2);');
+    chk(reanchor > 0 && resize > 0 && reanchor > closeRes,
+        'the re-anchor is outside the resize branch, so it runs every time');
+    chk(!/if \(_scaled < finalLot\) \{[\s\S]{0,600}_dladTPForLot/.test(WH),
+        'and is no longer nested inside the lot-shrank condition');
+  }
+  // The signal entry remains the anchor for a LIMIT routing, which is the only
+  // price it can know - the order rests AT the signal entry there.
+  chk(/\? anchor : entry/.test(WH) || /: entry;/.test(WH),
+      'a limit routing still anchors on the signal entry');
+
+  // C. The Pine effective depth must keep the clamp _c2Depth has, now that it
+  // is wired into all four signals rather than NY alone.
+  {
+    const PINE = R(path.join('pine', 'pine', 'qb-gold-specialist.pine'));
+    chk(/_c2EffDepth = math\.min\(math\.max\(_c2Depth, c2MinBreakStr\), c2TpMult \* 0\.9\)/
+          .test(PINE),
+        'the effective entry depth can never sit at or past its own target');
+    const raw = (PINE.match(/orb_range_\w+ \* _c2Depth/g) || []).length;
+    const eff = (PINE.match(/orb_range_\w+ \* _c2EffDepth/g) || []).length;
+    chk(raw === 0 && eff === 8,
+        'all four signals (8 entries) use the effective depth, none the raw one',
+        `raw x${raw}, effective x${eff}`);
+  }
 }
 
 console.log(`\n${fails === 0
