@@ -615,6 +615,31 @@ export default function TerminalLayout({
   const dladFinal  = settings?.dladFinal ?? 3000;
   const tgMode     = settings?.tgMode    ?? 'card';
 
+  // ★★ FIXED LOT UNDER A RISK CEILING, 2026-12-18. HIS CALL: trade a fixed
+  // 1.00 lot instead of a risk-derived one, and never lose more than
+  // maxRiskUsd on a single trade. The backend resolves it as
+  //     lot = min(fixedLot, maxRiskUsd / (stopDistance x $/pt))
+  // rounded DOWN to the lot step, so the ceiling can only ever SHRINK the
+  // position - it can never size one up. That asymmetry is the whole point:
+  // pinning the lot alone would have RAISED his loss, because gold is $100/pt
+  // and the live 52pt stop puts 1.00 lot at $5,200 against today's $4,000.
+  // ⚠ WHEN lotMode IS 'fixed', riskPct IS INERT. The panel above must say so
+  // or he will set 4% and believe it is doing something.
+  const lotMode    = settings?.lotMode    ?? 'risk';
+  const fixedLot   = settings?.fixedLot   ?? 1.00;
+  const maxRiskUsd = settings?.maxRiskUsd ?? 2500;
+  const isFixedLot = lotMode === 'fixed';
+  // Gold: contractSize 100 -> $100 per point at 1.00 lot. The entry sits
+  // max(c2RetestDepth, c2MinBreakStr) x range inside the level, so the real
+  // entry-to-stop distance is the Pine c2SLBuf PLUS ~0.26 x range, not c2SLBuf
+  // itself. That is why a "25 point stop" bills as ~27-28.
+  const GOLD_PER_PT = 100;
+  const ceilLot = (stopPts) => {
+    const perLot = stopPts * GOLD_PER_PT;
+    if (!(perLot > 0)) return 0;
+    return Math.floor(Math.min(fixedLot, maxRiskUsd / perLot) / 0.01) * 0.01;
+  };
+
   // Everything downstream sizes off this. Falls back to the store default (4%)
   // until the fetch lands, so the panel does not flash a stale 1%.
   const acctRiskPct = settings?.riskPct ?? 0.04;
@@ -1051,7 +1076,7 @@ export default function TerminalLayout({
               <div style={{background:C.s1,border:`1px solid ${settings?C.green2:C.warn2}55`,padding:'10px 14px'}}>
                 <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:8}}>
                   <div style={{fontSize:8,color:C.t3,letterSpacing:1,fontFamily:'JetBrains Mono,monospace'}}>
-                    ACCOUNT RISK PER TRADE · LIVE
+                    ACCOUNT RISK PER TRADE · {isFixedLot ? 'INERT \u2014 LOT IS FIXED' : 'LIVE'}
                   </div>
                   <span style={{fontSize:7,fontFamily:'JetBrains Mono,monospace',
                                 color:!settings?C.warn2:riskLockedByEnv?C.warn2:riskErr?C.red2:riskSaved?C.green2:C.t3}}>
@@ -1087,9 +1112,95 @@ export default function TerminalLayout({
                       which wins over anything saved here. Unset it in the Vercel dashboard to control risk from this panel.</>
                     : <>Writes to the bot's settings store — <span style={{color:C.t2}}>webhook.js reads this at order placement</span>.
                       Clamped to 0.1–5%; the box shows what was actually stored.</>}
-                  Clamped to 0.1–5%; the box shows what was actually stored.
+                  {isFixedLot&&<> <span style={{color:C.warn2,fontFamily:'JetBrains Mono,monospace'}}>
+                    This number is doing nothing right now</span> — the bot is on FIXED LOT, so the
+                    size comes from the panel below, not from this percentage.</>}
                   {equity>0&&<> Current: <span style={{color:C.gold,fontFamily:'JetBrains Mono,monospace'}}>${(equity*acctRiskPct).toFixed(0)}</span> per trade.</>}
                 </div>
+              </div>
+
+              {/* ── ORDER SIZE — fixed lot under a hard risk ceiling ────────── */}
+              <div style={{background:C.s1,border:`1px solid ${settings?(isFixedLot?C.gold:C.b2):C.warn2}55`,padding:'10px 14px'}}>
+                <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:8}}>
+                  <div style={{fontSize:8,color:C.t3,letterSpacing:1,fontFamily:'JetBrains Mono,monospace'}}>
+                    ORDER SIZE · LIVE
+                  </div>
+                  <span style={{fontSize:7,fontFamily:'JetBrains Mono,monospace',
+                                color:!settings?C.warn2:isFixedLot?C.gold:C.t3}}>
+                    {!settings?'LOADING\u2026':isFixedLot?`CAPPED AT $${maxRiskUsd.toLocaleString()}`:'SIZED FROM RISK %'}
+                  </span>
+                </div>
+
+                <div style={{display:'flex',gap:4,marginBottom:9}}>
+                  {[['risk','RISK % \u2014 LOT FLOATS'],['fixed','FIXED LOT \u2014 CAPPED']].map(([v,lbl])=>(
+                    <button key={v} disabled={!settings||riskSaving}
+                      title={v==='risk'
+                        ?'The historical behaviour: lot = (equity x risk%) / stop distance. The DOLLAR risk is held constant and the lot floats with the stop.'
+                        :'The lot is held at FIXED LOT, but never above the ceiling: lot = min(fixedLot, maxRiskUsd / stop distance), rounded DOWN. The ceiling can only ever shrink the position.'}
+                      onClick={()=>saveSettings({lotMode:v})}
+                      style={{padding:'5px 12px',background:lotMode===v?C.b2:'transparent',
+                              border:`1px solid ${lotMode===v?C.gold:C.b2}`,
+                              color:lotMode===v?C.gold:C.t2,fontSize:9,letterSpacing:.5,
+                              fontFamily:'JetBrains Mono,monospace',cursor:'pointer'}}>
+                      {lbl}</button>
+                  ))}
+                </div>
+
+                <div style={{display:'flex',gap:14,flexWrap:'wrap',opacity:isFixedLot?1:.35,
+                             pointerEvents:isFixedLot?'auto':'none'}}>
+                  <div>
+                    <div style={{fontSize:7,color:C.t3,fontFamily:'JetBrains Mono,monospace',marginBottom:3}}>FIXED LOT</div>
+                    <div style={{display:'flex',gap:4}}>
+                      {[0.50,0.75,1.00,1.50,2.00].map(v=>(
+                        <button key={v} disabled={!settings||riskSaving}
+                          title={v===1.00?'HIS CALL 2026-12-18. Note the ceiling still applies \u2014 at the 52pt stop live today this resolves to ~0.48 lot, not 1.00.':`Hold the lot at ${v.toFixed(2)}, subject to the ceiling.`}
+                          onClick={()=>saveSettings({fixedLot:v})}
+                          style={{padding:'4px 9px',background:Math.abs(fixedLot-v)<0.001?C.b2:'transparent',
+                                  border:`1px solid ${Math.abs(fixedLot-v)<0.001?(v===1.00?C.gold:C.green2):C.b2}`,
+                                  color:Math.abs(fixedLot-v)<0.001?(v===1.00?C.gold:C.green2):C.t2,fontSize:9,
+                                  fontFamily:'JetBrains Mono,monospace',cursor:'pointer'}}>
+                          {v.toFixed(2)}</button>
+                      ))}
+                    </div>
+                  </div>
+                  <div>
+                    <div style={{fontSize:7,color:C.t3,fontFamily:'JetBrains Mono,monospace',marginBottom:3}}>NEVER LOSE MORE THAN ($)</div>
+                    <div style={{display:'flex',gap:4}}>
+                      {[2000,2500,3000,4000].map(v=>(
+                        <button key={v} disabled={!settings||riskSaving}
+                          title={v===2500?'HIS NUMBER: "i want to risk between 2K - 2.5k". At a true 25pt stop this is exactly 1.00 lot; at the ~27.5pt the entry offset actually produces, ~0.90.':v===4000?'What 4% of a $100k account already risks \u2014 i.e. no change from the old behaviour.':`Hard dollar ceiling of $${v.toLocaleString()} per trade.`}
+                          onClick={()=>saveSettings({maxRiskUsd:v})}
+                          style={{padding:'4px 9px',background:maxRiskUsd===v?C.b2:'transparent',
+                                  border:`1px solid ${maxRiskUsd===v?(v===2500?C.gold:C.green2):C.b2}`,
+                                  color:maxRiskUsd===v?(v===2500?C.gold:C.green2):C.t2,fontSize:9,
+                                  fontFamily:'JetBrains Mono,monospace',cursor:'pointer'}}>
+                          ${(v/1000)}k</button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+
+                {/* What the two numbers above actually resolve to. The Pine
+                    stop is NOT visible from here, so both candidates are
+                    shown rather than guessing which one is on the chart. */}
+                {isFixedLot&&<div style={{fontSize:8,color:C.t3,fontFamily:'JetBrains Mono,monospace',
+                             lineHeight:1.7,paddingTop:8}}>
+                  {[[27.5,'c2SLBuf 25 \u2014 after the TradingView change'],
+                    [52.1,'c2SLBuf 50 \u2014 the stop live today']].map(([pts,lbl])=>{
+                    const lot=ceilLot(pts), risk=lot*pts*GOLD_PER_PT;
+                    return <div key={pts}>
+                      <span style={{color:C.t2}}>{pts}pt</span> stop {'\u2192'}{' '}
+                      <span style={{color:C.gold}}>{lot.toFixed(2)} lot</span>{' '}
+                      <span style={{color:risk>maxRiskUsd+1?C.red2:C.green2}}>${Math.round(risk).toLocaleString()}</span>
+                      <span style={{color:C.t3}}> {'\u00b7'} {lbl}</span>
+                    </div>;
+                  })}
+                  <div style={{paddingTop:4}}>
+                    lot = min(<span style={{color:C.t2}}>{fixedLot.toFixed(2)}</span>,{' '}
+                    <span style={{color:C.t2}}>${maxRiskUsd.toLocaleString()}</span> / stop){' '}
+                    rounded DOWN {'\u2014'} the cap can only ever SHRINK the lot, never raise it.
+                  </div>
+                </div>}
               </div>
 
               {/* ── BREAKEVEN / TRAIL — what manage-trades does to a live stop ── */}
@@ -1393,9 +1504,9 @@ export default function TerminalLayout({
                     <div>
                       <div style={{fontSize:7,color:C.t3,fontFamily:'JetBrains Mono,monospace',marginBottom:3}}>A RUNG EVERY ($ OF PROFIT)</div>
                       <div style={{display:'flex',gap:4}}>
-                        {[500,750,1000,1500,2000].map(v=>(
+                        {[500,750,1000,1200,1500,2000].map(v=>(
                           <button key={v} disabled={!settings||riskSaving}
-                            title={v===1000?'MEASURED BEST over 4.4yr: $500 made +$91k, $750 +$75k, $1,500 +$59k, against $1,000\u2019s +$108k.':`A rung every $${v} of floating profit.`}
+                            title={v===1000?'MEASURED BEST over 4.4yr: $500 made +$91k, $750 +$75k, $1,500 +$59k, against $1,000\u2019s +$108k.':v===1200?'HIS CALL 2026-12-18, to go with a $1,000 bank: "bank min 1K $ per trade lader starts from 1000$ instead of 900$ once it hits between 1150$ and 1300$". NOT measured \u2014 the 4.4yr sweep never tested it.':`A rung every $${v} of floating profit.`}
                             onClick={()=>saveSettings({dladStep:v})}
                             style={{padding:'4px 9px',background:dladStep===v?C.b2:'transparent',
                                     border:`1px solid ${dladStep===v?(v===1000?C.gold:C.green2):C.b2}`,
@@ -1410,13 +1521,13 @@ export default function TerminalLayout({
                     <div>
                       <div style={{fontSize:7,color:C.t3,fontFamily:'JetBrains Mono,monospace',marginBottom:3}}>STOP LOCKS AT ($ ON RUNG 1)</div>
                       <div style={{display:'flex',gap:4}}>
-                        {[700,750,800,850,900].map(v=>(
+                        {[700,800,900,1000].map(v=>(
                           <button key={v} disabled={!settings||riskSaving}
-                            title={`Rung 1 parks the stop at +$${v}, rung 2 at +$${dladStep+v}, and so on \u2014 a fixed $${dladStep-v} giveback at every rung. Over 4.4yr: ${({700:'+$98,074',750:'+$97,272',800:'+$99,297',850:'+$102,801',900:'+$107,598 \u2014 BEST, and both walk-forward halves chose it'})[v]}.`}
+                            title={`Rung 1 parks the stop at +$${v}, rung 2 at +$${dladStep+v}, and so on \u2014 a fixed $${dladStep-v} giveback at every rung.${v>dladStep*0.95?` \u26a0 ABOVE 95% OF THE $${dladStep} RUNG \u2014 the store will clamp it DOWN to $${Math.round(dladStep*0.95)} and silently cut the bank.`:''} ${({700:'Over 4.4yr +$98,074.',800:'Over 4.4yr +$99,297.',900:'Over 4.4yr +$107,598 \u2014 BEST of the five measured, and both walk-forward halves chose it.',1000:'HIS CALL 2026-12-18: bank a minimum $1,000 per trade. NOT measured \u2014 needs a $1,053+ rung to survive the 95% clamp, so it is only safe with the $1,200 step.'})[v]||''}`}
                             onClick={()=>saveSettings({dladLock:v})}
                             style={{padding:'4px 9px',background:dladLock===v?C.b2:'transparent',
-                                    border:`1px solid ${dladLock===v?(v===900?C.gold:C.green2):C.b2}`,
-                                    color:dladLock===v?(v===900?C.gold:C.green2):C.t2,fontSize:9,
+                                    border:`1px solid ${dladLock===v?(v>dladStep*0.95?C.red2:v===1000?C.gold:C.green2):C.b2}`,
+                                    color:dladLock===v?(v>dladStep*0.95?C.red2:v===1000?C.gold:C.green2):C.t2,fontSize:9,
                                     fontFamily:'JetBrains Mono,monospace',cursor:'pointer'}}>
                             ${v}</button>
                         ))}
