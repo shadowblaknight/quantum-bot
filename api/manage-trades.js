@@ -561,6 +561,26 @@ async function managePosition(position) {
         : _dladEntry - _qbSettings.dladFinal / _dladUsdPerPrice)
     : null;
 
+  // ★★★ 2026-12-17: THE PINE TP GRID MUST NOT CLOSE A LADDER TRADE.
+  // TP3 sits range x (3 x c2TpMult - c2MinBreakStr) = range x 1.99 from a
+  // break-trigger entry, which on a $5.5 Frankfurt/London opening range is
+  // ~$11 of move = ~$770 at 0.70 lot - against a dladFinal of $5,000. Letting
+  // TP3 set `finalTouched` therefore shuts the trade at roughly 15% of the
+  // target he chose. That is precisely the defect the staircase is already
+  // protected from at the `finalIdx` guard below ("quietly trade a shallower
+  // engine than the one he chose"), and it is the direct cause of the one
+  // complaint the $900 ladder study could not explain: it solved his small
+  // wins but "does NOT make bigger wins" and its best trade was CAPPED. The
+  // cap was never the ladder - it was the Pine TP3 backstop closing the
+  // position before rung 1 ($2,000) could even arm.
+  // ⚠ CONDITIONAL ON THE LADDER HAVING A FINAL OF ITS OWN. At dladFinal 0
+  // there is no broker target at all, so the TP3 backstop stays ON as the
+  // only close besides the climbing rung stop - removing it there would leave
+  // a runaway winner with no exit, the hazard the one-shot needs a time exit
+  // for. The ladder's rung stop does climb, so this is a backstop, not the
+  // engine.
+  const _dladOwnsFinal = _dladOK && _dladFinalPrice != null;
+
   const _tpIdx = TP1_MODE ? 0 : tpLevels.length - 1;
   const finalTPPrice = (RATCHET_MODE || _osOK)
     ? null
@@ -656,8 +676,10 @@ async function managePosition(position) {
     // In STAIRCASE mode tp1/tp2/tp3 are ALL rungs, never the close — the
     // close sits on the computed rung stairFinal below. Letting tp3 set
     // finalTouched here would shut the trade one rung early and quietly
-    // trade a shallower engine than the one he chose.
-    if (i === finalIdx && !_stairOK && !_osOK) { finalTouched = true; continue; }
+    // trade a shallower engine than the one he chose. The DOLLAR LADDER has
+    // the same property and a far wider final (see _dladOwnsFinal above):
+    // TP3 lands at ~$770 against its $5,000 target.
+    if (i === finalIdx && !_stairOK && !_osOK && !_dladOwnsFinal) { finalTouched = true; continue; }
 
     if (!state.tpsHit.includes(tpName)) {
       state.tpsHit.push(tpName);
@@ -683,8 +705,11 @@ async function managePosition(position) {
 
   // ─── FINAL TP backstop close ─────────────────────────────────────
   const finalName = `TP${finalIdx + 1}`;
-  // In ratchet mode the last TP is just another rung — never a close.
-  if (!RATCHET_MODE && !_osOK && finalTouched && !state.tpsHit.includes(finalName)) {
+  // In ratchet mode the last TP is just another rung — never a close. Same for
+  // the dollar ladder whenever it carries its own final: the broker already
+  // holds dladFinal as the take-profit, so this backstop would only ever fire
+  // EARLY, at the Pine TP3 distance.
+  if (!RATCHET_MODE && !_osOK && !_dladOwnsFinal && finalTouched && !state.tpsHit.includes(finalName)) {
     const tpPrice = tpLevels[finalIdx].price;
     const closeResult = await partialClose(position.id, position.volume);
     if (closeResult.ok) {
@@ -1275,16 +1300,43 @@ async function managePosition(position) {
   // original SL. Fix: lock at currentPrice - stopBuffer (any positive profit above
   // entry) so at least some R is captured. This fires repeatedly until a better
   // (improving) level exists — it self-cancels once the normal ratchet can fire.
-  // ★★ NOT FOR THE ONE-SHOT OR THE STAIRCASE. Both place their stop at a
-  // DELIBERATE, FIXED level and then leave it there. Once the stop is at that
-  // level `improves` is false, so `chosen` is null on every later tick - and
-  // this block would then fire repeatedly and drag the stop up to just behind
-  // price, turning a frozen lock into a tight trail. That is the single
-  // property both engines exist to avoid, and it is measured: arming/trailing
-  // closer takes the one-shot from R/DD 19.40 to 4.90 and his staircase from
-  // totR +17.14 to +6.83. The retrace lock stays on for 'ratchet', 'tp1' and
-  // the legacy cascade, which were all built expecting it.
-  if (!chosen && USE_SL_RATCHET && hitRungs.length > 0 && !_osOK && !_stairOK) {
+  // ★★ NOT FOR THE ONE-SHOT, THE STAIRCASE OR THE DOLLAR LADDER. All three
+  // place their stop at a DELIBERATE, FIXED level and then leave it there.
+  // Once the stop is at that level `improves` is false, so `chosen` is null
+  // on every later tick - and this block would then fire repeatedly and drag
+  // the stop up to just behind price, turning a frozen lock into a tight
+  // trail. That is the single property all three engines exist to avoid, and
+  // it is measured: arming/trailing closer takes the one-shot from R/DD 19.40
+  // to 4.90 and his staircase from totR +17.14 to +6.83. The retrace lock
+  // stays on for 'ratchet', 'tp1' and the legacy cascade, which were all
+  // built expecting it.
+  //
+  // ★★★ THE DOLLAR LADDER WAS MISSING FROM THIS LIST UNTIL 2026-12-17, and
+  // that is the whole reason his ladder has never run as specified. The
+  // ladder arms on FLOATING DOLLARS (rung 1 = dladStep), while `hitRungs` is
+  // populated by the Pine TP grid, and on gold those two live on completely
+  // different scales:
+  //   Pine TP1 - entry = ORB range x (c2TpMult 0.75 - c2MinBreakStr 0.26)
+  //                    = range x 0.49, which on a $4-6 Frankfurt/London
+  //                      opening range is $2-3 of move = ~0.036R
+  //   ladder rung 1    = dladStep $2,000 of floating profit
+  //                    = ~$28.6 of move at 0.70 lot = ~0.50R
+  // So TP1 lands in `hitRungs` roughly FOURTEEN TIMES earlier than rung 1 can
+  // arm. `chosen` is still null (the ladder has not moved anything), every
+  // other condition here is satisfied, and this block parks the stop a
+  // stopBuffer behind price. The next few cents of noise then closes the
+  // trade at the TP1 distance and the ladder never exists.
+  // MEASURED ON HIS OWN FILLS, 16 Dec 2026, both XAUUSD SHORT, exitMode
+  // 'dladder' with dladStep 2000 / dladLock 900 / dladFinal 5000:
+  //   08:30:11 -> 08:42:57  3669.50 -> 3667.45  $2.05 move  +$137.91  (0.034R)
+  //   08:45:12 -> 09:08:38  3666.29 -> 3663.15  $3.14 move  +$231.66  (0.058R)
+  // Both exits sit exactly at range x 0.49. This is the SECOND independent
+  // path by which the ladder has been dead in production; the first was the
+  // webhook brokerTP fallthrough to TP1, fixed in 151a00a on 1 Dec. Neither
+  // defect is visible in g15.py, which has no retrace lock and no TP grid
+  // competing with the rungs - so every backtest figure ever quoted for the
+  // ladder was measured WITHOUT this block.
+  if (!chosen && USE_SL_RATCHET && hitRungs.length > 0 && !_osOK && !_stairOK && !_dladOK) {
     const retraceLock = isLong ? currentPrice - stopBuffer : currentPrice + stopBuffer;
     const locksProfit = isLong
       ? retraceLock > state.entry + pipSz
@@ -1432,14 +1484,22 @@ async function managePosition(position) {
   const profitDistance = isLong ? currentPrice - state.entry : state.entry - currentPrice;
   const profitR = initialSLDistance > 0 ? profitDistance / initialSLDistance : 0;
 
-  // ★★ NOT FOR THE ONE-SHOT OR THE STAIRCASE. This is an independent ATR
-  // trail: after 2R and two TPs it drags the stop to currentPrice - 1 x ATR(1h)
-  // and re-tightens every 15 minutes. On either engine that OVERRIDES the
-  // level the engine deliberately chose - the staircase's rung, or the
-  // one-shot's frozen lock - and converts it into exactly the trail both
-  // exist to avoid. It never appeared in the backtest of either, because g15
-  // has no such block.
-  if (USE_TRAILING_STOP && !_osOK && !_stairOK
+  // ★★ NOT FOR THE ONE-SHOT, THE STAIRCASE OR THE DOLLAR LADDER. This is an
+  // independent ATR trail: after 2R and two TPs it drags the stop to
+  // currentPrice - 1 x ATR(1h) and re-tightens every 15 minutes. On any of the
+  // three that OVERRIDES the level the engine deliberately chose - the
+  // staircase's rung, the one-shot's frozen lock, or the ladder's
+  // (n-1) x dladStep + dladLock - and converts it into exactly the trail all
+  // three exist to avoid. It never appeared in the backtest of any of them,
+  // because g15 has no such block.
+  //
+  // ★ The ladder was added to this list on 2026-12-17 alongside the retrace
+  // lock. It bites later than the retrace lock (this needs 2R AND two TPs, so
+  // rung 1 has normally armed first) but the damage is the same in kind: the
+  // ladder's whole point is that the giveback is a FIXED number of dollars at
+  // every rung, and a 1 x ATR(1h) trail - ~$11-13 on current gold - replaces
+  // that with a volatility-sized one that re-tightens every 15 minutes.
+  if (USE_TRAILING_STOP && !_osOK && !_stairOK && !_dladOK
       && profitR >= 2.0 && state.tpsHit.length >= 2) {
     const candles = await fetchCandles(asset, '1h', 30);
     const atrValue = atr(candles.candles || [], 14);
@@ -1476,9 +1536,12 @@ async function managePosition(position) {
   // hit. It does not currently reach his gold trades (isScalp needs template
   // 'orb' or style 'scalp', and the gold specialist resolves to style 'day'),
   // but it is one config edit away from doing so, and he asked for the rule
-  // to hold absolutely rather than by accident. So both engines are excluded
-  // explicitly, and the exclusion is asserted in _wiring.audit.js.
-  if (isScalp && USE_SL_RATCHET && !_osOK && !_stairOK
+  // to hold absolutely rather than by accident. So all three fixed-stop
+  // engines are excluded explicitly, and the exclusion is asserted in
+  // _wiring.audit.js. (The ladder was added 2026-12-17 — it was the one
+  // missing from all three of these lists, which is exactly how a defect
+  // that an audit was written to catch survived three weeks of 182/0 passes.)
+  if (isScalp && USE_SL_RATCHET && !_osOK && !_stairOK && !_dladOK
       && state.tpsHit.length === 0 && state.slMoves.length === 0 && !state.scalpTimeoutLocked) {
     const openMinutes = (Date.now() - (state.createdAt || Date.now())) / 60000;
     if (openMinutes >= 30) {
@@ -2191,6 +2254,51 @@ async function forceRecordFromHistory(positionIds, overrides = {}) {
   return results;
 }
 
+// ─── THE FAST SWEEP, 2026-12-17 ─────────────────────────────────────────────
+// HIS REQUIREMENT: "now we have to work on the signal speed because any delay
+// will cost us money because i did happen before twice and we lost so now the
+// trade management has to have no delays or we will be fucked."
+//
+// Vercel cron fires at most ONCE A MINUTE — the `* * * * *` in vercel.json is
+// already the platform floor — and a single pass per invocation takes a few
+// seconds, so the position is UNWATCHED for the remaining ~55. That window is
+// not cosmetic. Until a rung clears, the trade still sits on its ORIGINAL
+// stop, so a spike that reaches the rung and gives it back inside the same
+// minute banks NOTHING. Once a stop or target IS placed the broker enforces it
+// with zero delay, so the whole of the delay is in how late we notice.
+// Sweeping inside the invocation is the only lever that does not need a cron
+// the platform will not give.
+//
+// ★ IT COSTS COMPUTE, SO IT RUNS ONLY WHEN THERE IS SOMETHING TO WATCH. The
+// first pass always runs; if it reports openCount 0 the function returns
+// immediately, exactly as before. That is the overwhelming majority of
+// minutes. Compute is spent only while a real position is live — which is
+// precisely when the delay is what costs him money.
+// MANAGE_SWEEP_MS=0 disables the sweep with an env var, no deploy needed.
+const MANAGE_SWEEP_MS        = Number(process.env.MANAGE_SWEEP_MS || 5000);
+// Below vercel.json's maxDuration of 60s for this function on purpose: the
+// platform KILLS the invocation at 60, and being killed mid-modify is worse
+// than one missed pass.
+// ★ THE BUDGET IS DERIVED, NOT CHOSEN. The platform kills this function at
+// vercel.json's maxDuration and the kill lands mid-flight, so the sweep has
+// to be able to start one more pass, sleep, then absorb one WORST-CASE broker
+// timeout and still finish inside the limit. Picking 45s by hand failed
+// exactly that arithmetic (45 + 5 + 14 = 64 > 60) and the audit caught it.
+// Both mirrors below are asserted against their real sources in audit §15, so
+// changing vercel.json or broker.js without changing this is a FAIL, not a
+// silent overrun.
+const MANAGE_MAX_DURATION_MS = 60000;   // mirrors vercel.json functions entry
+const MANAGE_WORST_BROKER_MS = 14000;   // mirrors broker.js BROKER_TIMEOUT_MS
+const MANAGE_SWEEP_BUDGET_MS = Number(process.env.MANAGE_SWEEP_BUDGET_MS
+  || (MANAGE_MAX_DURATION_MS - MANAGE_SWEEP_MS - MANAGE_WORST_BROKER_MS));
+// ⚠ RESIDUAL, AND IT IS NOT ZERO. A 41s budget against a 60s cron leaves the
+// last ~19s of each minute covered only by the next invocation's first pass,
+// so the worst-case blind window is ~5s for most of the minute and ~20s once
+// per minute - against ~57s before. Closing it completely means raising
+// maxDuration for this function in vercel.json (120s would cover the whole
+// minute with overlap), which is a billing and plan-tier decision, not a code
+// one: Vercel caps Node functions at 60s on Hobby and 300s on Pro.
+
 module.exports = async (req, res) => {
   if (applyCors(req, res)) return;
   try {
@@ -2266,8 +2374,40 @@ module.exports = async (req, res) => {
       if (req.query.dedupeKey) overrides.dedupeKey = String(req.query.dedupeKey).trim();
       return res.status(200).json({ ok: true, results: await forceRecordFromHistory(rawIds, overrides) });
     }
-    const result = await runManageTick();
-    return res.status(200).json(result);
+    // ── THE FAST SWEEP. See the note above the constants. ──────────────
+    const _sweepT0 = Date.now();
+    let result = await runManageTick();
+    let _sweeps = 1;
+    // ★ THE WORST PASS SEEN, NOT THE LAST ONE. Using the last pass is a real
+    // overrun: a 2s pass sets the estimate to 2s, the check lets another pass
+    // start at t=40s, and if THAT one hits a 14s broker timeout the
+    // invocation crosses 60s and the platform kills it mid-flight. The worst
+    // observed duration is the only estimate that cannot be talked down by a
+    // lucky pass.
+    let _worstPassMs = Date.now() - _sweepT0;
+    if (MANAGE_SWEEP_MS > 0 && result && result.openCount > 0) {
+      while (Date.now() - _sweepT0 + MANAGE_SWEEP_MS + _worstPassMs
+             < MANAGE_SWEEP_BUDGET_MS) {
+        await new Promise((r) => setTimeout(r, MANAGE_SWEEP_MS));
+        const _p0 = Date.now();
+        // runManageTick is already required to be safe to repeat — the cron
+        // has always called it on a fixed interval, every TP is guarded by
+        // state.tpsHit, every stop move by an improves-only check, and every
+        // notification by sendOnce. Sweeping changes the RATE, not the
+        // contract.
+        const _r = await runManageTick();
+        _worstPassMs = Math.max(_worstPassMs, Date.now() - _p0);
+        _sweeps += 1;
+        // The LAST pass is the current truth, so it is what gets returned.
+        if (_r) result = _r;
+        // Nothing left to watch — stop paying for passes.
+        if (!_r || !(_r.openCount > 0)) break;
+      }
+    }
+    return res.status(200).json({
+      ...result, sweeps: _sweeps, sweptMs: Date.now() - _sweepT0,
+      sweepEveryMs: MANAGE_SWEEP_MS, worstPassMs: _worstPassMs,
+    });
   } catch (e) {
     return res.status(500).json({ error: e.message });
   }

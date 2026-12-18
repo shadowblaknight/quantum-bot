@@ -442,6 +442,203 @@ function bankLots(volume, pct) {
     eq('a grid that does not divide 1 evenly still floors at rung 1',
        Math.max(1, Math.floor(1.0 / 0.3) * 0.3) - 0.5, 0.5);
   }
+  // ───────────────────────────────────────────────────────────────────────────
+  // THE DOLLAR LADDER vs THE PINE TP GRID - the scale mismatch that killed it
+  //
+  // 2026-12-17. His complaint: "the dollar ladder did not work ... they banked
+  // only 100$ and 200$". It is not a tuning problem. The ladder arms on
+  // FLOATING DOLLARS while `hitRungs` is populated by the Pine TP grid, and on
+  // gold the two live on different scales by a factor of ~14. Until today the
+  // retrace emergency lock was not excluded for the ladder, so TP1 landing in
+  // `hitRungs` parked the stop a stopBuffer behind price long before rung 1
+  // could arm. These are his REAL fills, reproduced from the geometry alone.
+  // ───────────────────────────────────────────────────────────────────────────
+  console.log('\n=== THE LADDER / TP1 SCALE MISMATCH (2026-12-17) ===');
+  {
+    // his live settings, read from production 2026-12-17
+    const DLAD_STEP = 2000;      // rung 1 = $2,000 of FLOATING profit
+    const LOT       = 0.70;      // ~0.70 lot on gold
+    const USD_PER_PT = LOT * 100;        // contractSize 100 -> $70/pt
+    const RISK_USD  = 4000;              // 4% of ~$100k = 1R
+
+    // the Pine geometry, from qb-gold-specialist.pine
+    const C2_TP_MULT   = 0.75;   // TP1 = level + range x 0.75
+    const C2_BREAK_STR = 0.26;   // market/live-fire entry = level + range x 0.26
+    const tp1FromEntry = (range) => range * (C2_TP_MULT - C2_BREAK_STR);
+
+    eq('TP1 sits range x 0.49 from a break-trigger entry',
+       tp1FromEntry(1), 0.49, 1e-12);
+
+    // rung 1 in PRICE terms
+    const rung1Pts = DLAD_STEP / USD_PER_PT;
+    eq('rung 1 needs $28.57 of move at 0.70 lot',
+       Math.round(rung1Pts * 100) / 100, 28.57);
+
+    // HIS TWO FILLS, 16 Dec 2026 - both XAUUSD SHORT, exitMode 'dladder'
+    const fills = [
+      { label: '08:30 SHORT 3669.50->3667.45', move: 2.05, banked: 137.91, wantR: 0.034 },
+      { label: '08:45 SHORT 3666.29->3663.15', move: 3.14, banked: 231.66, wantR: 0.058 },
+    ];
+    for (const f of fills) {
+      // the move each trade actually made implies the ORB range it came from
+      const impliedRange = f.move / (C2_TP_MULT - C2_BREAK_STR);
+      is(`${f.label}: exit is at the TP1 distance of a $${impliedRange.toFixed(1)} range`,
+         impliedRange > 3 && impliedRange < 7, true);
+      is('  that is a plausible Frankfurt/London 30-min opening range',
+         impliedRange < 8.5, true);
+      // and it is nowhere near rung 1
+      is(`  rung 1 was ${(rung1Pts / f.move).toFixed(1)}x further away than the exit`,
+         rung1Pts / f.move > 9, true);
+      eq('  banked as a fraction of 1R',
+         Math.round((f.banked / RISK_USD) * 1000) / 1000, f.wantR);
+      // the gross move at 0.70 lot, less the few dollars of cost
+      is('  banked reconciles to the move at $70/pt',
+         Math.abs(f.move * USD_PER_PT - f.banked) < 12, true);
+      is('  so the ladder could not possibly have armed',
+         f.move < rung1Pts, true);
+    }
+
+    // the ratio that is the whole defect
+    const typicalTp1 = tp1FromEntry(5.5);   // mid of the implied ranges
+    is('TP1 fires ~14x earlier than rung 1 on a typical M/G range',
+       Math.round(rung1Pts / typicalTp1) >= 10, true);
+
+    // ── LEAK 3: the Pine TP3 backstop is a FULL MARKET CLOSE ──
+    // TP3 = level + range x 3 x c2TpMult, so from a break-trigger entry it is
+    // range x (2.25 - 0.26) = range x 1.99. That is the level that capped every
+    // good ladder trade - the answer to "it did not make bigger wins".
+    const DLAD_FINAL = 5000;
+    const tp3FromEntry = (range) => range * (3 * C2_TP_MULT - C2_BREAK_STR);
+    eq('TP3 sits range x 1.99 from a break-trigger entry',
+       Math.round(tp3FromEntry(1) * 100) / 100, 1.99);
+    const tp3Usd = tp3FromEntry(5.5) * USD_PER_PT;
+    eq('  = $766 on a $5.5 M/G range at 0.70 lot',
+       Math.round(tp3Usd), 766);
+    is('  which is BELOW rung 1, so the ladder never armed even on a winner',
+       tp3Usd < DLAD_STEP, true);
+    eq('  and it capped the trade at this % of his $5,000 final',
+       Math.round((tp3Usd / DLAD_FINAL) * 1000) / 10, 15.3);
+    is('  so TP3 shut every good trade at ~15% of the target he chose',
+       tp3Usd / DLAD_FINAL < 0.2, true);
+
+    // ── and the guards themselves, asserted in the source ──
+    const fs = require('fs');
+    const MT = fs.readFileSync(require('path').join(__dirname, 'manage-trades.js'), 'utf8');
+    is('retrace emergency lock excludes the ladder',
+       /hitRungs\.length > 0 && !_osOK && !_stairOK && !_dladOK/.test(MT), true);
+    is('the independent ATR trail excludes the ladder',
+       /USE_TRAILING_STOP && !_osOK && !_stairOK && !_dladOK/.test(MT), true);
+    is('the 30-min scalp breakeven excludes the ladder',
+       /isScalp && USE_SL_RATCHET && !_osOK && !_stairOK && !_dladOK/.test(MT), true);
+    is('the TP3 full-close backstop excludes the ladder',
+       MT.includes('!RATCHET_MODE && !_osOK && !_dladOwnsFinal && finalTouched'), true);
+    is('TP3 no longer even sets finalTouched for the ladder',
+       MT.includes('i === finalIdx && !_stairOK && !_osOK && !_dladOwnsFinal'), true);
+    is('the final guard is conditional, so dladFinal 0 keeps its backstop',
+       /_dladOwnsFinal = _dladOK && _dladFinalPrice != null/.test(MT), true);
+    is('every path the oneshot is excluded from excludes the ladder too',
+       (MT.match(/!_dladOK|!_dladOwnsFinal/g) || []).length
+         >= (MT.match(/!_osOK/g) || []).length, true);
+    // the ladder's own branch must still be the thing that moves the stop
+    is('the ladder still owns its rung logic',
+       /\} else if \(_dladOK\) \{/.test(MT), true);
+  }
+
+  // ═══ FIXED LOT + THE RISK CEILING (2026-12-17) ═══════════════════════════
+  // HIS SPEC: "i want to work with a fix 1 lot and bank min 1K $ per trade
+  // lader starts from 1000$ instead of 900$ once it hits between 1150$ and
+  // 1300$ because now it's a fix 1 lot, and i want to risk between 2K - 2.5k.
+  // I know the math is wrong and that will make the stop 25 or 30 point close
+  // but i can't afford to lose 4k every time i loose."
+  {
+    console.log('\n=== FIXED LOT: his 1.00 lot, and the ceiling under it ===');
+    const { getAssetById } = require('./asset-registry.js');
+    const G = getAssetById('gold');
+    const LOT_STEP = 0.01;
+
+    // The exact expression webhook.js evaluates, reproduced so this test fails
+    // if the formula is ever changed without the test being changed with it.
+    const perLot   = (stopPts) => (stopPts / G.pipSize) * G.dollarPerPipPerLot;
+    const sizeFixed = (stopPts, fixedLot, maxRiskUsd) => {
+      const want = Math.min(fixedLot, maxRiskUsd / perLot(stopPts));
+      return Math.max(0.01, Math.floor(want / LOT_STEP) * LOT_STEP);
+    };
+
+    eq('gold is $100 a point (contractSize)', G.contractSize, 100);
+    eq('$10 per 0.1 pip per lot', G.dollarPerPipPerLot, 10);
+
+    // ── HIS CONFIG. Stop 25 pays for exactly the lot he asked for.
+    const lotA = sizeFixed(25, 1.00, 2500);
+    eq('stop 25: the lot is his fixed 1.00', lotA, 1.00);
+    eq('stop 25: and the loss is his $2,500', lotA * perLot(25), 2500, 1);
+
+    // ── THE LIVE PINE STOP, UNCHANGED: c2SLBuf 50 + a quarter of an $8 range.
+    // ★★★ THIS IS WHY THE CEILING EXISTS AT ALL. Without it a fixed 1.00 lot
+    // here risks $5,200 - MORE than the $4,000 that riskPct 4% buys today - so
+    // "fix 1 lot" on its own would have RAISED the loss he asked to cut.
+    eq('1.00 lot on the LIVE 52-pt stop would risk $5,200, worse than today',
+       perLot(52), 5200, 1);
+    const lotB = sizeFixed(52, 1.00, 2500);
+    eq('so the ceiling cuts the lot to 0.48', lotB, 0.48);
+    eq('and the loss comes back to his $2,500', lotB * perLot(52), 2496, 5);
+    is('the ceiling can never RAISE the lot', lotB <= 1.00, true);
+
+    // Rounding DOWN to the lot step is what keeps a cap a cap.
+    is('every stop from 20 to 120 pts lands UNDER the cap',
+       [20, 25, 30, 40, 52, 60, 76, 100, 120]
+         .every((s) => sizeFixed(s, 1.00, 2500) * perLot(s) <= 2500 + 1e-6),
+       true);
+    is('risk mode is untouched when lotMode is not fixed',
+       Math.floor((4000 / perLot(52)) / LOT_STEP) * LOT_STEP, 0.76);
+
+    // ── THE LADDER AT 1.00 LOT: what his dollars cost in PRICE.
+    const usdPerPrice = 1.00 * G.contractSize;        // $100 a point
+    eq('rung 1 arms at $1,200 = 12.00 pts of move', 1200 / usdPerPrice, 12.00);
+    eq('and banks $1,000 = 10.00 pts', 1000 / usdPerPrice, 10.00);
+    eq('so the giveback is a flat $200 at every rung', 1200 - 1000, 200);
+    is('the arm sits INSIDE the stop (0.48R), so rung 1 is reachable',
+       (1200 / usdPerPrice) / 25 < 1.0, true);
+
+    // Against the live config the arm moves 2.4x closer in price. That is the
+    // whole reason his $1,000 bank is reachable where the live step was not.
+    eq('live arm: $2,000 at 0.70 lot = 28.57 pts of gold',
+       2000 / (0.70 * 100), 28.5714, 1e-3);
+    eq('his arm:  $1,200 at 1.00 lot = 12.00 pts',
+       1200 / (1.00 * 100), 12.00);
+
+    // ── THE REAL CLAMPS, through settings-store's own sanitiser.
+    const { sanitizeForTest, DEFAULTS } = require('./settings-store.js');
+    // is(), not eq(): eq is Math.abs(got - want) <= tol, which is NaN on a
+    // string and reports FAIL for two IDENTICAL strings.
+    is("lotMode defaults to 'risk'", sanitizeForTest({}).lotMode, 'risk');
+    is('an unknown lotMode falls back to risk',
+       sanitizeForTest({ lotMode: 'yolo' }).lotMode, 'risk');
+    is("his 'fixed' survives", sanitizeForTest({ lotMode: 'fixed' }).lotMode,
+       'fixed');
+    eq('maxRiskUsd 0 is REFUSED - it would read as "no ceiling"',
+       sanitizeForTest({ maxRiskUsd: 0 }).maxRiskUsd, DEFAULTS.maxRiskUsd);
+    eq('his $2,500 ceiling survives',
+       sanitizeForTest({ maxRiskUsd: 2500 }).maxRiskUsd, 2500);
+    eq('a 50-lot fat finger is clamped to 5.00',
+       sanitizeForTest({ fixedLot: 50 }).fixedLot, 5.00);
+    eq('his 1.00 lot survives', sanitizeForTest({ fixedLot: 1.00 }).fixedLot,
+       1.00);
+
+    // ── HIS LADDER NUMBERS THROUGH THE SAME SANITISER.
+    // ⚠ dladLock is clamped to 95% of dladStep, so the PAIR has to be checked
+    // together or his $1,000 bank is silently cut without an error anywhere.
+    const L = sanitizeForTest({ dladStep: 1200, dladLock: 1000,
+                                dladFinal: 5000 });
+    eq('his arm $1,200 survives', L.dladStep, 1200);
+    eq('his bank $1,000 survives (95% of 1,200 is 1,140)', L.dladLock, 1000);
+    is('an arm under $1,053 would silently cut his $1,000 bank',
+       sanitizeForTest({ dladStep: 1050, dladLock: 1000 }).dladLock < 1000,
+       true);
+    is('which is why his 1,150-1,300 band is safe and below it is not',
+       sanitizeForTest({ dladStep: 1150, dladLock: 1000 }).dladLock === 1000,
+       true);
+  }
+
   console.log(`\n${fails === 0 ? 'ALL CHECKS PASSED' : fails + ' CHECK(S) FAILED'}`);
   process.exit(fails === 0 ? 0 : 1);
 })();

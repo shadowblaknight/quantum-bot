@@ -139,13 +139,31 @@ chk(/_stairOK\s*=\s*STAIR_MODE[\s\S]{0,120}_stairSpecialist\s*&&\s*_stairEven/.t
 chk(WH.includes('isSpecialist') && /_exitMode === 'staircase' && isSpecialist/.test(WH),
     'webhook staircase TP is specialist-only');
 
-console.log('\n=== 9. neither engine is hijacked by the legacy stop logic ===');
-chk(/hitRungs\.length > 0 && !_osOK && !_stairOK/.test(MT),
-    'retrace emergency lock EXCLUDES both engines');
-chk(MT.includes('!RATCHET_MODE && !_osOK && finalTouched'),
-    'final-TP backstop close excludes oneshot');
-chk(MT.includes('i === finalIdx && !_stairOK && !_osOK'),
-    'tp3 is a rung, not the close, for both engines');
+console.log('\n=== 9. no fixed-stop engine is hijacked by the legacy stop logic ===');
+// ★★★ 2026-12-17: this section used to assert the TWO-engine pattern
+// (!_osOK && !_stairOK) and therefore CERTIFIED THE DEFECT that killed his
+// dollar ladder. The ladder shipped 2026-11-28 as section 10g and nobody
+// extended section 9, so for three weeks the audit passed 182/0 while the
+// retrace lock closed every ladder trade at the Pine TP1 distance. An
+// exclusion list is not a fact about two engines - it is a fact about every
+// engine that parks a DELIBERATE, FIXED stop, and a new one must be added
+// here on the day it ships.
+chk(/hitRungs\.length > 0 && !_osOK && !_stairOK && !_dladOK/.test(MT),
+    'retrace emergency lock EXCLUDES all three fixed-stop engines');
+chk(MT.includes('!RATCHET_MODE && !_osOK && !_dladOwnsFinal && finalTouched'),
+    'final-TP backstop close excludes oneshot AND the ladder');
+chk(MT.includes('i === finalIdx && !_stairOK && !_osOK && !_dladOwnsFinal'),
+    'tp3 is a rung, not the close, for all three engines');
+// ★★★ 2026-12-17: the TP3 backstop is a FULL MARKET CLOSE, not a stop move,
+// so it was the most expensive of the three ladder leaks. Pine TP3 sits
+// range x 1.99 from the entry (~$770 at 0.70 lot on an M/G range) against a
+// dladFinal of $5,000 - it capped every good ladder trade at ~15% of its own
+// target. The guard is deliberately `_dladOwnsFinal`, not `_dladOK`: at
+// dladFinal 0 the ladder has NO broker target, so the backstop must stay on.
+chk(/_dladOwnsFinal = _dladOK && _dladFinalPrice != null/.test(MT),
+    'the ladder-owns-its-final guard is derived, not assumed');
+chk(MT.includes('_dladOK\n      ? _dladFinalPrice') || /\?\s*_dladFinalPrice/.test(MT),
+    'the broker take-profit for the ladder IS dladFinal, so the backstop is redundant');
 chk(/\} else if \(_osOK\) \{/.test(MT),
     'oneshot without sigma falls through to NOTHING, not the cascade');
 chk(MT.includes('state.osLockPx'), 'the lock price is frozen in state, not recomputed');
@@ -153,10 +171,22 @@ chk(MT.includes('state.osLockPx'), 'the lock price is frozen in state, not recom
 // HIS RULE, 2026-11-13: nothing may move the stop before TP1. There are FOUR
 // modifyPosition call sites in this file, not one, and auditing only the
 // `chosen` path missed two of them. All three automatic ones are checked.
-chk(/USE_TRAILING_STOP && !_osOK && !_stairOK/.test(MT),
-    'the independent ATR trail excludes both engines');
-chk(/isScalp && USE_SL_RATCHET && !_osOK && !_stairOK/.test(MT),
-    'the 30-min scalp breakeven excludes both engines');
+chk(/USE_TRAILING_STOP && !_osOK && !_stairOK && !_dladOK/.test(MT),
+    'the independent ATR trail excludes all three fixed-stop engines');
+chk(/isScalp && USE_SL_RATCHET && !_osOK && !_stairOK && !_dladOK/.test(MT),
+    'the 30-min scalp breakeven excludes all three fixed-stop engines');
+// ★ The ladder must appear in EVERY automatic stop-mover, not just the ones
+// that happen to reach gold today. Count them rather than trusting the three
+// regexes above to have found them all: every `!_osOK` in this file guards a
+// path that moves or closes on a stop, and each one needs the ladder beside
+// it unless it is deliberately ladder-agnostic.
+{
+  const osGuards   = (MT.match(/!_osOK/g)          || []).length;
+  const dladGuards = (MT.match(/!_dladOK|!_dladOwnsFinal/g) || []).length;
+  chk(dladGuards >= osGuards,
+      'every path the oneshot is excluded from now excludes the ladder too',
+      `!_osOK x${osGuards}, ladder-guarded x${dladGuards}`);
+}
 chk(/cleared >= 1/.test(MT),
     'the staircase moves the stop only once a whole rung is CLEARED');
 chk(MT.includes('(_osOK && _osSigma) || _stairOK'),
@@ -493,6 +523,168 @@ chk(typeof SS.hourSigma === 'function', 'session-sigma.hourSigma exists');
 chk(SS.LOOK === 14, 'lookback is 14 days, as the backtest');
 chk(MT.includes("require('./session-sigma')"), 'manage-trades imports it');
 chk(MT.includes('oneshot-no-sigma'), 'a sigma failure is reported, not guessed around');
+
+console.log('\n=== 13. fixed lot: the ceiling IS the safety property ===');
+{
+  const SET = R('settings-store.js');
+  const DF  = R('dashboard-feed.js');
+  const _S  = require('./settings-store.js');
+
+  // A key missing from DEFAULTS is a key that reads `undefined` on a store
+  // that has never been written - which silently disables the mode.
+  chk(_S.DEFAULTS.lotMode === 'risk',
+      "lotMode DEFAULTS to 'risk', so deploying this changes no live size",
+      `= ${_S.DEFAULTS.lotMode}`);
+  chk(typeof _S.DEFAULTS.fixedLot === 'number' && _S.DEFAULTS.fixedLot > 0,
+      'fixedLot has a numeric default', `= ${_S.DEFAULTS.fixedLot}`);
+  chk(typeof _S.DEFAULTS.maxRiskUsd === 'number' && _S.DEFAULTS.maxRiskUsd > 0,
+      'maxRiskUsd has a numeric default', `= ${_S.DEFAULTS.maxRiskUsd}`);
+
+  // ★★★ THE ONE ASSERTION THIS SECTION EXISTS FOR.
+  // A fixed lot with no ceiling RAISES risk on the live geometry instead of
+  // lowering it: 1.00 lot against the live ~52-pt gold stop is $5,200, against
+  // the $4,000 that riskPct 4% buys today. min() is the whole difference
+  // between what he asked for and an FTMO breach.
+  chk(/_want = Math\.min\(_settings\.fixedLot, _ceiling\)/.test(WH),
+      'the lot is min(fixedLot, ceiling) - the ceiling can only SHRINK it');
+  chk(/_ceiling = _settings\.maxRiskUsd \/ _dollarPerLot/.test(WH),
+      "the ceiling is derived from THIS trade's stop, not a constant");
+  chk(/Math\.floor\(_want \/ _cfg\.lotStep\)/.test(WH),
+      'the lot rounds DOWN to the step, so realised risk never exceeds the cap');
+  chk(/_settings\.lotMode === 'fixed'/.test(WH),
+      "the fixed path is gated on lotMode, so 'risk' behaves exactly as before");
+
+  // A clamp that admitted 0 would read as "no ceiling" and reintroduce the
+  // un-governed mode this section exists to prevent.
+  // Two parts, because the guard and the clamp are on separate lines: 0 must
+  // reach the DEFAULT (clampNum would push it up to the $100 floor, which
+  // sizes every gold order to the 0.01-lot minimum), and a real value must
+  // still be clamped into the band.
+  chk(/Number\(base\.maxRiskUsd\) > 0/.test(SET)
+      && /clampNum\(base\.maxRiskUsd, 100, 20000, DEFAULTS\.maxRiskUsd\)/
+           .test(SET),
+      'maxRiskUsd 0 falls back to the default, not to a $100 ceiling');
+  chk(/lotMode: \['risk', 'fixed'\]\.includes\(base\.lotMode\)/.test(SET),
+      'an unknown lotMode falls back rather than disabling the governor');
+  chk(/fixedLot: clampNum\(base\.fixedLot, 0\.01, 5\.00/.test(SET),
+      'fixedLot is clamped to 5.00 - above that is a fat finger, not a size');
+
+  // ★ UNSETTABLE IS DEAD. This is exactly how tgMode 'card' shipped as the
+  // code default and then sat unused for weeks behind a stored 'verbose'.
+  for (const k of ['lotMode', 'fixedLot', 'maxRiskUsd']) {
+    chk(DF.includes(`body.${k} !== undefined`),
+        `set-settings accepts ${k}, so the panel can actually reach it`);
+  }
+}
+
+console.log('\n=== 14. the fast sweep: no delay, no runaway invocation ===');
+{
+  chk(/const MANAGE_SWEEP_MS\s+= Number\(process\.env\.MANAGE_SWEEP_MS \|\| 5000\)/
+        .test(MT),
+      'the sweep interval is env-overridable, so it dies without a deploy');
+  chk(/MANAGE_SWEEP_MS > 0 && result && result\.openCount > 0/.test(MT),
+      'the sweep runs ONLY with a position open - an idle minute costs 1 pass');
+  chk(/_worstPassMs = Math\.max\(_worstPassMs, Date\.now\(\) - _p0\)/.test(MT),
+      'each pass re-estimates its cost, so a slow broker shortens the sweep');
+  chk(/if \(!_r \|\| !\(_r\.openCount > 0\)\) break/.test(MT),
+      'the sweep stops the moment the last position closes');
+
+  // The budget must stay under the platform's own kill time: being terminated
+  // mid-modify leaves a real stop half-moved, which is worse than one missed
+  // pass. And the cron must still be the 1-minute floor it assumes.
+  const vj = JSON.parse(fs.readFileSync(
+    path.join(__dirname, '..', 'vercel.json'), 'utf8'));
+  const maxDur = ((vj.functions || {})['api/manage-trades.js'] || {}).maxDuration;
+  // The budget is no longer a literal - it is derived from the mirrored
+  // maxDuration, and section 15 checks both the mirror and the arithmetic.
+  // All that belongs here is that the derivation is actually in use.
+  chk(/MANAGE_MAX_DURATION_MS - MANAGE_SWEEP_MS - MANAGE_WORST_BROKER_MS/.test(MT),
+      'the sweep budget is DERIVED from maxDuration, not a hand-picked number'),
+  chk(maxDur > 0, 'vercel.json declares a maxDuration for this function',
+      `${maxDur} s`);
+  const cron = (vj.crons || []).find((c) => c.path === '/api/manage-trades');
+  chk(!!cron && cron.schedule === '* * * * *',
+      'the cron is still the 1-minute floor the sweep is compensating for',
+      cron && cron.schedule);
+}
+
+console.log('\n=== 15. the four bugs found reviewing this branch ===');
+{
+  // A. The sweep's headroom must not be talked down by one lucky fast pass.
+  chk(/_worstPassMs = Math\.max\(_worstPassMs, Date\.now\(\) - _p0\)/.test(MT),
+      'the sweep sizes its headroom on the WORST pass, not the last one');
+  chk(!/let _passMs = /.test(MT),
+      'the last-pass estimate is gone, not merely shadowed');
+  {
+    const vj = JSON.parse(fs.readFileSync(
+      path.join(__dirname, '..', 'vercel.json'), 'utf8'));
+    const maxDur = ((vj.functions || {})['api/manage-trades.js'] || {}).maxDuration;
+    // The budget is DERIVED in manage-trades, so what has to be checked is
+    // that its two mirrored constants still match their real sources - and
+    // then that the derived arithmetic actually closes.
+    const mirror = Number((MT.match(/MANAGE_MAX_DURATION_MS = (\d+)/) || [])[1]);
+    chk(mirror === maxDur * 1000,
+        'the mirrored maxDuration matches vercel.json for this function',
+        `mirror ${mirror} ms vs vercel.json ${maxDur * 1000} ms`);
+    const BR = R('broker.js');
+    const brokerMs = Number(
+      (BR.match(/BROKER_TIMEOUT_MS\s*=\s*parseInt\([^)]*\)\s*\|\|\s*(\d+)/)
+        || [])[1]);
+    const brMirror = Number((MT.match(/MANAGE_WORST_BROKER_MS = (\d+)/) || [])[1]);
+    chk(brokerMs > 0 && brMirror >= brokerMs,
+        'the mirrored broker timeout is at least the real one',
+        `mirror ${brMirror} ms vs broker.js ${brokerMs} ms`);
+    const s = Number((MT.match(/MANAGE_SWEEP_MS \|\| (\d+)\)/) || [])[1]);
+    // One sleep PLUS one worst-case broker timeout has to fit in the gap
+    // between the budget and the platform's kill, or the invocation dies
+    // mid-flight - which is the whole reason the budget is not maxDuration.
+    const b = mirror - s - brMirror;
+    chk(s > 0 && b > 0 && b + s + brMirror <= maxDur * 1000,
+        'budget + one sleep + a worst-case broker timeout fits in maxDuration',
+        `${b} + ${s} + ${brMirror} <= ${maxDur * 1000}`);
+    // A budget that had collapsed to almost nothing would pass the line above
+    // and quietly disable the sweep, so the floor is checked too.
+    chk(b >= 20000, 'and the budget is still long enough to be worth sweeping',
+        `${b} ms`);
+  }
+
+  // B. The ladder target is anchored on the price we will FILL at, and the
+  // re-anchor runs for every market order, not only the resized ones.
+  chk(/const _dladTPForLot = \(lot, anchor\) =>/.test(WH),
+      'the ladder target helper takes an anchor instead of closing over entry');
+  chk(/_dladTPForLot\(finalLot, _dbgProbed\)/.test(WH),
+      'market routing anchors the ladder target on the PROBED fill price');
+  {
+    // Structural, not textual: the re-anchor has to sit OUTSIDE the
+    // `if (_scaled < finalLot)` branch, because a market order whose lot did
+    // not change still fills ~8 pts from the signal entry.
+    const reanchor = WH.indexOf('_dladTPForLot(finalLot, _dbgProbed)');
+    const resize   = WH.indexOf('if (_scaled < finalLot) {');
+    const closeRes = WH.indexOf('finalLot = +_scaled.toFixed(2);');
+    chk(reanchor > 0 && resize > 0 && reanchor > closeRes,
+        'the re-anchor is outside the resize branch, so it runs every time');
+    chk(!/if \(_scaled < finalLot\) \{[\s\S]{0,600}_dladTPForLot/.test(WH),
+        'and is no longer nested inside the lot-shrank condition');
+  }
+  // The signal entry remains the anchor for a LIMIT routing, which is the only
+  // price it can know - the order rests AT the signal entry there.
+  chk(/\? anchor : entry/.test(WH) || /: entry;/.test(WH),
+      'a limit routing still anchors on the signal entry');
+
+  // C. The Pine effective depth must keep the clamp _c2Depth has, now that it
+  // is wired into all four signals rather than NY alone.
+  {
+    const PINE = R(path.join('pine', 'pine', 'qb-gold-specialist.pine'));
+    chk(/_c2EffDepth = math\.min\(math\.max\(_c2Depth, c2MinBreakStr\), c2TpMult \* 0\.9\)/
+          .test(PINE),
+        'the effective entry depth can never sit at or past its own target');
+    const raw = (PINE.match(/orb_range_\w+ \* _c2Depth/g) || []).length;
+    const eff = (PINE.match(/orb_range_\w+ \* _c2EffDepth/g) || []).length;
+    chk(raw === 0 && eff === 8,
+        'all four signals (8 entries) use the effective depth, none the raw one',
+        `raw x${raw}, effective x${eff}`);
+  }
+}
 
 console.log(`\n${fails === 0
   ? 'WIRING AUDIT: ALL LINKS PRESENT'
